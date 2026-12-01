@@ -1,0 +1,262 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import CtaBanner from "@/components/CtaBanner";
+import HowItWorks from "@/components/HowItWorks";
+import Icon from "@/components/Icon";
+import { findImage } from "@/components/PhotoSlot";
+import RequestLink from "@/components/RequestLink";
+import ShowcaseHero from "@/components/ShowcaseHero";
+import { buttonSize, goldButton } from "@/components/ui";
+import { services, site, staffTypes } from "@/lib/site";
+
+// Sirf list wali services ke page bante hain, baaki 404
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return services.map((s) => ({ slug: s.slug }));
+}
+
+const findService = async (params) => {
+  const { slug } = await params;
+  return services.find((s) => s.slug === slug);
+};
+
+export async function generateMetadata({ params }) {
+  const service = await findService(params);
+  return service ? { title: service.title, description: service.intro } : {};
+}
+
+// "What's Included" ke har point ka icon (usi order mein jo lib/site.js mein hai)
+const includeIcons = {
+  "residential-cleaning": ["broom", "mop", "pot", "shower", "bed", "trash"],
+  "office-cleaning": ["briefcase", "building", "pot", "shower", "mop", "trash"],
+  "deep-cleaning": ["gear", "pot", "shower", "window", "sparkles", "home"],
+  "commercial-facilities": ["building", "mop", "window", "shower", "trash", "clock"],
+};
+
+const facts = [
+  { icon: "users", label: "Staff Type", value: "Woman, Man or Both" },
+  { icon: "pin", label: "Service Area", value: "Across Saudi Arabia" },
+  { icon: "calendar", label: "Schedule", value: "Flexible Options" },
+  { icon: "whatsapp", label: "Booking", value: "Request on WhatsApp" },
+];
+
+const staffIcons = { "Woman Cleaner": "woman", "Man Cleaner": "man", Both: "users" };
+
+function Heading({ eyebrow, title, highlight }) {
+  return (
+    <div data-reveal="up">
+      <p className="flex items-center gap-10 text-(length:--min-text) font-bold tracking-[0.2em] text-[#9a6c14] uppercase">
+        <span className="h-3 w-24 rounded-full bg-gold-grad" />
+        {eyebrow}
+      </p>
+      <h2 className="mt-8 text-[1.6rem] leading-[1.25] font-bold text-navy desk:text-[1.75rem]">
+        {title}{" "}
+        <span className="bg-linear-to-b from-[#e8b64a] to-[#b9821f] bg-clip-text text-transparent">{highlight}</span>
+      </h2>
+    </div>
+  );
+}
+
+export default async function ServicePage({ params }) {
+  const service = await findService(params);
+  if (!service) notFound();
+
+  const [first, ...rest] = service.title.split(" ");
+  const icons = includeIcons[service.slug] ?? [];
+
+  return (
+    <>
+      <ShowcaseHero
+        photo
+        parent={{ label: "Services", href: "/services" }}
+        crumb={service.title}
+        title={first}
+        highlight={rest.join(" ")}
+        text={service.text}
+        features={[
+          { icon: "users", label: ["Woman or", "Man Staff"] },
+          { icon: "calendar", label: ["Flexible", "Hiring"] },
+          { icon: "headset", label: ["Ongoing", "Support"] },
+        ]}
+        actions={
+          <>
+            <RequestLink service={service.title} className={`${goldButton} ${buttonSize} gap-8! rounded-full! px-22!`}>
+              <Icon name="calendar" className="size-14" />
+              Request Service
+            </RequestLink>
+            <a
+              href={`https://wa.me/${site.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${buttonSize} inline-flex items-center gap-8 rounded-full border border-white/60 px-22! font-semibold whitespace-nowrap transition hover:border-gold hover:bg-white/10`}
+            >
+              <Icon name="whatsapp" className="size-15 text-gold-light" />
+              WhatsApp
+            </a>
+          </>
+        }
+        image={findImage(service.image) ?? "/skyline.svg"}
+        imageAlt={service.title}
+        imageSizes="(min-width: 980px) 60vw, 100vw"
+        imageClass="aspect-4/3 desk:top-0 desk:bottom-6 desk:w-[58%]"
+        photoClass={service.heroPosition}
+        heightClass="desk:min-h-280"
+      />
+
+      {/* Ek nazar mein */}
+      <section className="wrap relative z-10 pt-8 desk:pt-10">
+        <ul className="grid grid-cols-2 gap-10 desk:grid-cols-4 desk:gap-16">
+          {facts.map((f, i) => (
+            <li key={f.label} className="rise" style={{ "--delay": `${300 + i * 100}ms` }}>
+              <div className="group card-shadow flex h-full flex-col items-center gap-10 rounded-[1.2rem] border border-b-4 border-navy/5 border-b-gold bg-white px-10 py-16 text-center transition duration-300 hover:-translate-y-3 hover:shadow-xl desk:flex-row desk:gap-12 desk:px-14 desk:text-left">
+                <span className="flex size-40 shrink-0 items-center justify-center rounded-[1rem] bg-linear-to-br from-[#15336f] to-navy-deep text-gold-light shadow-md transition duration-300 group-hover:-rotate-6">
+                  <Icon name={f.icon} className="size-22" />
+                </span>
+                <span className="min-w-0 leading-tight">
+                  <span className="block text-(length:--min-text) font-medium text-muted">{f.label}</span>
+                  <strong className="copy-sm mt-2 block leading-snug! font-bold text-navy">{f.value}</strong>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap pt-40 desk:pt-48">
+        <div className="grid gap-36 desk:grid-cols-[1.9fr_1fr] desk:gap-30">
+          <div>
+            <Heading eyebrow="Overview" title="About this" highlight="service" />
+            <p data-reveal="up" className="copy mt-12 text-muted">
+              {service.intro}
+            </p>
+
+            <div className="mt-32">
+              <Heading eyebrow="Tasks" title="What’s" highlight="Included" />
+              <ul className="mt-18 grid gap-12 sm:grid-cols-2">
+                {service.includes.map((item, i) => (
+                  <li key={item} data-reveal="up" style={{ "--delay": `${(i % 2) * 110}ms` }}>
+                    <div className="group card-shadow relative flex h-full items-center gap-14 overflow-hidden rounded-[1.1rem] border border-navy/5 bg-white p-16 transition duration-300 hover:-translate-y-2 hover:border-gold hover:shadow-xl">
+                      <span className="flex size-44 shrink-0 items-center justify-center rounded-[1rem] bg-gold/15 text-[#b47f18] transition duration-300 group-hover:bg-navy group-hover:text-gold-light">
+                        <Icon name={icons[i] ?? "check"} className="size-24" />
+                      </span>
+                      <span className="copy-sm relative z-10 flex-1 font-semibold text-navy">{item}</span>
+                      {/* Peeche halka number */}
+                      <span className="pointer-events-none absolute right-10 bottom-4 text-[2rem] leading-none font-bold text-navy/5">
+                        0{i + 1}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p data-reveal="up" className="copy-sm mt-14 flex items-start gap-10 rounded-[1rem] bg-[#fff6e0] p-14 font-medium text-navy">
+                <Icon name="clipboard" className="mt-1 size-18 text-[#b47f18]" />
+                Exact tasks are agreed with you when you request the service.
+              </p>
+            </div>
+
+            <div className="mt-32">
+              <Heading eyebrow="Suitable Places" title="Ideal" highlight="For" />
+              <ul className="mt-18 grid grid-cols-2 gap-12 min-[72rem]:grid-cols-4">
+                {service.idealFor.map((place, i) => (
+                  <li key={place} data-reveal="zoom" style={{ "--delay": `${i * 90}ms` }}>
+                    <div className="group flex h-full flex-col items-center gap-10 rounded-[1.1rem] border border-gold/35 bg-linear-to-b from-white to-[#fff6e0] px-8 py-16 text-center transition duration-300 hover:-translate-y-3 hover:border-gold hover:shadow-lg">
+                      <span className="flex size-40 items-center justify-center rounded-full bg-navy text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">
+                        <Icon name={service.icon} className="size-20" />
+                      </span>
+                      <span className="copy-sm leading-snug! font-semibold text-navy">{place}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <aside className="flex flex-col gap-18 desk:sticky desk:top-66 desk:self-start">
+            <div data-reveal="right" className="relative overflow-hidden rounded-[1.4rem] bg-linear-to-br from-[#0c2b66] to-navy-deep p-20 text-white shadow-xl">
+              <span className="absolute inset-x-0 top-0 h-5 bg-gold-grad" />
+              <span className="absolute -top-40 -right-40 size-120 rounded-full bg-gold/12 blur-2xl" />
+              <h2 className="title-card relative mt-4 font-bold">
+                Request this <span className="text-gold-light">service</span>
+              </h2>
+              <p className="copy-sm relative mt-4 text-white/80">Choose the staff type you prefer.</p>
+
+              <div className="relative mt-14 grid gap-10">
+                {staffTypes.map((staff) => (
+                  <RequestLink
+                    key={staff}
+                    service={service.title}
+                    staffType={staff}
+                    className="group flex items-center gap-10 rounded-[1rem] border border-white/15 bg-white/6 p-10 transition duration-300 hover:border-gold hover:bg-white/12"
+                  >
+                    <span className="flex size-36 shrink-0 items-center justify-center rounded-[.8rem] bg-gold-grad text-navy-deep">
+                      <Icon name={staffIcons[staff]} className="size-20" />
+                    </span>
+                    <span className="copy-sm flex-1 leading-snug! font-semibold whitespace-nowrap">
+                      {staff === "Both" ? "Woman & Man" : staff}
+                    </span>
+                    <span className="rounded-full border border-gold/60 px-8 py-2 text-(length:--min-text) font-semibold desk:hidden min-[72rem]:inline-block text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">
+                      Select
+                    </span>
+                  </RequestLink>
+                ))}
+              </div>
+
+              <div className="relative mt-16 grid gap-8 border-t border-white/12 pt-16">
+                <a
+                  href={`https://wa.me/${site.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="copy-sm flex items-center justify-center gap-8 rounded-full bg-[#1da851] py-7 font-semibold transition hover:bg-[#178a42]"
+                >
+                  <Icon name="whatsapp" className="size-15" />
+                  WhatsApp Us
+                </a>
+                <a
+                  href={`tel:${site.phone.replace(/\s/g, "")}`}
+                  className="copy-sm flex items-center justify-center gap-8 rounded-full border border-white/40 py-7 font-semibold transition hover:border-gold hover:text-gold-light"
+                >
+                  <Icon name="phone" className="size-13" />
+                  {site.phone}
+                </a>
+              </div>
+            </div>
+
+            <nav data-reveal="right" aria-label="Services" className="card-shadow rounded-[1.4rem] border border-navy/5 bg-white p-14">
+              <h2 className="title-card px-6 pt-4 pb-12 font-bold text-navy">All Services</h2>
+              <ul className="grid gap-6">
+                {services.map((s) => {
+                  const current = s.slug === service.slug;
+                  return (
+                    <li key={s.slug}>
+                      <Link
+                        href={`/services/${s.slug}`}
+                        aria-current={current ? "page" : undefined}
+                        className={`group flex items-center gap-10 rounded-[.9rem] p-6 transition ${
+                          current ? "bg-navy text-white shadow-md" : "text-navy hover:bg-gold/12"
+                        }`}
+                      >
+                        <span
+                          className={`flex size-32 shrink-0 items-center justify-center rounded-[.7rem] transition ${
+                            current ? "bg-gold-grad text-navy-deep" : "bg-gold/15 text-[#b47f18] group-hover:bg-gold group-hover:text-navy-deep"
+                          }`}
+                        >
+                          <Icon name={s.icon} className="size-17" />
+                        </span>
+                        <span className="copy-sm flex-1 leading-snug! font-semibold">{s.title}</span>
+                        <Icon name="chevron" className="size-11 -rotate-90 opacity-60" />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          </aside>
+        </div>
+      </section>
+
+      <HowItWorks />
+      <CtaBanner />
+    </>
+  );
+}

@@ -1,0 +1,159 @@
+import Image from "next/image";
+import Link from "next/link";
+import skyline from "@/public/images/why-skyline.png";
+import { navLinks, services, site } from "@/lib/site";
+import Icon from "./Icon";
+import { Logo } from "./ui";
+
+const tel = `tel:${site.phone.replace(/\s/g, "")}`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.join(", "))}`;
+
+const quickActions = [
+  { icon: "phone", label: "Call us", href: tel },
+  { icon: "whatsapp", label: "WhatsApp us", href: `https://wa.me/${site.whatsapp}`, external: true },
+  { icon: "mail", label: "Email us", href: `mailto:${site.email}` },
+];
+
+const contacts = [
+  { icon: "pin", title: "Address", lines: site.address, href: mapLink, external: true },
+  { icon: "phone", title: "Phone", lines: [site.phone], href: tel },
+  { icon: "mail", title: "Email", lines: [site.email], href: `mailto:${site.email}` },
+  { icon: "globe", title: "Website", lines: [site.website], href: `https://${site.website}`, external: true },
+];
+
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+function Column({ title, delay, className = "", children }) {
+  return (
+    <div data-reveal="up" style={{ "--delay": `${delay}ms` }} className={`min-w-0 ${className}`}>
+      <h2 className="title-card font-bold">
+        {title}
+        <span className="mt-6 block h-3 w-30 rounded-full bg-gold-grad" />
+      </h2>
+      {children}
+    </div>
+  );
+}
+
+function LinkList({ items }) {
+  return (
+    <ul className="mt-16 grid gap-10">
+      {items.map((item) => (
+        <li key={item.href}>
+          <Link
+            href={item.href}
+            className="group copy-sm inline-flex items-center gap-8 text-white/75 transition hover:text-gold-light"
+          >
+            {/* Hover par gold dot lamba ho jata hai */}
+            <span className="h-5 w-5 shrink-0 rounded-full bg-gold transition-all duration-300 group-hover:w-12" />
+            {item.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Footer() {
+  return (
+    <footer className="relative isolate overflow-hidden bg-linear-to-br from-[#0d2758] via-[#091b45] to-[#040d29] text-white">
+      <div className="h-4 bg-gold-grad" />
+
+      {/* Halki Riyadh skyline */}
+      <Image
+        src={skyline}
+        alt=""
+        sizes="(min-width: 980px) 40vw, 90vw"
+        className="pointer-events-none absolute right-0 bottom-0 -z-10 h-auto w-full opacity-12 desk:w-2/5"
+      />
+
+      <div className="wrap grid grid-cols-2 gap-x-14 gap-y-28 py-32 desk:grid-cols-[1.35fr_0.75fr_1fr_1.3fr] desk:gap-30 desk:py-36">
+        {/* Brand */}
+        <div data-reveal="up" className="col-span-2 desk:col-span-1">
+          <Link href="/" aria-label={`${site.brand} home`} className="inline-block transition hover:scale-105">
+            <Logo className="h-70 desk:h-72" />
+          </Link>
+          <p className="copy-sm mt-14 max-w-260 text-white/75">
+            Reliable and trained male and female cleaning staff for homes, offices and businesses
+            across Saudi Arabia.
+          </p>
+          <ul className="mt-18 flex gap-10">
+            {quickActions.map((a) => (
+              <li key={a.icon}>
+                <a
+                  href={a.href}
+                  aria-label={a.label}
+                  title={a.label}
+                  {...(a.external && external)}
+                  className="flex size-38 items-center justify-center rounded-full border border-white/20 bg-white/5 text-gold-light transition duration-300 hover:-translate-y-3 hover:border-gold hover:bg-gold hover:text-navy-deep desk:size-32"
+                >
+                  <Icon name={a.icon} className="size-17 desk:size-15" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <Column title="Quick Links" delay={100}>
+          <LinkList items={navLinks} />
+        </Column>
+
+        <Column title="Our Services" delay={200}>
+          <LinkList items={services.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
+        </Column>
+
+        <Column title="Get in Touch" delay={300} className="col-span-2 desk:col-span-1">
+          <ul className="mt-16 grid gap-12 sm:grid-cols-2 desk:grid-cols-1">
+            {contacts.map((c) => (
+              <li key={c.title}>
+                <a href={c.href} {...(c.external && external)} className="group flex items-start gap-10">
+                  <span className="flex size-30 shrink-0 items-center justify-center rounded-[.8rem] bg-white/8 text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">
+                    <Icon name={c.icon} className="size-15" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-(length:--min-text) text-white/55">{c.title}</span>
+                    <span className="copy-sm block font-medium [overflow-wrap:anywhere] transition group-hover:text-gold-light">
+                      {c.lines.map((line) => (
+                        <span key={line} className="block">
+                          {line}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </Column>
+      </div>
+
+      {/* Neeche ki patti */}
+      <div className="border-t border-white/10 bg-[#030a21]/70">
+        <div className="wrap flex flex-col items-center gap-12 py-16 text-center desk:flex-row desk:justify-between desk:py-12 desk:text-left">
+          <p className="copy-sm text-white/70">
+            © {site.year} <span className="font-semibold text-gold-light">{site.brand}</span>. All Rights
+            Reserved.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-10">
+            <span className="copy-sm flex items-center gap-6 rounded-full border border-white/15 px-12 py-3 text-white/70">
+              <Icon name="document" className="size-11 text-gold-light" />
+              C.R. {site.cr}
+            </span>
+            <span className="copy-sm flex items-center gap-6 rounded-full border border-white/15 px-12 py-3 text-white/70">
+              <Icon name="database" className="size-11 text-gold-light" />
+              VAT # {site.vat}
+            </span>
+            <a
+              href="#top"
+              aria-label="Back to top"
+              title="Back to top"
+              className="flex size-30 items-center justify-center rounded-full bg-gold-grad text-navy-deep shadow-md transition hover:-translate-y-3 desk:size-26"
+            >
+              <Icon name="chevron" className="size-14 rotate-180" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
