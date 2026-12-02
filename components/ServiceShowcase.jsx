@@ -18,6 +18,7 @@ export default function ServiceShowcase({ service, number, flipped = false }) {
       >
         <PhotoSlot
           name={service.image}
+          src={service.cardImageUrl || service.card_image_url}
           alt={service.title}
           sizes="(min-width: 980px) 50vw, 100vw"
           className="object-cover transition-transform duration-700 group-hover:scale-105"

@@ -7,17 +7,14 @@ import { findImage } from "@/components/PhotoSlot";
 import RequestLink from "@/components/RequestLink";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton } from "@/components/ui";
-import { services, site, staffTypes } from "@/lib/site";
+import { getCmsContent } from "@/lib/cms";
+import { site, staffTypes } from "@/lib/site";
 
-// Sirf list wali services ke page bante hain, baaki 404
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return services.map((s) => ({ slug: s.slug }));
-}
+export const revalidate = 0;
 
 const findService = async (params) => {
   const { slug } = await params;
+  const { services } = await getCmsContent();
   return services.find((s) => s.slug === slug);
 };
 
@@ -59,11 +56,14 @@ function Heading({ eyebrow, title, highlight }) {
 }
 
 export default async function ServicePage({ params }) {
-  const service = await findService(params);
+  const { slug } = await params;
+  const content = await getCmsContent();
+  const service = content.services.find((item) => item.slug === slug);
   if (!service) notFound();
 
   const [first, ...rest] = service.title.split(" ");
   const icons = includeIcons[service.slug] ?? [];
+  const serviceImage = service.heroImageUrl || service.hero_image_url || findImage(service.image);
 
   return (
     <>
@@ -96,11 +96,12 @@ export default async function ServicePage({ params }) {
             </a>
           </>
         }
-        image={findImage(service.image) ?? "/skyline.svg"}
+        image={serviceImage ?? "/skyline.svg"}
         imageAlt={service.title}
         imageSizes="(min-width: 980px) 60vw, 100vw"
         imageClass="aspect-4/3 desk:top-0 desk:bottom-6 desk:w-[58%]"
         photoClass={service.heroPosition}
+        photoStyle={service.photoPosition ? { objectPosition: service.photoPosition } : undefined}
         heightClass="desk:min-h-280"
       />
 
@@ -225,7 +226,7 @@ export default async function ServicePage({ params }) {
             <nav data-reveal="right" aria-label="Services" className="card-shadow rounded-[1.4rem] border border-navy/5 bg-white p-14">
               <h2 className="title-card px-6 pt-4 pb-12 font-bold text-navy">All Services</h2>
               <ul className="grid gap-6">
-                {services.map((s) => {
+                {content.services.map((s) => {
                   const current = s.slug === service.slug;
                   return (
                     <li key={s.slug}>

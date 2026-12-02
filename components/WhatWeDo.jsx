@@ -80,7 +80,7 @@ function ServiceCard({ service }) {
   );
 }
 
-export default function WhatWeDo() {
+export default function WhatWeDo({ items = services }) {
   const dash = <span className="h-3 w-30 rounded-full bg-gold-grad" />;
 
   return (
@@ -117,7 +117,7 @@ export default function WhatWeDo() {
         </div>
 
         <ul className="mt-20 grid gap-16 min-[72rem]:grid-cols-2">
-          {services.map((s, i) => (
+          {items.map((s, i) => (
             <li key={s.slug} data-reveal="up" style={{ "--delay": `${(i % 2) * 130}ms` }}>
               <ServiceCard service={s} />
             </li>

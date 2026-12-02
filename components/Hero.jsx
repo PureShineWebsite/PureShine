@@ -36,9 +36,12 @@ function CornerArc() {
 );
 }
 
-export default function Hero() {
+export default function Hero({ banner }) {
+const headline = banner?.headline || "Professional\nCleaning Workforce in\nSaudi Arabia";
+const headlineLines = headline.split("\n");
 return (
   <HeroSlider
+    slides={banner?.slides}
     decoration={<CornerArc />}
     footer={
       // Glass feature bar
@@ -76,31 +79,33 @@ return (
               style={{ "--delay": "120ms" }}
               className="rise mt-14 text-[2.5rem] leading-[1.12] font-bold drop-shadow-[0_0.3rem_0.8rem_rgb(0_0_0/0.35)] desk:mt-12 desk:text-[2.55rem] desk:leading-[1.08]"
             >
-              Professional
-              <br />
-              Cleaning Workforce in
-              <span className="relative block w-fit pb-10">
-                <span className="bg-linear-to-b from-[#ffe39a] via-[#f4c85f] to-[#d6992f] bg-clip-text text-[3.05rem] leading-[1.15] text-transparent desk:text-[3.2rem]">
-                  Saudi Arabia
-                </span>
-                {/* Gold underline */}
-                <svg
-                  viewBox="0 0 300 14"
-                  preserveAspectRatio="none"
-                  className="absolute bottom-0 left-[7%] h-8 w-[78%]"
-                  aria-hidden="true"
-                >
-                  <path d="M0 13C70 3 190 0 300 9 190 4 80 6 0 13Z" fill="#f4c85f" stroke="#f4c85f" strokeWidth="1" />
-                </svg>
-              </span>
+              {headlineLines.map((line, index) =>
+                index === headlineLines.length - 1 ? (
+                  <span key={`${line}-${index}`} className="relative block w-fit pb-10">
+                    <span className="bg-linear-to-b from-[#ffe39a] via-[#f4c85f] to-[#d6992f] bg-clip-text text-[3.05rem] leading-[1.15] text-transparent desk:text-[3.2rem]">
+                      {line}
+                    </span>
+                    <svg
+                      viewBox="0 0 300 14"
+                      preserveAspectRatio="none"
+                      className="absolute bottom-0 left-[7%] h-8 w-[78%]"
+                      aria-hidden="true"
+                    >
+                      <path d="M0 13C70 3 190 0 300 9 190 4 80 6 0 13Z" fill="#f4c85f" stroke="#f4c85f" strokeWidth="1" />
+                    </svg>
+                  </span>
+                ) : (
+                  <span key={`${line}-${index}`} className="block">{line}</span>
+                )
+              )}
             </h1>
 
             <p
               style={{ "--delay": "240ms" }}
               className="rise mt-10 max-w-310 text-[length:max(1.18rem,var(--min-sub))] leading-[1.6] text-white/92 desk:mt-12 desk:text-[length:max(1.04rem,var(--min-sub))]"
             >
-              Reliable and trained male and female cleaning staff for homes, offices, and businesses
-              across the Kingdom.
+              {banner?.description ||
+                "Reliable and trained male and female cleaning staff for homes, offices, and businesses across the Kingdom."}
             </p>
 
             <div style={{ "--delay": "360ms" }} className="rise mt-18 flex gap-8 sm:flex-wrap sm:gap-12 desk:mt-18">

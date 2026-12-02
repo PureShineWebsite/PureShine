@@ -14,8 +14,15 @@ export function findImage(name) {
 
 // Photo ho to dikhao, warna placeholder jisme file ka naam likha ho.
 // Parent ko "relative" hona chahiye.
-export default function PhotoSlot({ name, alt, sizes = "100vw", className = "object-cover", priority = false }) {
-  const src = findImage(name);
+export default function PhotoSlot({
+  name,
+  src: imageSrc,
+  alt,
+  sizes = "100vw",
+  className = "object-cover",
+  priority = false,
+}) {
+  const src = imageSrc || findImage(name);
 
   if (src) {
     return (
@@ -26,6 +33,7 @@ export default function PhotoSlot({ name, alt, sizes = "100vw", className = "obj
         sizes={sizes}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
+        unoptimized={typeof src === "string" && src.startsWith("http")}
         className={className}
       />
     );

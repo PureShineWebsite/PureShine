@@ -1,5 +1,4 @@
 import Link from "next/link";
-import teamGroup from "@/public/images/team-hero-group.png";
 import CleanerProfile from "@/components/CleanerProfile";
 import CtaBanner from "@/components/CtaBanner";
 import HowItWorks from "@/components/HowItWorks";
@@ -7,7 +6,8 @@ import Icon from "@/components/Icon";
 import RequestLink from "@/components/RequestLink";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton, GoldBadge, outlineButton, SectionTitle } from "@/components/ui";
-import { cleaners, services, site } from "@/lib/site";
+import { getCmsContent } from "@/lib/cms";
+import { site } from "@/lib/site";
 
 export const metadata = {
   title: "Our Team",
@@ -100,20 +100,28 @@ const teamFaqs = [
   },
 ];
 
-export default function TeamPage() {
+export const revalidate = 0;
+
+export default async function TeamPage() {
+  const content = await getCmsContent();
+  const { teamPage, services } = content;
+  const introWords = teamPage.intro_heading.split(" ");
+  const introTitle = introWords.slice(0, -1).join(" ");
+  const introHighlight = introWords.slice(-1).join("");
+
   return (
     <>
       <ShowcaseHero
         crumb="Our Team"
-        title="Meet Our"
-        highlight="Workforce"
-        text="Reliable and trained male and female cleaning staff for homes, offices and businesses."
+        title={teamPage.title}
+        highlight={teamPage.highlight}
+        text={teamPage.description}
         features={[
           { icon: "shield", label: "Trained & Verified" },
           { icon: "users", label: "Male & Female Staff" },
           { icon: "award", label: "Reliable & Professional" },
         ]}
-        image={teamGroup}
+        image={teamPage.hero_image_url}
         imageAlt={`${site.brand} cleaning team in uniform`}
         imageSizes="(min-width: 980px) 42vw, 100vw"
         imageClass="aspect-[1500/1043] desk:top-6 desk:bottom-0 desk:w-[42%]"
@@ -129,17 +137,16 @@ export default function TeamPage() {
               Who We Are
             </p>
             <h2 className="mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.15rem]">
-              A team for every{" "}
-              <span className="bg-linear-to-b from-[#e8b64a] to-[#b9821f] bg-clip-text text-transparent">space</span>
+              {introTitle}{" "}
+              <span className="bg-linear-to-b from-[#e8b64a] to-[#b9821f] bg-clip-text text-transparent">
+                {introHighlight}
+              </span>
             </h2>
-            <p className="copy mt-12 text-muted">
-              {site.brand} provides female and male cleaning staff for homes, offices and businesses
-              across Saudi Arabia. You choose the staff type and tell us what needs to be done.
-            </p>
-            <p className="copy mt-8 text-muted">
-              From everyday upkeep to detailed deep cleaning, we aim to match your request with
-              suitable, professional staff.
-            </p>
+            {teamPage.intro_paragraphs.map((paragraph) => (
+              <p key={paragraph} className="copy mt-8 text-muted">
+                {paragraph}
+              </p>
+            ))}
           </div>
 
           <ul data-reveal="right" className="grid gap-14">
@@ -176,8 +183,16 @@ export default function TeamPage() {
         />
 
         <div className="mt-22 grid gap-22 desk:gap-26">
-          {cleaners.map((c, i) => (
-            <CleanerProfile key={c.key} cleaner={c} flipped={i % 2 === 1} {...profiles[c.key]} />
+          {content.team.map((c, i) => (
+            <CleanerProfile
+              key={c.key}
+              cleaner={c}
+              photo={profiles[c.key]?.photo}
+              photoSrc={c.imageUrl || c.image_url}
+              position={profiles[c.key]?.position}
+              tasks={profiles[c.key]?.tasks || []}
+              flipped={i % 2 === 1}
+            />
           ))}
         </div>
       </section>

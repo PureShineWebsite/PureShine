@@ -13,7 +13,7 @@ const SWIPE_MIN_PX = 50;
 // position: phone par photo ka kaunsa hissa dikhe
 // background: desktop par banner ke neeche ka rang (photo ki aakhri line se match)
 // fade: photo neeche tak jati ho to use neeche ke rang mein ghulao
-const slides = [
+const defaultSlides = [
   {
     image: banner1,
     alt: "Female and male cleaners in uniform with the Riyadh skyline",
@@ -36,10 +36,19 @@ const slides = [
 ];
 
 // Current banner beech mein (0), pichhla left (-1), agla right (1)
-const offsetFrom = (i, current) => ((i - current + slides.length + 1) % slides.length) - 1;
+const offsetFrom = (i, current, count) => ((i - current + count + 1) % count) - 1;
 
 // Home ka banner: photos swipe hokar badalti hain, text wahi rehta hai.
-export default function HeroSlider({ decoration, footer, children }) {
+export default function HeroSlider({ decoration, footer, children, slides: cmsSlides }) {
+  const slides = cmsSlides?.length
+    ? cmsSlides.map((slide) => ({
+        ...slide,
+        image: slide.image_url,
+        positionClass: slide.position?.startsWith("object-") ? slide.position : "",
+        objectPosition: slide.position?.startsWith("object-") ? undefined : slide.position,
+        background: slide.background || "bg-[#072f66]",
+      }))
+    : defaultSlides;
   // previous: jo banner abhi bahar ja raha hai (animation sirf current aur previous par)
   const [{ index, previous }, setSlide] = useState({ index: 0, previous: null });
   const [paused, setPaused] = useState(false);
@@ -76,7 +85,7 @@ export default function HeroSlider({ decoration, footer, children }) {
     <section id="home" className="relative isolate overflow-hidden bg-[#072f66] text-white desk:pb-[2.4%]">
       {slides.map((slide, i) => (
         <div
-          key={slide.image.src}
+          key={typeof slide.image === "string" ? slide.image : slide.image.src}
           aria-hidden="true"
           className={`absolute inset-0 -z-10 hidden transition-opacity duration-700 desk:block ${slide.background} ${
             i === index ? "opacity-100" : "opacity-0"
@@ -103,14 +112,14 @@ export default function HeroSlider({ decoration, footer, children }) {
           {/* Har banner alag chalta hai, isliye aakhri ke baad pehla bhi aage se hi aata hai */}
           {slides.map((slide, i) => (
             <div
-              key={slide.image.src}
+              key={typeof slide.image === "string" ? slide.image : slide.image.src}
               aria-hidden={i !== index}
               className={`absolute inset-0 overflow-hidden ${
                 i === index || i === previous
                   ? "transition-transform duration-700 ease-out motion-reduce:transition-none"
                   : ""
               }`}
-              style={{ transform: `translateX(${offsetFrom(i, index) * 100}%)` }}
+              style={{ transform: `translateX(${offsetFrom(i, index, slides.length) * 100}%)` }}
             >
               <div className={`absolute inset-0 ${i === 0 ? "hero-zoom" : ""}`}>
                 <Image
@@ -121,9 +130,14 @@ export default function HeroSlider({ decoration, footer, children }) {
                   loading="eager"
                   fetchPriority={i === 0 ? "high" : "low"}
                   quality={90}
-                  placeholder="blur"
+                  placeholder={typeof slide.image === "string" ? undefined : "blur"}
                   sizes="(min-width: 980px) 100vw, 230vw"
-                  className={`object-cover ${slide.position} desk:object-center`}
+                  unoptimized={typeof slide.image === "string" && slide.image.startsWith("http")}
+                  style={slide.objectPosition ? { objectPosition: slide.objectPosition } : undefined}
+                  className={`object-cover ${
+                    slide.positionClass ||
+                    (slide.position?.startsWith("object-") ? slide.position : "")
+                  } desk:object-center`}
                 />
               </div>
               {slide.fade && (
@@ -148,7 +162,7 @@ export default function HeroSlider({ decoration, footer, children }) {
           >
             {slides.map((slide, i) => (
               <button
-                key={slide.image.src}
+                key={typeof slide.image === "string" ? slide.image : slide.image.src}
                 type="button"
                 aria-label={`Show banner ${i + 1}`}
                 aria-current={i === index ? "true" : undefined}

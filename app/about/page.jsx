@@ -1,5 +1,4 @@
 import Link from "next/link";
-import building from "@/public/images/about-hero-building.png";
 import Commitment from "@/components/Commitment";
 import CtaBanner from "@/components/CtaBanner";
 import HowItWorks from "@/components/HowItWorks";
@@ -12,6 +11,7 @@ import Stats from "@/components/Stats";
 import { buttonSize, CheckList, goldButton, GoldBadge, outlineButton, SectionTitle } from "@/components/ui";
 import WhatWeDo from "@/components/WhatWeDo";
 import WhyUs from "@/components/WhyUs";
+import { getCmsContent } from "@/lib/cms";
 import { site } from "@/lib/site";
 
 export const metadata = {
@@ -50,27 +50,35 @@ const eyebrow =
 const goldText = "bg-linear-to-b from-[#e8b64a] to-[#b9821f] bg-clip-text text-transparent";
 const heading = "mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.15rem]";
 
-export default function AboutPage() {
+export const revalidate = 0;
+
+export default async function AboutPage() {
+  const content = await getCmsContent();
+  const about = content.about;
+  const introWords = about.intro_heading.split(" ");
+  const introTitle = introWords.slice(0, -2).join(" ");
+  const introHighlight = introWords.slice(-2).join(" ");
+
   return (
     <>
       <ShowcaseHero
         crumb="About Us"
-        title="About"
-        highlight={site.brand}
-        text="A trusted workforce and cleaning services company in the Kingdom of Saudi Arabia."
+        title={about.hero_title}
+        highlight={about.hero_highlight}
+        text={about.hero_body}
         features={[
           { icon: "shield", label: "Professional Staff" },
           { icon: "award", label: "Reliable Service" },
           { icon: "leaf", label: "Hygienic & Safe" },
         ]}
-        image={building}
+        image={about.hero_image_url}
         imageAlt={`${site.brand} head office building`}
         imageSizes="(min-width: 980px) 46vw, 100vw"
         imageClass="aspect-[1758/830] desk:top-10 desk:bottom-14 desk:w-[46%]"
       />
       {/* Stats cards lehar ke thoda paas */}
       <div className="relative z-20 -mt-14 desk:-mt-20">
-        <Stats overlap={false} />
+        <Stats overlap={false} items={content.stats} />
       </div>
 
       {/* Hum kaun hain */}
@@ -80,7 +88,12 @@ export default function AboutPage() {
             <span className="absolute -top-12 -right-8 size-80 bg-[radial-gradient(var(--color-gold)_1.6px,transparent_1.6px)] bg-size-[14px_14px] opacity-60" />
             <span className="absolute -bottom-10 -left-10 h-3/5 w-3/5 rounded-[1.8rem] border-4 border-gold/45" />
             <div className="relative aspect-[1568/915] overflow-hidden rounded-[5.3%/9.1%] shadow-2xl">
-              <PhotoSlot name="about-building" alt={`${site.brand} office building`} sizes="(min-width: 980px) 50vw, 100vw" />
+              <PhotoSlot
+                name="about-building"
+                src={about.section_image_url}
+                alt={`${site.brand} office building`}
+                sizes="(min-width: 980px) 50vw, 100vw"
+              />
             </div>
             <div className="float card-shadow absolute right-10 -bottom-22 flex items-center gap-10 rounded-[1rem] border-l-4 border-gold bg-white py-10 pr-18 pl-12">
               <span className="flex size-34 shrink-0 items-center justify-center rounded-full bg-navy text-gold-light">
@@ -99,20 +112,13 @@ export default function AboutPage() {
               Who We Are
             </p>
             <h2 className={heading}>
-              Cleaning staff you can <span className={`${goldText} whitespace-nowrap`}>rely on</span>
+              {introTitle} <span className={`${goldText} whitespace-nowrap`}>{introHighlight}</span>
             </h2>
-            <p className="copy mt-12 text-muted">
-              {site.brand} delivers reliable, professional and well-managed cleaning staff for
-              residential, commercial and business needs.
-            </p>
-            <p className="copy mt-8 text-muted">
-              Whether you need help at home, in your office or across a large facility, you can
-              request a woman cleaner, a man cleaner or both, with flexible hiring options.
-            </p>
-            <p className="copy mt-8 text-muted">
-              Our approach is simple: you share what you need, we arrange suitable staff, and we
-              support you once the service starts.
-            </p>
+            {about.intro_paragraphs.map((paragraph) => (
+              <p key={paragraph} className="copy mt-8 text-muted">
+                {paragraph}
+              </p>
+            ))}
             <CheckList
               className="mt-18 sm:grid-cols-2"
               items={["Experienced team", "Trusted company", "Client focused", "Male and female cleaners"]}
@@ -133,7 +139,7 @@ export default function AboutPage() {
 
       <MissionVision />
 
-      <WhatWeDo />
+      <WhatWeDo items={content.services} />
 
       {/* Hum kiske liye kaam karte hain */}
       <section className="mt-44 bg-linear-to-br from-[#0d2758] via-[#091b45] to-[#040d29] py-44 text-white desk:mt-56 desk:py-52">

@@ -21,6 +21,7 @@ export default function ShowcaseHero({
   actions,
   photo = false,
   photoClass = "object-[72%_top] desk:object-[80%_top]",
+  photoStyle,
   parent,
 }) {
   return (
@@ -135,6 +136,8 @@ export default function ShowcaseHero({
           fetchPriority="high"
           quality={90}
           sizes={imageSizes}
+          unoptimized={typeof image === "string" && image.startsWith("http")}
+          style={photoStyle}
           className={
             photo
               ? `hero-zoom object-cover ${photoClass}`

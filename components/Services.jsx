@@ -4,7 +4,7 @@ import Icon from "./Icon";
 import PhotoSlot from "./PhotoSlot";
 import { buttonSize, goldButton, SectionTitle } from "./ui";
 
-export default function Services() {
+export default function Services({ items = services }) {
   return (
     <section id="services" className="wrap pt-44 desk:pt-52">
       <SectionTitle
@@ -15,7 +15,7 @@ export default function Services() {
       />
 
       <ul className="mt-26 grid gap-16 sm:grid-cols-2 desk:grid-cols-4 desk:gap-18">
-        {services.map((s, i) => (
+        {items.map((s, i) => (
           <li key={s.slug} data-reveal="up" style={{ "--delay": `${i * 120}ms` }}>
             <Link
               href={`/services/${s.slug}`}
@@ -24,6 +24,7 @@ export default function Services() {
               <div className="relative aspect-4/3 overflow-hidden">
                 <PhotoSlot
                   name={s.image}
+                  src={s.cardImageUrl || s.card_image_url}
                   alt={s.title}
                   className="object-cover transition-transform duration-700 group-hover:scale-110"
                   sizes="(min-width: 980px) 24vw, (min-width: 640px) 50vw, 100vw"

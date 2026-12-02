@@ -10,8 +10,9 @@ const points = [
   { icon: "award", label: ["Client", "Focused"] },
 ];
 
-export default function About() {
-  const [first, ...rest] = site.brand.split(" ");
+export default function About({ content }) {
+  const title = content?.homepage_title || site.brand;
+  const [first, ...rest] = title.split(" ");
 
   return (
     <section id="about" className="wrap pt-44 desk:pt-56">
@@ -25,6 +26,7 @@ export default function About() {
           <div className="relative aspect-[1568/915] overflow-hidden rounded-[5.3%/9.1%] shadow-2xl">
             <PhotoSlot
               name="about-building"
+              src={content?.section_image_url}
               alt={`${site.brand} office building`}
               sizes="(min-width: 980px) 52vw, 100vw"
             />
@@ -53,9 +55,8 @@ export default function About() {
             </span>
           </h2>
           <p className="copy mt-12 text-muted">
-            A trusted workforce and cleaning services company in the Kingdom of Saudi Arabia,
-            delivering reliable, professional, and well-managed cleaning staff for residential,
-            commercial and business needs.
+            {content?.homepage_body ||
+              "A trusted workforce and cleaning services company in the Kingdom of Saudi Arabia, delivering reliable, professional, and well-managed cleaning staff for residential, commercial and business needs."}
           </p>
 
           <ul className="mt-20 grid grid-cols-3 gap-8 desk:gap-12">

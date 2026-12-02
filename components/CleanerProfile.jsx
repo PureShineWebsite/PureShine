@@ -15,7 +15,7 @@ function SubHeading({ children }) {
 }
 
 // Our Team page par ek cleaner ka bada card. flipped: photo right side mein
-export default function CleanerProfile({ cleaner, photo, position, tasks, flipped = false }) {
+export default function CleanerProfile({ cleaner, photo, photoSrc, position, tasks, flipped = false }) {
   return (
     <article
       className={`group card-shadow grid overflow-hidden rounded-[1.6rem] border border-navy/5 bg-white ${
@@ -28,6 +28,7 @@ export default function CleanerProfile({ cleaner, photo, position, tasks, flippe
       >
         <PhotoSlot
           name={photo}
+          src={photoSrc}
           alt={`${cleaner.staffType} at work`}
           sizes="(min-width: 980px) 55vw, 100vw"
           className={`object-cover transition-transform duration-700 group-hover:scale-105 ${position}`}

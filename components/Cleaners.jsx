@@ -4,11 +4,11 @@ import PhotoSlot from "./PhotoSlot";
 import RequestLink from "./RequestLink";
 import { goldButton } from "./ui";
 
-export default function Cleaners() {
+export default function Cleaners({ profiles = cleaners }) {
   return (
     <section id="team" className="wrap pt-36 desk:pt-40">
       <div className="grid gap-18 desk:grid-cols-2 desk:gap-12">
-        {cleaners.map((c, i) => (
+        {profiles.map((c, i) => (
           <article
             key={c.key}
             data-reveal={i === 0 ? "left" : "right"}
@@ -18,6 +18,7 @@ export default function Cleaners() {
             <div className="relative aspect-square w-full shrink-0 overflow-hidden md:aspect-auto md:w-[40%] md:rounded-[1.2rem] desk:w-[44%]">
               <PhotoSlot
                 name={c.image}
+                src={c.home_image_url || c.homeImageUrl}
                 alt={`${c.staffType} at work`}
                 sizes="(min-width: 980px) 22vw, (min-width: 768px) 40vw, 100vw"
                 className={`object-cover transition-transform duration-700 group-hover:scale-105 ${c.position}`}

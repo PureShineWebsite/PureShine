@@ -7,16 +7,21 @@ import Region from "@/components/Region";
 import Services from "@/components/Services";
 import Stats from "@/components/Stats";
 import WhyUs from "@/components/WhyUs";
+import { getCmsContent } from "@/lib/cms";
 
-export default function HomePage() {
+export const revalidate = 0;
+
+export default async function HomePage() {
+  const content = await getCmsContent();
+
   return (
     <>
-      <Hero />
-      <Stats overlap={false} />
-      <About />
-      <Cleaners />
+      <Hero banner={content.banner} />
+      <Stats overlap={false} items={content.stats} />
+      <About content={content.about} />
+      <Cleaners profiles={content.team} />
       <WhyUs />
-      <Services />
+      <Services items={content.services} />
       <HowItWorks />
       <Region />
       <QuoteSection />

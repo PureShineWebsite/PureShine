@@ -7,14 +7,19 @@ import { CommonTasks, HiringOptions, ServiceFaq } from "@/components/ServiceExtr
 import ServiceShowcase from "@/components/ServiceShowcase";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton, SectionHeading } from "@/components/ui";
-import { services, site } from "@/lib/site";
+import { getCmsContent } from "@/lib/cms";
+import { site } from "@/lib/site";
 
 export const metadata = {
   title: "Our Services",
   description: `Residential, office, deep and commercial cleaning services from ${site.brand} in Saudi Arabia.`,
 };
 
-export default function ServicesPage() {
+export const revalidate = 0;
+
+export default async function ServicesPage() {
+  const { services } = await getCmsContent();
+
   return (
     <>
       <ShowcaseHero
