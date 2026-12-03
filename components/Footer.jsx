@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import skyline from "@/public/images/why-skyline.png";
@@ -54,7 +56,7 @@ function LinkList({ items }) {
   );
 }
 
-export default function Footer() {
+export default function Footer({ serviceItems = services }) {
   return (
     <footer className="relative isolate overflow-hidden bg-linear-to-br from-[#0d2758] via-[#091b45] to-[#040d29] text-white">
       <div className="h-4 bg-gold-grad" />
@@ -99,7 +101,7 @@ export default function Footer() {
         </Column>
 
         <Column title="Our Services" delay={200}>
-          <LinkList items={services.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
+          <LinkList items={serviceItems.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
         </Column>
 
         <Column title="Get in Touch" delay={300} className="col-span-2 desk:col-span-1">

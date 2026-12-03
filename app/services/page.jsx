@@ -59,7 +59,7 @@ export default async function ServicesPage() {
           center
           pill="Our Services"
           title="What can we clean for you?"
-          text="Four services covering homes, offices and large commercial spaces."
+          text="Explore cleaning services for homes, offices and commercial spaces."
         />
 
         <div className="mt-24 grid gap-22 desk:gap-28">

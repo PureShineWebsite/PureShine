@@ -7,7 +7,7 @@ import Icon from "./Icon";
 import { Logo } from "./ui";
 
 // Mobile sidebar: right side se slide hokar khulta hai
-export default function MobileMenu({ open, pathname, onClose }) {
+export default function MobileMenu({ open, pathname, onClose, services = [] }) {
   const [servicesOpen, setServicesOpen] = useState(pathname.startsWith("/services"));
   const closeButton = useRef(null);
 

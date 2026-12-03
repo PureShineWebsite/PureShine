@@ -43,7 +43,7 @@ on conflict (id) do nothing;
 
 insert into public.services (
   slug, title, text, icon, card_image_url, hero_image_url, hero_position,
-  intro, includes, ideal_for, sort_order
+  intro, includes, ideal_for, sort_order, featured_on_homepage
 )
 values
   (
@@ -51,28 +51,28 @@ values
     'home', '/images/service-residential.png', '/images/service-residential.png', 'center 65%',
     'Cleaning staff for villas, apartments and family homes. Tell us how often you need help and whether you prefer a woman or man cleaner.',
     array['Dusting and wiping furniture and surfaces','Sweeping, mopping and vacuuming floors','Kitchen counters, sink and appliance exteriors','Bathroom cleaning and sanitising','Tidying bedrooms and living areas','Trash collection and disposal'],
-    array['Villas','Apartments','Family homes','Staff accommodation'], 0
+    array['Villas','Apartments','Family homes','Staff accommodation'], 0, true
   ),
   (
     'office-cleaning', 'Office Cleaning', 'A clean and productive workspace for your team.',
     'building', '/images/service-office.png', '/images/service-office.png', 'center 60%',
     'Keep workstations, meeting rooms and shared areas clean so your team can focus on their work.',
     array['Desks, workstations and meeting rooms','Reception and common areas','Pantry and break room cleaning','Washroom cleaning and restocking','Floor and carpet care','Emptying waste bins'],
-    array['Corporate offices','Small businesses','Showrooms','Co-working spaces'], 1
+    array['Corporate offices','Small businesses','Showrooms','Co-working spaces'], 1, true
   ),
   (
     'deep-cleaning', 'Deep Cleaning', 'Thorough and detailed cleaning for a healthier environment.',
     'sparkles', '/images/service-deep.png', '/images/service-deep.png', 'center 70%',
     'A detailed, top-to-bottom clean for places that need more than regular upkeep, including hard floors and hard-to-reach areas.',
     array['Machine scrubbing of hard floors','Detailed kitchen degreasing','Bathroom descaling and sanitising','Windows, frames and glass','Corners, skirting and hard-to-reach areas','Move-in and move-out detailing'],
-    array['Move-in or move-out','After renovation','Seasonal cleaning','Before events'], 2
+    array['Move-in or move-out','After renovation','Seasonal cleaning','Before events'], 2, true
   ),
   (
     'commercial-facilities', 'Commercial Facilities', 'Reliable cleaning staff for malls, buildings and large spaces.',
     'building', '/images/service-commercial.png', '/images/service-commercial.png', 'center 55%',
     'Cleaning workforce for large, busy spaces where entrances, corridors and shared areas need regular attention.',
     array['Lobbies, corridors and entrances','Large-area floor cleaning and polishing','Glass partitions and doors','Washroom upkeep','Waste handling support','Daily upkeep of high-traffic zones'],
-    array['Malls','Commercial buildings','Showrooms','Large facilities'], 3
+    array['Malls','Commercial buildings','Showrooms','Large facilities'], 3, true
   )
 on conflict (slug) do nothing;
 

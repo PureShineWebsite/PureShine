@@ -5,17 +5,20 @@ import PhotoSlot from "./PhotoSlot";
 import { buttonSize, goldButton, SectionTitle } from "./ui";
 
 export default function Services({ items = services }) {
+  const featuredServices = items.filter((service) => service.featured_on_homepage);
+  if (!featuredServices.length) return null;
+
   return (
     <section id="services" className="wrap pt-44 desk:pt-52">
       <SectionTitle
         eyebrow="Our Services"
         title="Complete Cleaning"
         highlight="Solutions"
-        text="Four services covering homes, offices and large commercial spaces."
+        text="Explore cleaning services for homes, offices and commercial spaces."
       />
 
       <ul className="mt-26 grid gap-16 sm:grid-cols-2 desk:grid-cols-4 desk:gap-18">
-        {items.map((s, i) => (
+        {featuredServices.map((s, i) => (
           <li key={s.slug} data-reveal="up" style={{ "--delay": `${i * 120}ms` }}>
             <Link
               href={`/services/${s.slug}`}

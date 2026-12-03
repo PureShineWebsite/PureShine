@@ -8,7 +8,9 @@ Run the SQL files in order in the Supabase SQL editor:
 
 1. `migrations/001_content_schema.sql`
 2. `migrations/002_security_and_realtime.sql`
-3. `seed.sql`
+3. `migrations/003_service_management.sql`
+4. `migrations/004_contact_inquiries.sql`
+5. `seed.sql`
 
 In Supabase Authentication, enable email/password sign-in and create the intended admin user. Then add that user's immutable auth UUID to the protected admin allowlist from the SQL editor:
 
@@ -31,3 +33,7 @@ Create an ImageKit account and add the public key, URL endpoint, and private key
 Restart Next.js after editing `.env.local`, then open `/admin`. The dashboard uses Supabase Auth email/password, checks the `admin_users` allowlist, and writes through RLS. Image uploads are signed only after the server verifies both the session and admin membership.
 
 Content reads are public. The Realtime publication updates open pages after a change; page data is also fetched without a persistent Next.js cache.
+
+Existing services are marked as featured by the service-management migration. New services default to not featured and can be included on the homepage from the Services section in `/admin`.
+
+The Contact form stores quote requests in `contact_inquiries` before opening WhatsApp. The Inquiries section in `/admin` is restricted to authorized admins and receives new submissions through Supabase Realtime.

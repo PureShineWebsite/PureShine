@@ -10,14 +10,14 @@ import { goldButton, Logo } from "./ui";
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 
-function ServicesDropdown({ pathname, onSelect }) {
+function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
   return (
     // pt-12 se hover beech mein nahi tootta
     <div className="invisible absolute top-full left-1/2 z-20 w-250 -translate-x-1/2 translate-y-6 pt-12 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
       <div className="overflow-hidden rounded-[1rem] bg-white text-ink shadow-2xl ring-1 ring-navy/10">
         <div className="h-3 bg-gold-grad" />
         <ul className="grid grid-cols-1 gap-2 p-7">
-          {services.map((s) => {
+          {serviceItems.map((s) => {
             const current = pathname === `/services/${s.slug}`;
             return (
               <li key={s.slug}>
@@ -60,7 +60,7 @@ function ServicesDropdown({ pathname, onSelect }) {
   );
 }
 
-export default function Header() {
+export default function Header({ serviceItems = services }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -132,7 +132,7 @@ export default function Header() {
                       )}
                     </Link>
                     {link.dropdown && !dropdownClosed && (
-                      <ServicesDropdown pathname={pathname} onSelect={selectFromDropdown} />
+                      <ServicesDropdown pathname={pathname} onSelect={selectFromDropdown} services={serviceItems} />
                     )}
                   </li>
                 );
@@ -183,7 +183,7 @@ export default function Header() {
       </header>
 
       {/* header ke bahar rakha hai, warna backdrop-blur sidebar ko header ke andar band kar deta */}
-      <MobileMenu open={open} pathname={pathname} onClose={() => setOpen(false)} />
+      <MobileMenu open={open} pathname={pathname} onClose={() => setOpen(false)} services={serviceItems} />
     </>
   );
 }

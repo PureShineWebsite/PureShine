@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useState } from "react";
 import logo from "@/public/images/logo.png";
 import AdminImageField from "@/components/admin/AdminImageField";
 import { AdminField, AdminLinesField } from "@/components/admin/AdminField";
@@ -20,6 +20,10 @@ const navigationGroups = [
     ],
   },
   {
+    label: "Customer requests",
+    items: [{ id: "Inquiries", label: "Inquiries", icon: "inquiries" }],
+  },
+  {
     label: "Assets",
     items: [{ id: "Media library", label: "Media Library", icon: "media" }],
   },
@@ -27,11 +31,36 @@ const navigationGroups = [
 const sectionTitles = Object.fromEntries(
   navigationGroups.flatMap((group) => group.items.map((item) => [item.id, item.label]))
 );
+const serviceIcons = [
+  "home",
+  "building",
+  "sparkles",
+  "briefcase",
+  "broom",
+  "mop",
+  "pot",
+  "shower",
+  "bed",
+  "window",
+  "trash",
+  "users",
+  "clock",
+  "diamond",
+  "gear",
+  "leaf",
+  "shield",
+  "target",
+  "award",
+  "calendar",
+  "check",
+];
+const inquiryStatuses = ["New", "Contacted", "Closed"];
 const iconPaths = {
   home: ["M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"],
   about: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 11v5M12 7h.01"],
   services: ["M4 7.5h16v13H4zM8 7.5V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2.5M4 12h16M10 12v2h4v-2"],
   team: ["M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.2a3.5 3.5 0 0 1 0 6.6M17 15h.5a3.5 3.5 0 0 1 3.5 3.5V20"],
+  inquiries: ["M7 8h10M7 12h6M5 3h14a2 2 0 0 1 2 2v14l-4-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"],
   media: ["M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01"],
   chevron: ["m9 18 6-6-6-6"],
   menu: ["M4 6h16M4 12h16M4 18h16"],
@@ -48,6 +77,54 @@ const configured =
 function queryError(result, label) {
   if (result.error) throw new Error(`${label}: ${result.error.message}`);
   return result.data;
+}
+
+function contactInquiriesError(error, label) {
+  if (error.code === "PGRST205" || error.code === "42P01") {
+    return new Error("Apply supabase/migrations/004_contact_inquiries.sql to enable quote requests, then retry.");
+  }
+  return new Error(`${label}: ${error.message}`);
+}
+
+function createServiceDraft(services) {
+  let suffix = services.length + 1;
+  let slug = "new-service";
+  while (services.some((service) => service.slug === slug)) {
+    slug = `new-service-${suffix}`;
+    suffix += 1;
+  }
+  const sort_order = Math.max(-1, ...services.map((service) => Number(service.sort_order) || 0)) + 1;
+
+  return {
+    slug,
+    title: "",
+    text: "",
+    icon: "sparkles",
+    card_image_url: "",
+    hero_image_url: "",
+    hero_position: "center",
+    intro: "",
+    includes: [],
+    ideal_for: [],
+    sort_order,
+    featured_on_homepage: false,
+    _originalSlug: null,
+  };
+}
+
+function validateService(service) {
+  if (!service.title.trim()) return "Add a service title.";
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(service.slug)) {
+    return "Use a URL slug with lowercase letters, numbers, and single hyphens.";
+  }
+  if (!service.text.trim()) return "Add a card description.";
+  if (!service.icon.trim()) return "Add an icon name.";
+  if (!service.intro.trim()) return "Add a service page introduction.";
+  if (!service.includes.length) return "Add at least one included task.";
+  if (!service.ideal_for.length) return "Add at least one suitable place.";
+  if (!service.card_image_url) return "Upload a homepage service card image.";
+  if (!service.hero_image_url) return "Upload a service page image.";
+  return "";
 }
 
 function LoadingPanel({ children }) {
@@ -84,6 +161,7 @@ function AdminLoginIdentity() {
 export default function AdminDashboard() {
   const pathname = usePathname();
   const router = useRouter();
+  const inquiryChannelId = useId().replace(/:/g, "");
   const [supabase, setSupabase] = useState(null);
   const [authState, setAuthState] = useState(configured ? "checking" : "missing-config");
   const [user, setUser] = useState(null);
@@ -100,6 +178,12 @@ export default function AdminDashboard() {
   const [showPassword, setShowPassword] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [inquiries, setInquiries] = useState([]);
+  const [inquiriesLoading, setInquiriesLoading] = useState(true);
+  const [inquiriesError, setInquiriesError] = useState("");
+  const [inquiriesRealtimeStatus, setInquiriesRealtimeStatus] = useState("connecting");
+  const [inquiryStatusFilter, setInquiryStatusFilter] = useState("All");
+  const [refreshingInquiries, setRefreshingInquiries] = useState(false);
 
   const loadContent = useCallback(async (client) => {
     const [bannerResult, aboutResult, statsResult, servicesResult, teamPageResult, teamResult] =
@@ -116,14 +200,16 @@ export default function AdminDashboard() {
       banner: queryError(bannerResult, "Could not load the homepage banner"),
       about: queryError(aboutResult, "Could not load About content"),
       stats: queryError(statsResult, "Could not load About stats"),
-      services: queryError(servicesResult, "Could not load services"),
+      services: queryError(servicesResult, "Could not load services").map((service) => ({
+        ...service,
+        _originalSlug: service.slug,
+      })),
       teamPage: queryError(teamPageResult, "Could not load Our Team content"),
       team: queryError(teamResult, "Could not load team profiles"),
     };
 
     if (
       !nextContent.stats.length ||
-      !nextContent.services.length ||
       !nextContent.team.length ||
       !nextContent.banner.slides?.length
     ) {
@@ -131,7 +217,7 @@ export default function AdminDashboard() {
     }
 
     setContent(nextContent);
-    setServiceSlug((current) => current || nextContent.services[0].slug);
+    setServiceSlug((current) => current || nextContent.services[0]?.slug || "");
     setTeamKey((current) => current || nextContent.team[0].key);
   }, []);
 
@@ -243,6 +329,57 @@ export default function AdminDashboard() {
   }, [verifyUser]);
 
   useEffect(() => {
+    if (!supabase || authState !== "ready") return undefined;
+
+    let active = true;
+    let latestRequest = 0;
+    setInquiriesRealtimeStatus("connecting");
+
+    const loadInquiries = async (showLoading = false) => {
+      const requestId = ++latestRequest;
+      if (showLoading) setInquiriesLoading(true);
+
+      try {
+        const result = await supabase
+          .from("contact_inquiries")
+          .select("id, full_name, phone_number, service_required, staff_type, city_area, requirement_details, status, created_at")
+          .order("created_at", { ascending: false });
+        if (result.error) throw contactInquiriesError(result.error, "Could not load quote requests");
+        if (active && requestId === latestRequest) {
+          setInquiries(result.data || []);
+          setInquiriesError("");
+        }
+      } catch (loadError) {
+        if (active && requestId === latestRequest) {
+          setInquiriesError(loadError.message || "Could not load quote requests.");
+        }
+      } finally {
+        if (active && requestId === latestRequest) setInquiriesLoading(false);
+      }
+    };
+
+    void loadInquiries(true);
+    const channel = supabase
+      .channel(`admin-contact-inquiries-${inquiryChannelId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "contact_inquiries" }, () => {
+        void loadInquiries();
+      })
+      .subscribe((status) => {
+        if (!active) return;
+        if (status === "SUBSCRIBED") {
+          setInquiriesRealtimeStatus("connected");
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          setInquiriesRealtimeStatus("error");
+        }
+      });
+
+    return () => {
+      active = false;
+      void supabase.removeChannel(channel);
+    };
+  }, [authState, inquiryChannelId, supabase]);
+
+  useEffect(() => {
     if (
       pathname === "/admin" &&
       (authState === "signed-out" || authState === "denied")
@@ -316,6 +453,155 @@ export default function AdminDashboard() {
     }));
   }
 
+  function updateSelectedService(changes) {
+    if (!selectedService) return;
+    if (
+      changes.slug !== undefined &&
+      content.services.some((service) => service !== selectedService && service.slug === changes.slug)
+    ) {
+      setError("A service with this URL slug already exists.");
+      return;
+    }
+
+    updateRecord("services", selectedService, changes, "slug");
+    if (changes.slug !== undefined) {
+      setError("");
+      if (changes.slug !== selectedService.slug) setServiceSlug(changes.slug);
+    }
+  }
+
+  function addService() {
+    const draft = createServiceDraft(content.services);
+    setContent((current) => ({ ...current, services: [...current.services, draft] }));
+    setServiceSlug(draft.slug);
+    setMessage("");
+    setError("");
+  }
+
+  function discardNewService() {
+    if (!selectedService || selectedService._originalSlug !== null) return;
+    const remaining = content.services.filter((service) => service.slug !== selectedService.slug);
+    setContent((current) => ({ ...current, services: remaining }));
+    setServiceSlug(remaining[0]?.slug || "");
+    setMessage("");
+    setError("");
+  }
+
+  async function toggleFeatured(service, featured_on_homepage) {
+    if (!supabase) return;
+    if (service._originalSlug === null) {
+      updateSelectedService({ featured_on_homepage });
+      return;
+    }
+
+    await saveContent("Homepage featured status", async () => {
+      const { data: updatedService, error: saveError } = await supabase
+        .from("services")
+        .update({ featured_on_homepage })
+        .eq("slug", service._originalSlug)
+        .select("slug")
+        .maybeSingle();
+      if (saveError) throw new Error(`Could not update featured status: ${saveError.message}`);
+      if (!updatedService) throw new Error("Could not update featured status: the service no longer exists.");
+      updateRecord("services", service, { featured_on_homepage }, "slug");
+    });
+  }
+
+  async function deleteService() {
+    if (!supabase || !selectedService) return;
+    if (!window.confirm(`Delete "${selectedService.title || "this service"}"? This cannot be undone.`)) return;
+
+    const deletingSlug = selectedService.slug;
+    const originalSlug = selectedService._originalSlug;
+    await saveContent("Service", async () => {
+      if (originalSlug !== null) {
+        const { data: deletedService, error: deleteError } = await supabase
+          .from("services")
+          .delete()
+          .eq("slug", originalSlug)
+          .select("slug")
+          .maybeSingle();
+        if (deleteError) throw new Error(`Could not delete service: ${deleteError.message}`);
+        if (!deletedService) throw new Error("Could not delete service: the service no longer exists.");
+      }
+
+      const remaining = content.services.filter((service) => service.slug !== deletingSlug);
+      setContent((current) => ({ ...current, services: remaining }));
+      setServiceSlug(remaining[0]?.slug || "");
+    }, "deleted");
+  }
+
+  async function refreshInquiries() {
+    if (!supabase || refreshingInquiries) return;
+    setRefreshingInquiries(true);
+    setInquiriesError("");
+    try {
+      const result = await supabase
+        .from("contact_inquiries")
+        .select("id, full_name, phone_number, service_required, staff_type, city_area, requirement_details, status, created_at")
+        .order("created_at", { ascending: false });
+      if (result.error) throw contactInquiriesError(result.error, "Could not refresh quote requests");
+      setInquiries(result.data || []);
+    } catch (loadError) {
+      setInquiriesError(loadError.message || "Could not refresh quote requests.");
+    } finally {
+      setRefreshingInquiries(false);
+    }
+  }
+
+  async function updateInquiryStatus(inquiry, status) {
+    if (!supabase || saving || inquiry.status === status) return;
+
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const { data, error: updateError } = await supabase
+        .from("contact_inquiries")
+        .update({ status })
+        .eq("id", inquiry.id)
+        .select("id, status")
+        .maybeSingle();
+      if (updateError) throw new Error(`Could not update inquiry status: ${updateError.message}`);
+      if (!data) throw new Error("Could not update inquiry status: this request no longer exists.");
+
+      setInquiries((current) =>
+        current.map((item) => (item.id === inquiry.id ? { ...item, status: data.status } : item))
+      );
+      setMessage("Inquiry status updated.");
+    } catch (updateError) {
+      setError(updateError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteInquiry(inquiry) {
+    if (!supabase || saving) return;
+    if (!window.confirm(`Delete the quote request from ${inquiry.full_name}? This cannot be undone.`)) return;
+
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const { data, error: deleteError } = await supabase
+        .from("contact_inquiries")
+        .delete()
+        .eq("id", inquiry.id)
+        .select("id")
+        .maybeSingle();
+      if (deleteError) throw new Error(`Could not delete quote request: ${deleteError.message}`);
+      if (!data) throw new Error("Could not delete quote request: this request no longer exists.");
+
+      setInquiries((current) => current.filter((item) => item.id !== inquiry.id));
+      setMessage("Quote request deleted.");
+    } catch (deleteError) {
+      setError(deleteError.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function signIn(event) {
     event.preventDefault();
     setError("");
@@ -362,13 +648,13 @@ export default function AdminDashboard() {
     }
   }
 
-  async function saveContent(label, saveOperation) {
+  async function saveContent(label, saveOperation, action = "saved") {
     setSaving(true);
     setError("");
     setMessage("");
     try {
       await saveOperation();
-      setMessage(`${label} saved. Published pages will refresh automatically.`);
+      setMessage(`${label} ${action}. Published pages will refresh automatically.`);
     } catch (saveError) {
       setError(saveError.message);
     } finally {
@@ -398,11 +684,36 @@ export default function AdminDashboard() {
         if (failed) throw new Error(`Could not save About content: ${failed.error.message}`);
       });
     } else if (section === "Services" && selectedService) {
-      await saveContent(selectedService.title, async () => {
-        const { error: saveError } = await supabase
-          .from("services")
-          .upsert(selectedService, { onConflict: "slug" });
-        if (saveError) throw new Error(`Could not save service: ${saveError.message}`);
+      const validationError = validateService(selectedService);
+      if (validationError) {
+        setError(validationError);
+        setMessage("");
+        return;
+      }
+
+      const { _originalSlug, ...serviceValues } = selectedService;
+      const wasNew = _originalSlug === null;
+      await saveContent(wasNew ? "Service" : selectedService.title, async () => {
+        const saveResult = wasNew
+          ? await supabase.from("services").insert(serviceValues).select("slug").single()
+          : _originalSlug !== selectedService.slug
+            ? await supabase
+              .from("services")
+              .update(serviceValues)
+              .eq("slug", _originalSlug)
+              .select("slug")
+              .single()
+            : await supabase.from("services").upsert(serviceValues, { onConflict: "slug" }).select("slug").single();
+        if (saveResult.error) throw new Error(`Could not save service: ${saveResult.error.message}`);
+        if (!saveResult.data) throw new Error("Could not save service: Supabase returned no saved service.");
+        setContent((current) => ({
+          ...current,
+          services: current.services.map((service) =>
+            service.slug === selectedService.slug
+              ? { ...service, _originalSlug: selectedService.slug }
+              : service
+          ),
+        }));
       });
     } else if (section === "Our team" && selectedTeamMember) {
       await saveContent("Our Team content", async () => {
@@ -548,6 +859,16 @@ export default function AdminDashboard() {
     setContent((current) => ({ ...current, banner: { ...current.banner, ...changes } }));
   const updateTeamPage = (changes) =>
     setContent((current) => ({ ...current, teamPage: { ...current.teamPage, ...changes } }));
+  const visibleInquiries =
+    inquiryStatusFilter === "All"
+      ? inquiries
+      : inquiries.filter((inquiry) => inquiry.status === inquiryStatusFilter);
+  const inquiryRealtimeState =
+    inquiriesRealtimeStatus === "error" || inquiriesError
+      ? "error"
+      : inquiriesRealtimeStatus === "connected" && !inquiriesLoading && !refreshingInquiries
+        ? "connected"
+        : "connecting";
 
   return (
     <main
@@ -759,44 +1080,270 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          {section === "Services" && selectedService && (
+          {section === "Services" && (
             <div className="admin-editor">
               <section className="admin-section">
-                <h2>Choose a service</h2>
-                <label className="admin-field">
-                  <span>Service</span>
-                  <select value={serviceSlug} onChange={(event) => setServiceSlug(event.target.value)}>
-                    {content.services.map((service) => (
-                      <option key={service.slug} value={service.slug}>{service.title}</option>
-                    ))}
-                  </select>
-                </label>
-              </section>
-              <section className="admin-section">
-                <h2>Service content</h2>
-                <AdminField label="Title" value={selectedService.title} onChange={(title) => updateRecord("services", selectedService, { title }, "slug")} />
-                <AdminField label="Card description" multiline value={selectedService.text} onChange={(text) => updateRecord("services", selectedService, { text }, "slug")} />
-                <AdminField label="Service page introduction" multiline value={selectedService.intro} onChange={(intro) => updateRecord("services", selectedService, { intro }, "slug")} />
-                <AdminLinesField label="What's included" values={selectedService.includes} onChange={(includes) => updateRecord("services", selectedService, { includes }, "slug")} />
-                <AdminLinesField label="Suitable places" values={selectedService.ideal_for} onChange={(ideal_for) => updateRecord("services", selectedService, { ideal_for }, "slug")} rows={4} />
-              </section>
-              <section className="admin-section">
-                <h2>Service images</h2>
-                <div className="admin-image-grid">
-                  <AdminImageField
-                    label="Homepage service card image"
-                    value={selectedService.card_image_url}
-                    onChange={(card_image_url) => updateRecord("services", selectedService, { card_image_url }, "slug")}
-                    onUpload={imageUpload}
-                  />
-                  <AdminImageField
-                    label="Service page image"
-                    value={selectedService.hero_image_url}
-                    onChange={(hero_image_url) => updateRecord("services", selectedService, { hero_image_url }, "slug")}
-                    onUpload={imageUpload}
-                  />
+                <div className="admin-service-toolbar">
+                  <div>
+                    <h2>Services</h2>
+                    <p>Create, update, and publish every service card and page.</p>
+                  </div>
+                  <button type="button" className="admin-button admin-button-secondary" onClick={addService}>
+                    Add service
+                  </button>
                 </div>
+                {content.services.length ? (
+                  <label className="admin-field">
+                    <span>Service to edit</span>
+                    <select value={serviceSlug} onChange={(event) => setServiceSlug(event.target.value)}>
+                      {content.services.map((service) => (
+                        <option key={service.slug} value={service.slug}>
+                          {service.title || "New service"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <p className="admin-empty-state">No services yet. Add one to publish it on the Services page.</p>
+                )}
               </section>
+
+              {selectedService && (
+                <>
+                  <section className="admin-section">
+                    <h2>Service card and page content</h2>
+                    <div className="admin-field-grid">
+                      <AdminField label="Service title" required value={selectedService.title} onChange={(title) => updateSelectedService({ title })} />
+                      <AdminField label="URL slug" required value={selectedService.slug} onChange={(slug) => updateSelectedService({ slug })} />
+                    </div>
+                    <p className="admin-help">Use lowercase letters, numbers, and hyphens. This slug is used in the public service URL.</p>
+                    <div className="admin-field-grid">
+                      <label className="admin-field">
+                        <span>Card icon</span>
+                        <select
+                          required
+                          value={selectedService.icon}
+                          onChange={(event) => updateSelectedService({ icon: event.target.value })}
+                        >
+                          {serviceIcons.map((icon) => <option key={icon} value={icon}>{icon}</option>)}
+                        </select>
+                      </label>
+                      <AdminField
+                        label="Display order"
+                        type="number"
+                        value={selectedService.sort_order}
+                        onChange={(value) => updateSelectedService({ sort_order: Number(value) })}
+                      />
+                    </div>
+                    <AdminField label="Card description" required multiline value={selectedService.text} onChange={(text) => updateSelectedService({ text })} />
+                    <AdminField label="Service page introduction" required multiline value={selectedService.intro} onChange={(intro) => updateSelectedService({ intro })} />
+                    <AdminLinesField label="What's included" values={selectedService.includes} onChange={(includes) => updateSelectedService({ includes })} />
+                    <AdminLinesField label="Suitable places" values={selectedService.ideal_for} onChange={(ideal_for) => updateSelectedService({ ideal_for })} rows={4} />
+                    <AdminField label="Service page image focal point" value={selectedService.hero_position} onChange={(hero_position) => updateSelectedService({ hero_position })} />
+                    <p className="admin-help">Use a CSS position such as “center 60%” to adjust the service page image crop.</p>
+                  </section>
+                  <section className="admin-section">
+                    <h2>Service images</h2>
+                    <div className="admin-image-grid">
+                      <AdminImageField
+                        label="Service card image"
+                        value={selectedService.card_image_url}
+                        onChange={(card_image_url) => updateSelectedService({ card_image_url })}
+                        onUpload={imageUpload}
+                      />
+                      <AdminImageField
+                        label="Service page image"
+                        value={selectedService.hero_image_url}
+                        onChange={(hero_image_url) => updateSelectedService({ hero_image_url })}
+                        onUpload={imageUpload}
+                      />
+                    </div>
+                  </section>
+                  <section className="admin-section admin-service-publishing">
+                    <div>
+                      <h2>Homepage visibility</h2>
+                      <p>Featured services appear in the homepage “Our Services” section.</p>
+                    </div>
+                    <label className="admin-service-featured">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(selectedService.featured_on_homepage)}
+                        onChange={(event) => void toggleFeatured(selectedService, event.target.checked)}
+                        disabled={saving}
+                      />
+                      <span>Featured on Homepage</span>
+                    </label>
+                    {selectedService._originalSlug === null && (
+                      <p className="admin-help">The featured setting will be saved when you create this service.</p>
+                    )}
+                  </section>
+                  {selectedService._originalSlug !== null && (
+                    <section className="admin-section admin-service-delete">
+                      <div>
+                        <h2>Delete service</h2>
+                        <p>Removes this service from the public dropdown, listing, and service page.</p>
+                      </div>
+                      <button
+                        type="button"
+                        className="admin-button admin-button-danger"
+                        onClick={deleteService}
+                        disabled={saving}
+                      >
+                        Delete service
+                      </button>
+                    </section>
+                  )}
+                  {selectedService._originalSlug === null && (
+                    <div className="admin-service-delete">
+                      <button type="button" className="admin-button admin-button-secondary" onClick={discardNewService}>
+                        Discard new service
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {section === "Inquiries" && (
+            <div className="admin-editor admin-inquiry-editor">
+              <div className="admin-inquiry-toolbar">
+                <div className="admin-inquiry-toolbar-copy">
+                  <h2>Quote requests</h2>
+                  <p>
+                    {inquiries.length} {inquiries.length === 1 ? "request" : "requests"} · New submissions appear automatically.
+                  </p>
+                </div>
+                <div className="admin-inquiry-controls">
+                  <span
+                    className={`admin-inquiry-live${inquiryRealtimeState === "connected" ? " is-connected" : ""}${inquiryRealtimeState === "error" ? " is-error" : ""}`}
+                    role="status"
+                  >
+                    <span className="admin-inquiry-live-dot" aria-hidden="true" />
+                    {inquiryRealtimeState === "connected"
+                      ? "Live updates on"
+                      : inquiryRealtimeState === "error"
+                        ? "Live updates unavailable"
+                        : "Connecting to live updates"}
+                  </span>
+                  <label className="admin-field admin-inquiry-filter">
+                    <span>Filter status</span>
+                    <select
+                      value={inquiryStatusFilter}
+                      onChange={(event) => setInquiryStatusFilter(event.target.value)}
+                    >
+                      <option value="All">All statuses</option>
+                      {inquiryStatuses.map((status) => (
+                        <option key={status} value={status}>{status}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    className="admin-button admin-button-secondary"
+                    onClick={() => void refreshInquiries()}
+                    disabled={refreshingInquiries || inquiriesLoading}
+                  >
+                    {refreshingInquiries ? "Refreshing…" : "Refresh"}
+                  </button>
+                </div>
+              </div>
+
+              {inquiriesError && (
+                <div className="admin-inquiry-error">
+                  <p className="admin-error" role="alert">{inquiriesError}</p>
+                  <button
+                    type="button"
+                    className="admin-button admin-button-secondary"
+                    onClick={() => void refreshInquiries()}
+                    disabled={refreshingInquiries}
+                  >
+                    {refreshingInquiries ? "Retrying…" : "Retry"}
+                  </button>
+                </div>
+              )}
+
+              {inquiriesLoading ? (
+                <>
+                  <p className="admin-inquiry-sr-only" role="status">Loading quote requests…</p>
+                  <div className="admin-inquiry-skeleton-list" aria-hidden="true">
+                    {[0, 1].map((item) => (
+                      <div className="admin-inquiry-skeleton" key={item}>
+                        <span />
+                        <span />
+                        <span />
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : inquiries.length === 0 && !inquiriesError ? (
+                <p className="admin-empty-state">
+                  No quote requests yet. New submissions from the Contact form will appear here.
+                </p>
+              ) : inquiries.length > 0 && visibleInquiries.length === 0 ? (
+                <p className="admin-empty-state">No quote requests match this status.</p>
+              ) : (
+                <div className="admin-inquiry-list" aria-label="Quote requests">
+                  {visibleInquiries.map((inquiry) => (
+                    <article className="admin-inquiry-item" key={inquiry.id}>
+                      <div className="admin-inquiry-header">
+                        <div className="admin-inquiry-heading">
+                          <h3>{inquiry.full_name}</h3>
+                          <time dateTime={inquiry.created_at}>
+                            {new Date(inquiry.created_at).toLocaleString()}
+                          </time>
+                        </div>
+                        <div className="admin-inquiry-actions">
+                          <label className="admin-inquiry-status">
+                            <span>Status</span>
+                            <select
+                              aria-label={`Status for ${inquiry.full_name}`}
+                              value={inquiry.status}
+                              onChange={(event) => void updateInquiryStatus(inquiry, event.target.value)}
+                              disabled={saving}
+                            >
+                              {inquiryStatuses.map((status) => (
+                                <option key={status} value={status}>{status}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <button
+                            type="button"
+                            className="admin-button admin-button-danger"
+                            onClick={() => void deleteInquiry(inquiry)}
+                            disabled={saving}
+                            aria-label={`Delete quote request from ${inquiry.full_name}`}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                      <div className="admin-inquiry-facts">
+                        <p>
+                          <span>Phone number</span>
+                          <a href={`tel:${encodeURIComponent(inquiry.phone_number)}`}>{inquiry.phone_number}</a>
+                        </p>
+                        <p>
+                          <span>Service required</span>
+                          <strong>{inquiry.service_required}</strong>
+                        </p>
+                        <p>
+                          <span>Staff type</span>
+                          <strong>{inquiry.staff_type}</strong>
+                        </p>
+                        <p>
+                          <span>City / Area</span>
+                          <strong>{inquiry.city_area || "Not provided"}</strong>
+                        </p>
+                      </div>
+                      <div className="admin-inquiry-details">
+                        <h4>Requirement details</h4>
+                        <p>{inquiry.requirement_details || "No additional details provided."}</p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -890,7 +1437,7 @@ export default function AdminDashboard() {
               {error || message}
             </p>
           )}
-          {section !== "Media library" && (
+          {section !== "Media library" && section !== "Inquiries" && (section !== "Services" || selectedService) && (
             <div className="admin-save-bar">
               <span>Changes are published when you save.</span>
               <button
@@ -899,7 +1446,7 @@ export default function AdminDashboard() {
                 onClick={saveCurrentSection}
                 disabled={saving || uploads > 0}
               >
-                {saving ? "Saving…" : uploads ? "Uploading…" : "Save changes"}
+                {saving ? "Saving…" : uploads ? "Uploading…" : section === "Services" && selectedService?._originalSlug === null ? "Create service" : "Save changes"}
               </button>
             </div>
           )}

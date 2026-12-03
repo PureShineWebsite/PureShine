@@ -149,7 +149,7 @@ export default function ContactPage() {
               Request a <span className={goldText}>Quote</span>
             </h2>
             <p className="copy mt-8 mb-22 text-muted">
-              Fill in your details. Your request opens in WhatsApp, ready to send.
+              Submit your details here and our team will follow up with you.
             </p>
             <QuoteForm extended />
           </div>

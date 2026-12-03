@@ -2,16 +2,18 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { hiringPlans, services, site, staffTypes } from "@/lib/site";
+import { hiringPlans, services as defaultServices, staffTypes } from "@/lib/site";
+import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import Icon from "./Icon";
+import useCmsServices from "./useCmsServices";
 import { goldButton } from "./ui";
 
 const empty = { name: "", phone: "", service: "", staffType: "", city: "", message: "" };
-const serviceNames = services.map((s) => s.title);
+const defaultServiceNames = defaultServices.map((s) => s.title);
 const planNames = hiringPlans.map((p) => p.title);
 
 // Sirf list wali values hi accept hoti hain (URL / event se)
-function allowed({ service, staffType, plan }) {
+function allowed({ service, staffType, plan }, serviceNames = defaultServiceNames) {
   return {
     // Hiring option "Requirement Details" mein likha aata hai
     ...(planNames.includes(plan) && { message: `Hiring option: ${plan}` }),
@@ -45,8 +47,12 @@ function Field({ label, icon, required = false, select = false, textarea = false
 const control =
   "w-full rounded-[.8rem] bg-transparent pr-10 pl-32 text-[length:max(.94rem,var(--min-text))] text-ink outline-none placeholder:text-muted/70 desk:text-[length:max(.72rem,var(--min-text))]";
 
-function Form({ extended = false, initial = empty }) {
+function Form({ extended = false, initial = empty, services = defaultServices }) {
   const [form, setForm] = useState(initial);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitSuccess, setSubmitSuccess] = useState("");
+  const serviceNames = services.map((service) => service.title);
   const input = `${control} h-38 desk:h-29`;
   // themed-select ka design globals.css mein hai
   const select = `${input} themed-select cursor-pointer appearance-none truncate pr-24`;
@@ -55,29 +61,41 @@ function Form({ extended = false, initial = empty }) {
     const prefill = (event) => setForm((f) => ({ ...f, ...allowed(event.detail ?? {}) }));
     window.addEventListener("quote:prefill", prefill);
     return () => window.removeEventListener("quote:prefill", prefill);
-  }, []);
+  }, [serviceNames.join("\n")]);
 
-  const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const set = (key) => (e) => {
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+    setSubmitError("");
+    setSubmitSuccess("");
+  };
 
-  // Backend nahi hai: request WhatsApp message ban kar khulti hai
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    const message = [
-      `New quote request – ${site.brand}`,
-      `Name: ${form.name.trim()}`,
-      `Phone: ${form.phone.trim()}`,
-      `Service: ${form.service}`,
-      `Staff Type: ${form.staffType}`,
-      form.city.trim() && `City: ${form.city.trim()}`,
-      form.message.trim() && `Details: ${form.message.trim()}`,
-    ]
-      .filter(Boolean)
-      .join("\n");
-    window.open(
-      `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    if (submitting) return;
+
+    setSubmitting(true);
+    setSubmitError("");
+    setSubmitSuccess("");
+    try {
+      const client = createSupabaseBrowserClient();
+      const { error } = await client.from("contact_inquiries").insert({
+        full_name: form.name.trim(),
+        phone_number: form.phone.trim(),
+        service_required: form.service,
+        staff_type: form.staffType,
+        city_area: form.city.trim(),
+        requirement_details: form.message.trim(),
+      });
+      if (error) throw new Error(`Could not save your request: ${error.message}`);
+
+      setForm(empty);
+      setSubmitSuccess("Your request has been submitted. Our team will follow up with you.");
+    } catch (error) {
+      console.error("Could not submit quote request:", error);
+      setSubmitError("We couldn't submit your request. Please try again or use one of the contact options below.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -96,7 +114,9 @@ function Form({ extended = false, initial = empty }) {
           <span className="absolute inset-x-0 top-0 h-5 bg-gold-grad" />
           <div className="sm:col-span-2">
             <h3 className="title-card font-bold text-navy">Fill in Your Details</h3>
-            <p className="copy-sm mt-2 text-muted">Your request opens in WhatsApp, ready to send.</p>
+            <p className="copy-sm mt-2 text-muted">
+              Submit your request for our team to review and follow up.
+            </p>
           </div>
         </>
       )}
@@ -189,13 +209,26 @@ function Form({ extended = false, initial = empty }) {
         </>
       )}
 
+      {submitError && (
+        <p className="sm:col-span-2 text-sm leading-relaxed text-brand-red" role="alert">
+          {submitError}
+        </p>
+      )}
+      {submitSuccess && (
+        <p className="sm:col-span-2 text-sm leading-relaxed text-navy" role="status">
+          {submitSuccess}
+        </p>
+      )}
+
       {/* Chhota button, beech mein */}
       <div className="mt-4 flex justify-center sm:col-span-2">
         <button
           type="submit"
-          className={`${goldButton} h-38 cursor-pointer rounded-full! px-36 text-[length:max(.99rem,var(--min-text))] shadow-[0_0.6rem_1.6rem_rgb(217_164_59/0.45)]! desk:h-30 desk:text-[length:max(.77rem,var(--min-text))]`}
+          disabled={submitting}
+          aria-busy={submitting}
+          className={`${goldButton} h-38 cursor-pointer rounded-full! px-36 text-[length:max(.99rem,var(--min-text))] shadow-[0_0.6rem_1.6rem_rgb(217_164_59/0.45)]! disabled:cursor-not-allowed disabled:opacity-60 desk:h-30 desk:text-[length:max(.77rem,var(--min-text))]`}
         >
-          Request a Quote
+          {submitting ? "Submitting…" : "Request a Quote"}
         </button>
       </div>
     </form>
@@ -203,23 +236,25 @@ function Form({ extended = false, initial = empty }) {
 }
 
 // /contact?service=...&staff=... se aane par fields pehle se bhare hote hain
-function FormFromUrl(props) {
+function FormFromUrl({ services = defaultServices, ...props }) {
   const params = useSearchParams();
+  const serviceNames = services.map((service) => service.title);
   const initial = {
     ...empty,
     ...allowed({
       service: params.get("service"),
       staffType: params.get("staff"),
       plan: params.get("plan"),
-    }),
+    }, serviceNames),
   };
-  return <Form key={params.toString()} {...props} initial={initial} />;
+  return <Form key={`${params.toString()}-${serviceNames.join("|")}`} {...props} services={services} initial={initial} />;
 }
 
 export default function QuoteForm(props) {
+  const services = useCmsServices();
   return (
-    <Suspense fallback={<Form {...props} />}>
-      <FormFromUrl {...props} />
+    <Suspense fallback={<Form {...props} services={services} />}>
+      <FormFromUrl {...props} services={services} />
     </Suspense>
   );
 }
