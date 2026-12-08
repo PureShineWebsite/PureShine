@@ -571,21 +571,21 @@ function Reports({ bookings, workers }) {
   );
 }
 
-export default function AdminBookings({ supabase, services = [] }) {
+export default function AdminBookings({ supabase, services = [], initialView, initialPanel, initialStatus }) {
   const { workers, error: workersError } = useAdminWorkers(supabase);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [realtime, setRealtime] = useState("connecting");
   const [settings, setSettings] = useState(defaultBookingSettings);
-  const [view, setView] = useState("today");
-  const [statusFilter, setStatusFilter] = useState("Active");
+  const [view, setView] = useState(initialView ?? "today");
+  const [statusFilter, setStatusFilter] = useState(initialStatus ?? "Active");
   const [serviceFilter, setServiceFilter] = useState("All");
   const [weekStart, setWeekStart] = useState(() => riyadhNow().date);
   const [selectedId, setSelectedId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState({ type: "", text: "" });
-  const [panel, setPanel] = useState(null); // "settings" | "new" | null
+  const [panel, setPanel] = useState(initialPanel ?? null); // "settings" | "new" | null
   const today = riyadhNow().date;
   const tomorrow = addDays(today, 1);
 

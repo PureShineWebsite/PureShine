@@ -13,7 +13,9 @@ Run the SQL files in order in the Supabase SQL editor:
 5. `migrations/005_maintenance_services.sql`
 6. `migrations/006_bookings.sql`
 7. `migrations/007_booking_phase2.sql`
-8. `seed.sql`
+8. `migrations/008_inquiries.sql` (contact page questions; bookings stay in `contact_inquiries`)
+9. `migrations/009_customers.sql` (customer accounts; only signed-in customers can book)
+10. `seed.sql`
 
 In Supabase Authentication, enable email/password sign-in and create the intended admin user. Then add that user's immutable auth UUID to the protected admin allowlist from the SQL editor:
 
@@ -26,6 +28,22 @@ on conflict (user_id) do nothing;
 ```
 
 Replace the example email with the address used to create the account. Only project operators with SQL-editor/service-role access can grant admin membership. Other authenticated users can sign in to Supabase, but cannot enter the dashboard, upload images, or write CMS content.
+
+### Customer accounts (JWT)
+
+Customers sign up / sign in on `/signup` and `/login`. This does **not** use Supabase Auth (that is only for admins):
+
+- Passwords are hashed with scrypt and stored in `public.customers` (no browser access; RLS on).
+- On sign-in the server sets a signed JWT (HS256, 7 days) in the httpOnly cookie `ps_customer`.
+- `proxy.js` sends signed-out visitors from `/book` and `/account` to `/login`; `POST /api/bookings` checks the JWT again and links the booking to the customer (`contact_inquiries.customer_id`).
+- `create_booking()` can only be called with the service-role key, so nobody can book around the login with the public anon key.
+
+Add these server-only values to `.env.local` (never with a `NEXT_PUBLIC_` prefix):
+
+- `SUPABASE_SERVICE_ROLE_KEY`: Supabase → Project Settings → API keys.
+- `JWT_SECRET`: 32+ random characters, e.g. `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`. Changing it signs every customer out.
+
+Login attempts are limited in memory (10 failures per IP + email per 15 minutes). If you run several server instances, move this to a shared store such as Redis.
 
 ## 2. Configure ImageKit
 

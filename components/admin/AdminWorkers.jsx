@@ -109,9 +109,9 @@ function WorkerForm({ initial, services, saving, onSave, onCancel }) {
   );
 }
 
-export default function AdminWorkers({ supabase, services = [] }) {
+export default function AdminWorkers({ supabase, services = [], startNew = false }) {
   const { workers, error: loadError, reload: onChange } = useAdminWorkers(supabase);
-  const [editing, setEditing] = useState(null);
+  const [editing, setEditing] = useState(startNew ? emptyWorker : null);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState({ type: "", text: "" });
   const titleOf = (slug) => services.find((s) => s.slug === slug)?.title ?? slug;

@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { uniqueChannel } from "@/lib/supabase/browser";
 
-// Sidebar badge: kitni bookings abhi "New" hain (kisi ne confirm nahi ki). Live update ke saath.
-export default function useNewBookingCount(supabase, enabled) {
+// Sidebar badge: kitni rows abhi "New" hain (bookings: contact_inquiries, sawal: inquiries). Live update ke saath.
+export default function useNewBookingCount(supabase, enabled, table = "contact_inquiries") {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -13,26 +13,26 @@ export default function useNewBookingCount(supabase, enabled) {
 
     const load = async () => {
       const { count: total, error } = await supabase
-        .from("contact_inquiries")
+        .from(table)
         .select("id", { count: "exact", head: true })
         .eq("status", "New");
       if (error) {
-        console.warn("Could not count new bookings:", error.message);
+        console.warn(`Could not count new rows in ${table}:`, error.message);
         return;
       }
       if (active) setCount(total ?? 0);
     };
 
     void load();
-    const channel = uniqueChannel(supabase, "admin-new-bookings")
-      .on("postgres_changes", { event: "*", schema: "public", table: "contact_inquiries" }, () => void load())
+    const channel = uniqueChannel(supabase, `admin-new-${table}`)
+      .on("postgres_changes", { event: "*", schema: "public", table }, () => void load())
       .subscribe();
 
     return () => {
       active = false;
       void supabase.removeChannel(channel);
     };
-  }, [supabase, enabled]);
+  }, [supabase, enabled, table]);
 
   return count;
 }

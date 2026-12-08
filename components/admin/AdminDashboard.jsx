@@ -6,7 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import logo from "@/public/images/logo.png";
 import AdminBookings from "@/components/admin/AdminBookings";
+import AdminCustomers from "@/components/admin/AdminCustomers";
+import AdminHome from "@/components/admin/AdminHome";
 import AdminImageField from "@/components/admin/AdminImageField";
+import AdminInquiries from "@/components/admin/AdminInquiries";
 import AdminWorkers from "@/components/admin/AdminWorkers";
 import useNewBookingCount from "@/components/admin/useNewBookingCount";
 import { AdminField, AdminLinesField } from "@/components/admin/AdminField";
@@ -14,6 +17,10 @@ import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { serviceCategory, serviceGroups } from "@/lib/site";
 
 const navigationGroups = [
+  {
+    label: "Overview",
+    items: [{ id: "Dashboard", label: "Dashboard", icon: "dashboard" }],
+  },
   {
     label: "Website content",
     items: [
@@ -26,7 +33,9 @@ const navigationGroups = [
   {
     label: "Customer requests",
     items: [
-      { id: "Bookings", label: "Bookings", icon: "inquiries" },
+      { id: "Bookings", label: "Bookings", icon: "calendar" },
+      { id: "Inquiries", label: "Inquiries", icon: "inquiries" },
+      { id: "Customers", label: "Customers", icon: "customers" },
       { id: "Workers", label: "Workers", icon: "team" },
     ],
   },
@@ -35,6 +44,8 @@ const navigationGroups = [
     items: [{ id: "Media library", label: "Media Library", icon: "media" }],
   },
 ];
+// In sections ka apna save hota hai, neeche wala "Save changes" bar nahi dikhta
+const toolSections = ["Dashboard", "Media library", "Bookings", "Inquiries", "Customers", "Workers"];
 const sectionTitles = Object.fromEntries(
   navigationGroups.flatMap((group) => group.items.map((item) => [item.id, item.label]))
 );
@@ -68,11 +79,14 @@ const serviceIcons = [
   "snowflake",
 ];
 const iconPaths = {
+  customers: ["M19 21v-1.5a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4V21M12 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"],
   home: ["M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"],
   about: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 11v5M12 7h.01"],
   services: ["M4 7.5h16v13H4zM8 7.5V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2.5M4 12h16M10 12v2h4v-2"],
   team: ["M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.2a3.5 3.5 0 0 1 0 6.6M17 15h.5a3.5 3.5 0 0 1 3.5 3.5V20"],
   inquiries: ["M7 8h10M7 12h6M5 3h14a2 2 0 0 1 2 2v14l-4-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"],
+  dashboard: ["M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"],
+  calendar: ["M4 6h16v15H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"],
   media: ["M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01"],
   chevron: ["m9 18 6-6-6-6"],
   menu: ["M4 6h16M4 12h16M4 18h16"],
@@ -172,9 +186,12 @@ export default function AdminDashboard() {
   const [supabase, setSupabase] = useState(null);
   const [authState, setAuthState] = useState(configured ? "checking" : "missing-config");
   const newBookings = useNewBookingCount(supabase, authState === "ready");
+  const newInquiries = useNewBookingCount(supabase, authState === "ready", "inquiries");
   const [user, setUser] = useState(null);
   const [content, setContent] = useState(null);
-  const [section, setSection] = useState("Home banner");
+  const [section, setSection] = useState("Dashboard");
+  // Dashboard se aaye to section kis view / filter mein khule (key badalne par component naya banta hai)
+  const [intent, setIntent] = useState({ key: 0 });
   const [serviceSlug, setServiceSlug] = useState("");
   const [teamKey, setTeamKey] = useState("");
   const [email, setEmail] = useState("");
@@ -383,8 +400,9 @@ export default function AdminDashboard() {
     return items;
   }, [content]);
 
-  function navigateSection(nextSection) {
+  function navigateSection(nextSection, options = {}) {
     setSection(nextSection);
+    setIntent({ key: Date.now(), ...options });
     setMessage("");
     setError("");
     setMobileMenuOpen(false);
@@ -783,7 +801,7 @@ export default function AdminDashboard() {
             <div className="admin-nav-group" key={group.label} aria-label={group.label}>
               <p className="admin-nav-group-label">{group.label}</p>
               {group.items.map((item) => {
-                const badge = item.id === "Bookings" ? newBookings : 0;
+                const badge = item.id === "Bookings" ? newBookings : item.id === "Inquiries" ? newInquiries : 0;
                 return (
                 <button
                   key={item.id}
@@ -847,6 +865,8 @@ export default function AdminDashboard() {
         </header>
 
         <div className="admin-content">
+          {section === "Dashboard" && supabase && <AdminHome supabase={supabase} onNavigate={navigateSection} />}
+
           {section === "Home banner" && (
             <div className="admin-editor">
               <section className="admin-section">
@@ -1112,11 +1132,22 @@ export default function AdminDashboard() {
           )}
 
           {section === "Bookings" && supabase && (
-            <AdminBookings supabase={supabase} services={content.services} />
+            <AdminBookings
+              key={intent.key}
+              supabase={supabase}
+              services={content.services}
+              initialView={intent.view}
+              initialPanel={intent.panel}
+              initialStatus={intent.status}
+            />
           )}
 
+          {section === "Inquiries" && supabase && <AdminInquiries key={intent.key} supabase={supabase} initialStatus={intent.status} />}
+
+          {section === "Customers" && supabase && <AdminCustomers key={intent.key} supabase={supabase} />}
+
           {section === "Workers" && supabase && (
-            <AdminWorkers supabase={supabase} services={content.services} />
+            <AdminWorkers key={intent.key} supabase={supabase} services={content.services} startNew={intent.startNew} />
           )}
 
           {section === "Our team" && selectedTeamMember && (
@@ -1209,7 +1240,7 @@ export default function AdminDashboard() {
               {error || message}
             </p>
           )}
-          {section !== "Media library" && section !== "Bookings" && section !== "Workers" && (section !== "Services" || selectedService) && (
+          {!toolSections.includes(section) && (section !== "Services" || selectedService) && (
             <div className="admin-save-bar">
               <span>Changes are published when you save.</span>
               <button

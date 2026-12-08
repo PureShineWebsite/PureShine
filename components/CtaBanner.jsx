@@ -19,7 +19,7 @@ export default function CtaBanner() {
           </p>
         </div>
         <div className="flex flex-wrap gap-10">
-          <Link href="/contact" className={`${goldButton} ${buttonSize}`}>
+          <Link href="/book" className={`${goldButton} ${buttonSize}`}>
             Book Now
           </Link>
           <a

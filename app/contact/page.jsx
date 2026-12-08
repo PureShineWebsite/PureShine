@@ -1,15 +1,16 @@
 import Image from "next/image";
+import Link from "next/link";
 import map from "@/public/images/ksa-map.png";
 import supportPhoto from "@/public/images/contact-hero.png";
 import Icon from "@/components/Icon";
-import QuoteForm from "@/components/QuoteForm";
+import InquiryForm from "@/components/InquiryForm";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton, GoldBadge } from "@/components/ui";
 import { faqs, site } from "@/lib/site";
 
 export const metadata = {
   title: "Contact Us",
-  description: `Contact ${site.brand} to request cleaning staff in Saudi Arabia.`,
+  description: `Questions about ${site.brand} cleaning and maintenance services in Saudi Arabia? Call, WhatsApp, email or send us a message.`,
 };
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
@@ -86,11 +87,11 @@ export default function ContactPage() {
         crumb="Contact"
         title="Get in"
         highlight="Touch"
-        text="Request cleaning staff or a skilled technician for your home, office or business in Saudi Arabia."
+        text="Have a question about our services, prices or availability? Call, chat or send us a message and our team will get back to you."
         features={[
           { icon: "headset", label: "Quick Response" },
           { icon: "shield", label: "Reliable Support" },
-          { icon: "clock", label: "Flexible Booking" },
+          { icon: "mail", label: "Email Support" },
         ]}
         image={supportPhoto}
         imageAlt={`${site.brand} support team member with a headset`}
@@ -143,15 +144,20 @@ export default function ContactPage() {
           <div className="p-20 desk:p-36">
             <p className={eyebrow}>
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
-              Online Booking
+              Send a Message
             </p>
             <h2 className="mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.1rem]">
-              Book a <span className={goldText}>Service</span>
+              Ask Us <span className={goldText}>Anything</span>
             </h2>
             <p className="copy mt-8 mb-22 text-muted">
-              Pick a service, date and time slot. Our team will confirm your booking on WhatsApp or by phone.
+              Questions about services, prices or your city? Write to us and we will reply by phone, WhatsApp or
+              email. To book a date and time, use the{" "}
+              <Link href="/book" className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3">
+                booking page
+              </Link>
+              .
             </p>
-            <QuoteForm extended />
+            <InquiryForm />
           </div>
 
           {/* Desktop par left mein, mobile par form ke neeche */}
@@ -210,7 +216,7 @@ export default function ContactPage() {
             <h2 className="mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.1rem]">
               Common <span className={goldText}>Questions</span>
             </h2>
-            <p className="copy mt-8 text-muted">Quick answers before you send your request.</p>
+            <p className="copy mt-8 text-muted">Quick answers before you send your message.</p>
 
             <div className="mt-20 rounded-[1.2rem] bg-linear-to-br from-[#0c2352] to-navy-deep p-22 text-white">
               <h3 className="title-card font-bold">Still have a question?</h3>

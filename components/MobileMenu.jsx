@@ -5,11 +5,14 @@ import Link from "next/link";
 import { navLinks, serviceCategory, serviceGroups, site } from "@/lib/site";
 import Icon from "./Icon";
 import { Logo } from "./ui";
+import useCustomer from "./useCustomer";
 
 // Mobile sidebar: right side se slide hokar khulta hai
 export default function MobileMenu({ open, pathname, onClose, services = [] }) {
   const [servicesOpen, setServicesOpen] = useState(pathname.startsWith("/services"));
   const closeButton = useRef(null);
+  const { status, customer } = useCustomer();
+  const signedIn = status === "customer";
 
   useEffect(() => {
     if (open) closeButton.current?.focus({ preventScroll: true });
@@ -161,6 +164,22 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
 
         {/* Neeche fixed buttons */}
         <div className="grid grid-cols-2 gap-10 border-t border-white/10 px-14 py-14">
+          <Link
+            href={signedIn ? "/account" : "/login"}
+            onClick={onClose}
+            aria-current={pathname === "/account" ? "page" : undefined}
+            className="col-span-2 flex items-center justify-center gap-8 rounded-[.8rem] border border-gold/40 bg-white/5 px-12 py-9 text-[.95rem] font-semibold transition hover:border-gold"
+          >
+            <Icon name="user" className="size-15 text-gold-light" />
+            {signedIn ? (
+              <span className="truncate">
+                <span className="font-medium text-white/70">My account · </span>
+                {customer.name.split(" ")[0]}
+              </span>
+            ) : (
+              "Sign in / Create account"
+            )}
+          </Link>
           <Link
             href="/track"
             onClick={onClose}

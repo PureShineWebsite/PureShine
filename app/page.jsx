@@ -2,7 +2,7 @@ import About from "@/components/About";
 import Cleaners from "@/components/Cleaners";
 import Hero from "@/components/Hero";
 import HowItWorks from "@/components/HowItWorks";
-import QuoteSection from "@/components/QuoteSection";
+import BookingCta from "@/components/BookingCta";
 import Region from "@/components/Region";
 import Services from "@/components/Services";
 import Stats from "@/components/Stats";
@@ -24,7 +24,7 @@ export default async function HomePage() {
       <Services items={content.services} />
       <HowItWorks />
       <Region />
-      <QuoteSection />
+      <BookingCta />
     </>
   );
 }

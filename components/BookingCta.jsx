@@ -1,11 +1,20 @@
+import Link from "next/link";
+import { site } from "@/lib/site";
 import Icon from "./Icon";
-import QuoteForm from "./QuoteForm";
-import { GoldBadge } from "./ui";
+import { GoldBadge, goldButton } from "./ui";
+
+// Home page ke neeche: booking ka bada CTA. Form ab alag /book page par hai.
 
 const perks = [
   { icon: "shield", label: ["Verified Staff"] },
   { icon: "users", label: ["Trained &", "Professional"] },
   { icon: "bolt", label: ["Quick Response"] },
+];
+
+const steps = [
+  { icon: "clipboard", text: "Choose a service" },
+  { icon: "calendar", text: "Pick date & time slot" },
+  { icon: "check", text: "We confirm on WhatsApp" },
 ];
 
 // Halka jhaadu
@@ -25,13 +34,13 @@ function Broom() {
   );
 }
 
-export default function QuoteSection() {
+export default function BookingCta() {
   return (
-    <section id="contact" className="wrap pt-24 pb-40 desk:pt-26">
-      <div className="card-shadow relative isolate grid gap-26 overflow-hidden rounded-[1.6rem] bg-linear-to-br from-[#0c2b66] via-[#08204f] to-navy-deep px-18 py-24 text-white desk:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] desk:items-center desk:gap-x-40 desk:gap-y-20 desk:py-28 desk:pr-24 desk:pl-34">
+    <section id="book" className="wrap pt-24 pb-40 desk:pt-26">
+      <div className="card-shadow relative isolate grid gap-26 overflow-hidden rounded-[1.6rem] bg-linear-to-br from-[#0c2b66] via-[#08204f] to-navy-deep px-18 py-24 text-white desk:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] desk:items-center desk:gap-x-40 desk:py-30 desk:pr-30 desk:pl-34">
         <div data-reveal="left" className="relative">
           <Broom />
-          <GoldBadge icon="phone">Get in Touch</GoldBadge>
+          <GoldBadge icon="calendar">Online Booking</GoldBadge>
           <h2 className="mt-12 text-[1.85rem] leading-[1.22] font-bold text-balance desk:text-[clamp(1.6rem,2.3vw,1.9rem)]">
             Book{" "}
             <span className="bg-linear-to-b from-[#ffe39a] via-[#f4c85f] to-[#d6992f] bg-clip-text text-transparent">
@@ -41,8 +50,7 @@ export default function QuoteSection() {
             at Your Time
           </h2>
           <p className="copy mt-10 max-w-250 text-white/85">
-            Choose a service, pick a date and time slot, and we will confirm your booking. Cleaners,
-            technicians and laundry staff across Saudi Arabia.
+            Cleaners, technicians and laundry staff across Saudi Arabia. Book online in under a minute.
           </p>
 
           <ul className="mt-20 flex flex-wrap items-center gap-x-18 gap-y-12 desk:gap-x-0 desk:divide-x desk:divide-white/20">
@@ -63,8 +71,50 @@ export default function QuoteSection() {
           </ul>
         </div>
 
-        <div data-reveal="right">
-          <QuoteForm />
+        <div
+          data-reveal="right"
+          className="relative overflow-hidden rounded-[1.6rem] bg-white px-18 pt-24 pb-22 text-ink shadow-[0_1.4rem_3.6rem_rgb(0_6_26/0.45)] ring-1 ring-gold/40 desk:px-24"
+        >
+          {/* Upar ki gold patti */}
+          <span className="absolute inset-x-0 top-0 h-5 bg-gold-grad" />
+          <h3 className="title-card font-bold text-navy">Book in 3 easy steps</h3>
+          <ol className="mt-14 grid gap-10">
+            {steps.map((s, i) => (
+              <li key={s.text} className="flex items-center gap-12 rounded-[.9rem] bg-[#f5f7fd] px-12 py-10">
+                <span className="flex size-32 shrink-0 items-center justify-center rounded-full bg-gold-grad text-navy-deep">
+                  <Icon name={s.icon} className="size-15" />
+                </span>
+                <span className="copy-sm font-semibold text-navy">
+                  <span className="text-muted">{i + 1}.</span> {s.text}
+                </span>
+              </li>
+            ))}
+          </ol>
+
+          <Link
+            href="/book"
+            className={`${goldButton} mt-18 h-40 w-full cursor-pointer gap-8! rounded-full! text-[length:max(.99rem,var(--min-text))] shadow-[0_0.6rem_1.6rem_rgb(217_164_59/0.45)]! desk:h-34 desk:text-[length:max(.8rem,var(--min-text))]`}
+          >
+            Book Now
+          </Link>
+          <a
+            href={`https://wa.me/${site.whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="copy-sm mt-10 flex items-center justify-center gap-8 rounded-full border border-[#1da851] py-8 font-semibold text-navy transition hover:bg-[#1da851] hover:text-white"
+          >
+            <Icon name="whatsapp" className="size-15" />
+            Book on WhatsApp
+          </a>
+          <p className="mt-12 text-center text-(length:--min-text) text-muted">
+            Already booked?{" "}
+            <Link
+              href="/track"
+              className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
+            >
+              Track your booking
+            </Link>
+          </p>
         </div>
       </div>
     </section>

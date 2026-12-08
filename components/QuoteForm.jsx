@@ -1,7 +1,8 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
 import {
   addDays,
   bookableDates,
@@ -20,11 +21,13 @@ import { bookingApi } from "@/lib/bookingApi";
 import Dropdown from "./Dropdown";
 import Icon from "./Icon";
 import useCmsServices from "./useCmsServices";
+import useCustomer, { loadCustomer, setCustomer } from "./useCustomer";
 import { goldButton } from "./ui";
 
 // Booking form: pehle "Request a Quote" tha, ab date + time slot ke saath booking banata hai.
 // Database ka create_booking() function saare rules check karta hai (slot full, chhutti, etc.)
 // Browser seedha Supabase ko nahi, hamare /api/bookings ko call karta hai (app/api/bookings/route.js).
+// Sirf signed-in customer booking kar sakta hai (JWT cookie); naam, phone, address account se pehle se bhare hote hain.
 
 const empty = {
   name: "",
@@ -34,10 +37,13 @@ const empty = {
   date: "",
   slot: "",
   address: "",
-  mapUrl: "",
   city: "",
   message: "",
 };
+// Account ki saved details -> form ke fields
+const profileFields = (customer) =>
+  customer ? { name: customer.name ?? "", phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : {};
+
 const defaultServiceNames = defaultServices.map((s) => s.title);
 const planNames = hiringPlans.map((p) => p.title);
 
@@ -76,7 +82,7 @@ function useBookingSettings() {
 }
 
 // Upar label, neeche icon ke saath input
-function Field({ label, icon, hint, required = false, textarea = false, className = "", children }) {
+export function Field({ label, icon, hint, required = false, textarea = false, className = "", children }) {
   return (
     <label className={`group flex min-w-0 flex-col gap-5 ${className}`}>
       <span className="copy-sm flex flex-wrap items-baseline justify-between gap-x-8 font-semibold text-navy">
@@ -99,7 +105,7 @@ function Field({ label, icon, hint, required = false, textarea = false, classNam
   );
 }
 
-const control =
+export const control =
   "w-full rounded-[.8rem] bg-transparent pr-10 pl-32 text-[length:max(.94rem,var(--min-text))] text-ink outline-none placeholder:text-muted/70 desk:text-[length:max(.72rem,var(--min-text))]";
 
 function Success({ booking, onReset }) {
@@ -161,8 +167,9 @@ function Success({ booking, onReset }) {
   );
 }
 
-function Form({ extended = false, initial = empty, services = defaultServices }) {
+function Form({ extended = false, initial = empty, services = defaultServices, customer = null }) {
   const [form, setForm] = useState(initial);
+  const [saveDetails, setSaveDetails] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [booking, setBooking] = useState(null);
@@ -291,21 +298,29 @@ function Form({ extended = false, initial = empty, services = defaultServices })
           date: form.date,
           slot: form.slot,
           address: form.address.trim(),
-          mapUrl: form.mapUrl.trim(),
           city: form.city.trim(),
           message: form.message.trim(),
+          saveDetails,
         },
       });
 
       setBooking({ reference, service: form.service, date: form.date, slot: form.slot });
-      setForm(empty);
+      // Agli booking ke liye details wapas bhari hui (save ki hon to nayi wali)
+      const saved = saveDetails
+        ? { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), city: form.city.trim() }
+        : profileFields(customer);
+      setForm({ ...empty, ...saved });
+      if (saveDetails && customer) setCustomer({ ...customer, ...saved });
     } catch (error) {
       const code = bookingErrorCode(error);
       // Customer ko form ke neeche saaf message dikhta hai. Server ki asli details terminal mein log hoti hain
       // (app/api/bookings/route.js), isliye browser mein sirf warning.
       console.warn("Booking not completed:", code ?? error?.message);
       setSubmitError(bookingErrorMessage(error));
-      if (code === "SLOT_FULL" || code === "SLOT_PASSED" || code === "SLOT_INVALID") {
+      if (code === "AUTH_REQUIRED") {
+        // Session khatm: header / gate dobara check karein
+        void loadCustomer({ force: true });
+      } else if (code === "SLOT_FULL" || code === "SLOT_PASSED" || code === "SLOT_INVALID") {
         setForm((f) => ({ ...f, slot: "" }));
         void loadAvailability();
         // Admin ne slots badle hon to naye slots dikhen
@@ -463,33 +478,28 @@ function Form({ extended = false, initial = empty, services = defaultServices })
           </Field>
 
           {extended && (
-            <>
-              <Field label="Google Maps Link" icon="map" className="sm:col-span-2">
-                <input
-                  type="url"
-                  name="mapUrl"
-                  placeholder="https://maps.app.goo.gl/…"
-                  pattern="https://.*"
-                  title="Paste a link that starts with https://"
-                  maxLength={500}
-                  value={form.mapUrl}
-                  onChange={set("mapUrl")}
-                  className={input}
-                />
-              </Field>
-              <Field label="Requirement Details" icon="document" textarea className="sm:col-span-2">
-                <textarea
-                  name="message"
-                  placeholder="Tell us about the job"
-                  rows={5}
-                  maxLength={500}
-                  value={form.message}
-                  onChange={set("message")}
-                  className={`${control} resize-y py-9 desk:py-7`}
-                />
-              </Field>
-            </>
+            <Field label="Requirement Details" icon="document" textarea className="sm:col-span-2">
+              <textarea
+                name="message"
+                placeholder="Tell us about the job"
+                rows={5}
+                maxLength={500}
+                value={form.message}
+                onChange={set("message")}
+                className={`${control} resize-y py-9 desk:py-7`}
+              />
+            </Field>
           )}
+
+          <label className="copy-sm flex cursor-pointer items-center gap-8 text-navy sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={saveDetails}
+              onChange={(e) => setSaveDetails(e.target.checked)}
+              className="size-15 cursor-pointer accent-[#b47f18]"
+            />
+            Save my name, phone and address for next time
+          </label>
 
           {submitError && (
             <p className="text-sm leading-relaxed text-brand-red sm:col-span-2" role="alert">
@@ -529,12 +539,13 @@ function Form({ extended = false, initial = empty, services = defaultServices })
   );
 }
 
-// /contact?service=...&staff=... se aane par fields pehle se bhare hote hain
-function FormFromUrl({ services = defaultServices, ...props }) {
+// /book?service=...&staff=... se aane par fields pehle se bhare hote hain
+function FormFromUrl({ services = defaultServices, customer, ...props }) {
   const params = useSearchParams();
   const serviceNames = services.map((service) => service.title);
   const initial = {
     ...empty,
+    ...profileFields(customer),
     ...allowed(
       {
         service: params.get("service"),
@@ -544,14 +555,92 @@ function FormFromUrl({ services = defaultServices, ...props }) {
       serviceNames
     ),
   };
-  return <Form key={`${params.toString()}-${serviceNames.join("|")}`} {...props} services={services} initial={initial} />;
+  return (
+    <Form
+      key={`${params.toString()}-${serviceNames.join("|")}`}
+      {...props}
+      customer={customer}
+      services={services}
+      initial={initial}
+    />
+  );
+}
+
+// Bina login ke: form ki jagah sign in / sign up
+function SignInGate() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const query = params.toString();
+  const next = encodeURIComponent(`${pathname}${query ? `?${query}` : ""}`);
+  return (
+    <div className="flex flex-col items-center gap-10 py-16 text-center" role="status">
+      <span className="flex size-54 items-center justify-center rounded-full bg-gold-grad text-navy-deep shadow-lg">
+        <Icon name="user" className="size-24" />
+      </span>
+      <h3 className="title-card font-bold text-navy">Sign in to book</h3>
+      <p className="copy-sm max-w-320 text-muted">
+        Bookings are for signed-in customers. Your name, phone and address will be filled in for you.
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-10">
+        <Link href={`/login?next=${next}`} className={`${goldButton} copy-sm rounded-full! px-22 py-8`}>
+          Sign in
+        </Link>
+        <Link
+          href={`/signup?next=${next}`}
+          className="copy-sm inline-flex items-center rounded-full border border-gold px-18 py-8 font-semibold text-navy transition hover:bg-gold-grad"
+        >
+          Create account
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function AccountBar({ customer }) {
+  return (
+    <p className="copy-sm mb-14 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-[.8rem] bg-[#f5f7fd] px-12 py-8 text-muted">
+      <Icon name="user" className="size-14 text-[#b47f18]" />
+      <span>
+        Booking as <strong className="text-navy">{customer.name}</strong> ({customer.email})
+      </span>
+      <Link
+        href="/account"
+        className="ml-auto font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 hover:text-[#b47f18]"
+      >
+        My account
+      </Link>
+    </p>
+  );
 }
 
 export default function QuoteForm(props) {
   const services = useCmsServices();
+  const { status, customer } = useCustomer();
+
+  if (status === "loading") {
+    return (
+      <p className="copy-sm flex items-center justify-center gap-8 py-30 text-muted" role="status">
+        <Icon name="clock" className="size-14" />
+        Loading your details…
+      </p>
+    );
+  }
+  if (status !== "customer") {
+    return (
+      <Suspense>
+        <SignInGate />
+      </Suspense>
+    );
+  }
+
   return (
-    <Suspense fallback={<Form {...props} services={services} />}>
-      <FormFromUrl {...props} services={services} />
-    </Suspense>
+    <>
+      {props.extended && <AccountBar customer={customer} />}
+      <Suspense
+        fallback={<Form {...props} customer={customer} services={services} initial={{ ...empty, ...profileFields(customer) }} />}
+      >
+        <FormFromUrl {...props} customer={customer} services={services} />
+      </Suspense>
+    </>
   );
 }

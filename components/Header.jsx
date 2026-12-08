@@ -7,6 +7,7 @@ import { navLinks, serviceCategory, serviceGroups, services, site } from "@/lib/
 import Icon from "./Icon";
 import MobileMenu from "./MobileMenu";
 import { goldButton, Logo } from "./ui";
+import useCustomer from "./useCustomer";
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 
@@ -99,6 +100,9 @@ export default function Header({ serviceItems = services }) {
   const [scrolled, setScrolled] = useState(false);
   const [dropdownClosed, setDropdownClosed] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
+  const { status, customer } = useCustomer();
+  const signedIn = status === "customer";
+  const accountHref = signedIn ? "/account" : `/login${pathname.startsWith("/login") || pathname.startsWith("/signup") ? "" : `?next=${encodeURIComponent(pathname)}`}`;
 
   // Back / forward se page badle to bhi menu band
   if (pathname !== lastPath) {
@@ -185,8 +189,22 @@ export default function Header({ serviceItems = services }) {
                 </span>
               </span>
             </a>
+            {/* Customer account: login ho to naam, warna Sign in */}
             <Link
-              href="/contact"
+              href={accountHref}
+              aria-label={signedIn ? `My account (${customer.name})` : "Sign in"}
+              aria-current={pathname === "/account" ? "page" : undefined}
+              className={`group/acc flex items-center gap-6 transition ${status === "loading" ? "opacity-0" : "opacity-100"}`}
+            >
+              <span className="flex size-28 items-center justify-center rounded-full border border-gold/60 text-gold-light transition group-hover/acc:bg-gold group-hover/acc:text-navy-deep">
+                <Icon name="user" className="size-13" />
+              </span>
+              <span className="hidden max-w-90 truncate text-[max(.8rem,13.5px)] font-semibold whitespace-nowrap transition group-hover/acc:text-gold-light desk:block">
+                {signedIn ? customer.name.split(" ")[0] : "Sign in"}
+              </span>
+            </Link>
+            <Link
+              href="/book"
               className={`${goldButton} relative gap-5! overflow-hidden rounded-full! px-12 py-7 max-[359px]:px-8 text-[max(.95rem,13.5px)] after:absolute after:inset-y-0 after:-left-1/2 after:w-1/3 after:-skew-x-12 after:bg-white/50 after:transition-all after:duration-700 hover:after:left-[130%] desk:py-6 desk:text-[max(.8rem,13.5px)]`}
             >
               Book Now

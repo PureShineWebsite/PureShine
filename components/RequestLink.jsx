@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 
-// Quote form tak le jata hai aur service / staff type pehle se select kar deta hai.
-// Isi page par form ho to wahi scroll hota hai, warna /contact khulta hai.
+// Booking form tak le jata hai aur service / staff type pehle se select kar deta hai.
+// Isi page par form ho to wahi scroll hota hai, warna /book khulta hai.
 export default function RequestLink({ service, staffType, plan, className, children }) {
   const params = new URLSearchParams();
   if (service) params.set("service", service);
@@ -20,7 +20,7 @@ export default function RequestLink({ service, staffType, plan, className, child
   };
 
   return (
-    <Link href={query ? `/contact?${query}` : "/contact"} className={className} onClick={onClick}>
+    <Link href={query ? `/book?${query}` : "/book"} className={className} onClick={onClick}>
       {children}
     </Link>
   );

@@ -97,7 +97,7 @@ export default function Footer({ serviceItems = services }) {
         </div>
 
         <Column title="Quick Links" delay={100}>
-          <LinkList items={[...navLinks, { label: "Track Booking", href: "/track" }]} />
+          <LinkList items={[...navLinks, { label: "Book a Service", href: "/book" }, { label: "Track Booking", href: "/track" }]} />
         </Column>
 
         <Column title="Our Services" delay={200}>
