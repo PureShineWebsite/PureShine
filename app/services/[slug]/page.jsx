@@ -8,7 +8,7 @@ import RequestLink from "@/components/RequestLink";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton } from "@/components/ui";
 import { getCmsContent } from "@/lib/cms";
-import { site, staffTypes } from "@/lib/site";
+import { isMaintenance, serviceCategory, serviceGroups, site, staffTypes, technicianStaff } from "@/lib/site";
 
 export const revalidate = 0;
 
@@ -29,13 +29,24 @@ const includeIcons = {
   "office-cleaning": ["briefcase", "building", "pot", "shower", "mop", "trash"],
   "deep-cleaning": ["gear", "pot", "shower", "window", "sparkles", "home"],
   "commercial-facilities": ["building", "mop", "window", "shower", "trash", "clock"],
+  laundry: ["clipboard", "laundry", "sparkles", "bed", "shower", "home"],
+  electrician: ["target", "bolt", "sparkles", "gear", "bolt", "calendar"],
+  plumber: ["target", "wrench", "shower", "wrench", "pot", "pot"],
+  carpenter: ["gear", "hammer", "bed", "home", "hammer", "diamond"],
+  painter: ["roller", "building", "clipboard", "check", "hammer", "sparkles"],
+  "ac-technician": ["snowflake", "leaf", "gear", "building", "target", "calendar"],
 };
 
-const facts = [
+const cleaningFacts = [
   { icon: "users", label: "Staff Type", value: "Woman, Man or Both" },
   { icon: "pin", label: "Service Area", value: "Across Saudi Arabia" },
   { icon: "calendar", label: "Schedule", value: "Flexible Options" },
   { icon: "whatsapp", label: "Booking", value: "Request on WhatsApp" },
+];
+
+const maintenanceFacts = [
+  { icon: "gear", label: "Staff Type", value: "Skilled Technician" },
+  ...cleaningFacts.slice(1),
 ];
 
 const staffIcons = { "Woman Cleaner": "woman", "Man Cleaner": "man", Both: "users" };
@@ -63,20 +74,25 @@ export default async function ServicePage({ params }) {
 
   const [first, ...rest] = service.title.split(" ");
   const icons = includeIcons[service.slug] ?? [];
+  const maintenance = isMaintenance(service);
+  const facts = maintenance ? maintenanceFacts : cleaningFacts;
   const serviceImage = service.heroImageUrl || service.hero_image_url || findImage(service.image);
 
   return (
     <>
       <ShowcaseHero
         photo
+        fullPhoto
         parent={{ label: "Services", href: "/services" }}
         crumb={service.title}
         title={first}
         highlight={rest.join(" ")}
         text={service.text}
         features={[
-          { icon: "users", label: ["Woman or", "Man Staff"] },
-          { icon: "calendar", label: ["Flexible", "Hiring"] },
+          maintenance
+            ? { icon: "gear", label: ["Skilled", "Technicians"] }
+            : { icon: "users", label: ["Woman or", "Man Staff"] },
+          { icon: "calendar", label: maintenance ? ["Flexible", "Timing"] : ["Flexible", "Hiring"] },
           { icon: "headset", label: ["Ongoing", "Support"] },
         ]}
         actions={
@@ -98,11 +114,8 @@ export default async function ServicePage({ params }) {
         }
         image={serviceImage ?? "/skyline.svg"}
         imageAlt={service.title}
-        imageSizes="(min-width: 980px) 60vw, 100vw"
-        imageClass="aspect-4/3 desk:top-0 desk:bottom-6 desk:w-[58%]"
-        photoClass={service.heroPosition}
+        imageSizes="(min-width: 980px) 52vw, 100vw"
         photoStyle={service.photoPosition ? { objectPosition: service.photoPosition } : undefined}
-        heightClass="desk:min-h-280"
       />
 
       {/* Ek nazar mein */}
@@ -180,21 +193,23 @@ export default async function ServicePage({ params }) {
               <h2 className="title-card relative mt-4 font-bold">
                 Request this <span className="text-gold-light">service</span>
               </h2>
-              <p className="copy-sm relative mt-4 text-white/80">Choose the staff type you prefer.</p>
+              <p className="copy-sm relative mt-4 text-white/80">
+                {maintenance ? "Tell us the job and we will send a skilled technician." : "Choose the staff type you prefer."}
+              </p>
 
               <div className="relative mt-14 grid gap-10">
-                {staffTypes.map((staff) => (
+                {(maintenance ? [technicianStaff] : staffTypes).map((staff) => (
                   <RequestLink
                     key={staff}
                     service={service.title}
-                    staffType={staff}
+                    staffType={maintenance ? undefined : staff}
                     className="group flex items-center gap-10 rounded-[1rem] border border-white/15 bg-white/6 p-10 transition duration-300 hover:border-gold hover:bg-white/12"
                   >
                     <span className="flex size-36 shrink-0 items-center justify-center rounded-[.8rem] bg-gold-grad text-navy-deep">
-                      <Icon name={staffIcons[staff]} className="size-20" />
+                      <Icon name={maintenance ? service.icon : staffIcons[staff]} className="size-20" />
                     </span>
                     <span className="copy-sm flex-1 leading-snug! font-semibold whitespace-nowrap">
-                      {staff === "Both" ? "Woman & Man" : staff}
+                      {maintenance ? `Request ${service.title}` : staff === "Both" ? "Woman & Man" : staff}
                     </span>
                     <span className="rounded-full border border-gold/60 px-8 py-2 text-(length:--min-text) font-semibold desk:hidden min-[72rem]:inline-block text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">
                       Select
@@ -225,32 +240,43 @@ export default async function ServicePage({ params }) {
 
             <nav data-reveal="right" aria-label="Services" className="card-shadow rounded-[1.4rem] border border-navy/5 bg-white p-14">
               <h2 className="title-card px-6 pt-4 pb-12 font-bold text-navy">All Services</h2>
-              <ul className="grid gap-6">
-                {content.services.map((s) => {
-                  const current = s.slug === service.slug;
-                  return (
-                    <li key={s.slug}>
-                      <Link
-                        href={`/services/${s.slug}`}
-                        aria-current={current ? "page" : undefined}
-                        className={`group flex items-center gap-10 rounded-[.9rem] p-6 transition ${
-                          current ? "bg-navy text-white shadow-md" : "text-navy hover:bg-gold/12"
-                        }`}
-                      >
-                        <span
-                          className={`flex size-32 shrink-0 items-center justify-center rounded-[.7rem] transition ${
-                            current ? "bg-gold-grad text-navy-deep" : "bg-gold/15 text-[#b47f18] group-hover:bg-gold group-hover:text-navy-deep"
-                          }`}
-                        >
-                          <Icon name={s.icon} className="size-17" />
-                        </span>
-                        <span className="copy-sm flex-1 leading-snug! font-semibold">{s.title}</span>
-                        <Icon name="chevron" className="size-11 -rotate-90 opacity-60" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
+              {serviceGroups.map((group) => {
+                const groupItems = content.services.filter((s) => serviceCategory(s) === group.key);
+                if (!groupItems.length) return null;
+                return (
+                  <div key={group.key} className="mt-4 first-of-type:mt-0">
+                    <p className="px-6 pt-8 pb-6 text-(length:--min-text) font-bold tracking-[0.15em] text-[#9a6c14] uppercase">
+                      {group.short}
+                    </p>
+                    <ul className="grid gap-6">
+                      {groupItems.map((s) => {
+                        const current = s.slug === service.slug;
+                        return (
+                          <li key={s.slug}>
+                            <Link
+                              href={`/services/${s.slug}`}
+                              aria-current={current ? "page" : undefined}
+                              className={`group flex items-center gap-10 rounded-[.9rem] p-6 transition ${
+                                current ? "bg-navy text-white shadow-md" : "text-navy hover:bg-gold/12"
+                              }`}
+                            >
+                              <span
+                                className={`flex size-32 shrink-0 items-center justify-center rounded-[.7rem] transition ${
+                                  current ? "bg-gold-grad text-navy-deep" : "bg-gold/15 text-[#b47f18] group-hover:bg-gold group-hover:text-navy-deep"
+                                }`}
+                              >
+                                <Icon name={s.icon} className="size-17" />
+                              </span>
+                              <span className="copy-sm flex-1 leading-snug! font-semibold">{s.title}</span>
+                              <Icon name="chevron" className="size-11 -rotate-90 opacity-60" />
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                );
+              })}
             </nav>
           </aside>
         </div>

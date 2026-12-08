@@ -8,11 +8,11 @@ import ServiceShowcase from "@/components/ServiceShowcase";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton, SectionHeading } from "@/components/ui";
 import { getCmsContent } from "@/lib/cms";
-import { site } from "@/lib/site";
+import { serviceCategory, serviceGroups, site } from "@/lib/site";
 
 export const metadata = {
   title: "Our Services",
-  description: `Residential, office, deep and commercial cleaning services from ${site.brand} in Saudi Arabia.`,
+  description: `Cleaning services plus laundry, electrician, plumber, carpenter, painter and AC technician services from ${site.brand} in Saudi Arabia.`,
 };
 
 export const revalidate = 0;
@@ -25,8 +25,8 @@ export default async function ServicesPage() {
       <ShowcaseHero
         crumb="Services"
         title="Complete Cleaning"
-        highlight="Solutions"
-        text="Choose the service you need and we will match you with suitable cleaning staff."
+        highlight="& Maintenance"
+        text="Choose the service you need and we will match you with suitable cleaning staff or a skilled technician."
         features={[
           { icon: "shield", label: ["Trained &", "Verified Staff"] },
           { icon: "calendar", label: ["Flexible", "Scheduling"] },
@@ -36,7 +36,7 @@ export default async function ServicesPage() {
         actions={
           <>
             <RequestLink className={`${goldButton} ${buttonSize} gap-8! rounded-full! px-22!`}>
-              Get a Free Quote
+              Book a Service
             </RequestLink>
             <a
               href="#our-services"
@@ -54,20 +54,40 @@ export default async function ServicesPage() {
         heightClass="desk:min-h-280"
       />
 
-      <section id="our-services" className="wrap pt-32 desk:pt-44">
-        <SectionHeading
-          center
-          pill="Our Services"
-          title="What can we clean for you?"
-          text="Explore cleaning services for homes, offices and commercial spaces."
-        />
+      {serviceGroups.map((group, g) => {
+        const items = services.filter((s) => serviceCategory(s) === group.key);
+        if (!items.length) return null;
+        const cleaning = group.key === "cleaning";
+        return (
+          <section
+            key={group.key}
+            id={g === 0 ? "our-services" : group.key}
+            className="wrap scroll-mt-60 pt-32 desk:pt-44"
+          >
+            <SectionHeading
+              center
+              pill={group.label}
+              title={cleaning ? "What can we clean for you?" : "Repairs and home services"}
+              text={
+                cleaning
+                  ? "Explore cleaning services for homes, offices and commercial spaces."
+                  : "Laundry, electrical, plumbing, carpentry, painting and AC work by skilled technicians."
+              }
+            />
 
-        <div className="mt-24 grid gap-22 desk:gap-28">
-          {services.map((s, i) => (
-            <ServiceShowcase key={s.slug} service={s} number={`0${i + 1}`} flipped={i % 2 === 1} />
-          ))}
-        </div>
-      </section>
+            <div className="mt-24 grid gap-22 desk:gap-28">
+              {items.map((s, i) => (
+                <ServiceShowcase
+                  key={s.slug}
+                  service={s}
+                  number={String(i + 1).padStart(2, "0")}
+                  flipped={i % 2 === 1}
+                />
+              ))}
+            </div>
+          </section>
+        );
+      })}
 
       <HiringOptions />
       <CommonTasks />

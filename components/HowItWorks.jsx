@@ -21,8 +21,8 @@ export default function HowItWorks() {
           <span className="mx-auto mt-8 block h-3 w-34 rounded-full bg-gold-grad desk:mx-0" />
         </div>
 
-        {/* Teeno step barabar chaudai ke cards, beech mein arrow */}
-        <ol className="flex w-full flex-col items-center gap-10 desk:flex-1 desk:flex-row desk:items-stretch desk:gap-8">
+        {/* Teeno step barabar chaudai ke cards */}
+        <ol className="flex w-full flex-col items-center gap-10 desk:flex-1 desk:flex-row desk:items-stretch desk:gap-16">
           {steps.map((s, i) => (
             <li key={s.title} className="contents">
               <div
@@ -42,12 +42,6 @@ export default function HowItWorks() {
                   <p className="copy-sm mt-4 max-w-180 text-balance text-muted">{s.text}</p>
                 </div>
               </div>
-
-              {i < steps.length - 1 && (
-                <span className="flex size-24 shrink-0 items-center justify-center self-center rounded-full bg-gold-grad text-navy-deep shadow-md">
-                  <Icon name="arrow" className="size-13 rotate-90 desk:rotate-0" />
-                </span>
-              )}
             </li>
           ))}
         </ol>

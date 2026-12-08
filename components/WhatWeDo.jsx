@@ -12,9 +12,10 @@ const crop = {
 };
 
 function ServiceCard({ service }) {
-  // Is card ki apni photo: public/images/about-<naam>.jpg
-  const photo = `about-${service.slug.split("-")[0]}`;
-  const hasPhoto = Boolean(findImage(photo));
+  // Is card ki apni photo: public/images/about-<naam>.jpg, na ho to service wali photo
+  const aboutPhoto = `about-${service.slug.split("-")[0]}`;
+  const photo = findImage(aboutPhoto) ? aboutPhoto : service.image;
+  const hasPhoto = Boolean(photo && findImage(photo));
 
   return (
     <Link
@@ -71,7 +72,6 @@ function ServiceCard({ service }) {
           <span className="mt-auto block pt-12">
             <span className="copy-sm inline-flex items-center gap-8 rounded-full border border-gold bg-white px-14 py-4 font-semibold text-navy transition group-hover:bg-gold-grad">
               Learn More
-              <Icon name="arrow" className="size-11 transition group-hover:translate-x-2" />
             </span>
           </span>
         </span>
@@ -100,7 +100,7 @@ export default function WhatWeDo({ items = services }) {
             {dash}
           </p>
           <h2 className="mt-6 text-[1.55rem] leading-[1.25] font-bold text-navy desk:text-[2rem]">
-            Cleaning services for{" "}
+            Cleaning &amp; maintenance for{" "}
             <span className="relative inline-block pb-7">
               <span className="bg-linear-to-b from-[#f2b92f] to-[#d68f10] bg-clip-text text-transparent">every need</span>
               <svg

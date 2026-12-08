@@ -107,7 +107,6 @@ export default function Commitment() {
             >
               <Icon name="calendar" className="size-15" />
               Request a Cleaner
-              <Icon name="arrow" className="size-13" />
             </RequestLink>
           </div>
 

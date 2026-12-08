@@ -6,6 +6,7 @@ const goldText = "bg-linear-to-b from-[#ffe39a] via-[#f4c85f] to-[#d6992f] bg-cl
 
 // Inner pages ka bada banner: left mein text, right mein image.
 // photo: background wali poori photo (kinare tak, left se fade). Warna transparent cutout.
+// fullPhoto: photo kabhi na kate. Desktop par 4:3 box, banner ki height photo ke hisaab se.
 // features: label string ya do line ke liye ["Pehli", "Doosri"]
 export default function ShowcaseHero({
   crumb,
@@ -16,10 +17,11 @@ export default function ShowcaseHero({
   image,
   imageAlt,
   imageSizes,
-  imageClass,
+  imageClass = "",
   heightClass = "desk:min-h-240",
   actions,
   photo = false,
+  fullPhoto = false,
   photoClass = "object-[72%_top] desk:object-[80%_top]",
   photoStyle,
   parent,
@@ -32,8 +34,13 @@ export default function ShowcaseHero({
           : "bg-linear-to-b from-navy-deep via-[#0a2763] to-[#12408f] desk:bg-linear-to-r desk:from-navy-deep desk:from-30% desk:via-[#0c2f72] desk:to-[#2565c4]"
       }`}
     >
-      <div className={`wrap relative z-10 flex flex-col justify-center pt-28 desk:pt-12 desk:pb-44 ${heightClass}`}>
-        <div className="desk:max-w-[52%]">
+      <div
+        className={`wrap relative z-10 flex flex-col justify-center pt-28 desk:pt-12 desk:pb-44 ${
+          // 52vw chaudi 4:3 photo = 39vw unchi, upar se neeche gold lehar ki jagah
+          fullPhoto ? "desk:min-h-[calc(39vw+4.8rem)]" : heightClass
+        }`}
+      >
+        <div className={fullPhoto ? "desk:max-w-[46%]" : "desk:max-w-[52%]"}>
           <nav aria-label="Breadcrumb" className="rise">
             {/* Hamesha ek hi line mein. Teen level wale mein phone par text thoda chhota. */}
             <ol
@@ -122,10 +129,12 @@ export default function ShowcaseHero({
 
       {/* Image: mobile par text ke neeche, desktop par right side */}
       <div
-        className={`relative z-0 mt-18 w-full desk:absolute desk:mt-0 desk:aspect-auto ${
-          photo
-            ? "desk:right-0 max-desk:[mask-image:linear-gradient(to_bottom,transparent,#000_22%)] desk:[mask-image:linear-gradient(to_right,transparent,#000_34%)]"
-            : "desk:right-[max(3.2rem,calc((100%-100rem)/2+3.2rem))]"
+        className={`relative z-0 mt-18 w-full desk:absolute desk:mt-0 ${
+          fullPhoto
+            ? "aspect-4/3 max-desk:mb-30 desk:top-0 desk:right-0 desk:w-[52%] max-desk:[mask-image:linear-gradient(to_bottom,transparent,#000_8%)] desk:[mask-image:linear-gradient(to_right,transparent,#000_22%)]"
+            : photo
+              ? "desk:aspect-auto desk:right-0 max-desk:[mask-image:linear-gradient(to_bottom,transparent,#000_22%)] desk:[mask-image:linear-gradient(to_right,transparent,#000_34%)]"
+              : "desk:aspect-auto desk:right-[max(3.2rem,calc((100%-100rem)/2+3.2rem))]"
         } ${imageClass}`}
       >
         <Image

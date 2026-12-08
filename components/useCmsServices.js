@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { services as defaultServices } from "@/lib/site";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { describeError } from "@/lib/booking";
+import { createSupabaseBrowserClient, uniqueChannel } from "@/lib/supabase/browser";
 
 export default function useCmsServices(enabled = true) {
-  const channelId = useId().replace(/:/g, "");
   const [services, setServices] = useState(defaultServices);
 
   useEffect(() => {
@@ -16,37 +16,39 @@ export default function useCmsServices(enabled = true) {
     try {
       client = createSupabaseBrowserClient();
     } catch (clientError) {
-      console.error("Could not load public services:", clientError);
+      console.warn("Using built-in services list:", clientError?.message ?? clientError);
       return undefined;
     }
 
     const loadServices = async () => {
       const { data, error } = await client
         .from("services")
-        .select("slug, title, text, icon, sort_order")
+        .select("*") // "*" taaki category column ho ya na ho, dono halat mein chale
         .order("sort_order");
       if (error) {
-        console.error("Could not load public services:", error);
+        // Default list (lib/site.js) dikhti rahti hai, isliye sirf warning
+        console.warn("Using built-in services list:", describeError(error));
         return;
       }
       if (active) setServices(data || []);
     };
 
     void loadServices();
-    const channel = client
-      .channel(`public-service-navigation-${channelId}`)
+    const channel = uniqueChannel(client, "public-service-navigation")
       .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => {
         void loadServices();
       })
-      .subscribe((status) => {
-        if (status === "CHANNEL_ERROR") console.error("Could not subscribe to service updates.");
+      .subscribe((status, err) => {
+        // Live update sirf extra hai (services upar load ho chuki), isliye error nahi, warning
+        if (active && (status === "CHANNEL_ERROR" || status === "TIMED_OUT"))
+          console.warn("Live service updates are unavailable right now:", err?.message ?? status);
       });
 
     return () => {
       active = false;
       void client.removeChannel(channel);
     };
-  }, [channelId, enabled]);
+  }, [enabled]);
 
   return services;
 }

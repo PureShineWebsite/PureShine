@@ -163,9 +163,6 @@ export default async function TeamPage() {
                     <span className="title-card block font-bold text-navy">{h.title}</span>
                     <span className="copy-sm block text-muted">{h.text}</span>
                   </span>
-                  <span className="flex size-32 shrink-0 items-center justify-center rounded-full border border-gold text-[#b47f18] transition group-hover:bg-gold group-hover:text-navy-deep">
-                    <Icon name="arrow" className="size-14" />
-                  </span>
                 </RequestLink>
               </li>
             ))}

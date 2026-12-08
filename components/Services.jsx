@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { services } from "@/lib/site";
+import { isMaintenance, services } from "@/lib/site";
 import Icon from "./Icon";
 import PhotoSlot from "./PhotoSlot";
 import { buttonSize, goldButton, SectionTitle } from "./ui";
 
 export default function Services({ items = services }) {
-  const featuredServices = items.filter((service) => service.featured_on_homepage);
-  if (!featuredServices.length) return null;
+  const featuredServices = items.filter((service) => service.featured_on_homepage && !isMaintenance(service));
+  const maintenanceServices = items.filter(isMaintenance);
+  if (!featuredServices.length && !maintenanceServices.length) return null;
 
   return (
     <section id="services" className="wrap pt-44 desk:pt-52">
@@ -14,7 +15,7 @@ export default function Services({ items = services }) {
         eyebrow="Our Services"
         title="Complete Cleaning"
         highlight="Solutions"
-        text="Explore cleaning services for homes, offices and commercial spaces."
+        text="Explore cleaning and maintenance services for homes, offices and commercial spaces."
       />
 
       <ul className="mt-26 grid gap-16 sm:grid-cols-2 desk:grid-cols-4 desk:gap-18">
@@ -47,9 +48,6 @@ export default function Services({ items = services }) {
                 <p className="copy-sm mt-6 mb-16 text-muted">{s.text}</p>
                 <span className="copy-sm mt-auto flex items-center justify-between border-t border-navy/10 pt-12 font-semibold text-navy">
                   Learn More
-                  <span className="flex size-28 items-center justify-center rounded-full bg-gold/15 text-[#9a6c14] transition duration-300 group-hover:translate-x-2 group-hover:bg-gold group-hover:text-navy-deep">
-                    <Icon name="arrow" className="size-13" />
-                  </span>
                 </span>
               </div>
 
@@ -60,10 +58,55 @@ export default function Services({ items = services }) {
         ))}
       </ul>
 
+      {maintenanceServices.length > 0 && (
+        <div className="mt-36 desk:mt-44">
+          <div data-reveal="up" className="flex flex-col items-center text-center">
+            <p className="flex items-center gap-10 text-(length:--min-text) font-bold tracking-[0.2em] text-[#9a6c14] uppercase">
+              <span className="h-3 w-24 rounded-full bg-gold-grad" />
+              Maintenance &amp; Home Services
+              <span className="h-3 w-24 rounded-full bg-gold-grad" />
+            </p>
+            <h3 className="mt-6 text-[1.35rem] leading-[1.25] font-bold text-navy desk:text-[1.6rem]">
+              Skilled technicians,{" "}
+              <span className="bg-linear-to-b from-[#f2b92f] to-[#d68f10] bg-clip-text text-transparent">one call away</span>
+            </h3>
+          </div>
+
+          <ul className="mt-20 grid gap-12 sm:grid-cols-2 desk:grid-cols-3 desk:gap-14">
+            {maintenanceServices.map((s, i) => (
+              <li key={s.slug} data-reveal="up" style={{ "--delay": `${(i % 3) * 110}ms` }}>
+                <Link
+                  href={`/services/${s.slug}`}
+                  className="group card-shadow flex h-full items-center gap-12 overflow-hidden rounded-[1.2rem] border border-b-3 border-navy/5 border-b-gold bg-white p-10 transition duration-300 hover:-translate-y-3 hover:shadow-xl"
+                >
+                  <span className="relative aspect-square w-84 shrink-0 overflow-hidden rounded-[.9rem]">
+                    <PhotoSlot
+                      name={s.image}
+                      src={s.cardImageUrl || s.card_image_url}
+                      alt={s.title}
+                      className="object-cover transition-transform duration-700 group-hover:scale-110"
+                      sizes="120px"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-8">
+                      <span className="flex size-28 shrink-0 items-center justify-center rounded-[.6rem] bg-navy text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">
+                        <Icon name={s.icon} className="size-16" />
+                      </span>
+                      <span className="title-card font-bold text-navy">{s.title}</span>
+                    </span>
+                    <span className="copy-sm mt-6 block text-muted">{s.text}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div data-reveal="up" className="mt-26 flex justify-center">
         <Link href="/services" className={`${goldButton} ${buttonSize} rounded-full!`}>
           View All Services
-          <Icon name="arrow" className="size-10" />
         </Link>
       </div>
     </section>

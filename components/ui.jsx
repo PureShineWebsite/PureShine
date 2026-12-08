@@ -82,7 +82,7 @@ export function CheckList({ items, className = "" }) {
   );
 }
 
-// Logo mein safed text hai, isliye ise hamesha navy background par rakho
+// Logo red hai aur white background par bana hai, isliye navy par white badge mein dikhate hain
 export function Logo({ className = "", preload = false }) {
   return (
     <Image
@@ -90,8 +90,8 @@ export function Logo({ className = "", preload = false }) {
       alt={site.brand}
       preload={preload}
       quality={90}
-      sizes="(min-width: 980px) 14vw, 180px"
-      className={`w-auto shrink-0 ${className}`}
+      sizes="(min-width: 980px) 120px, 100px"
+      className={`w-auto shrink-0 rounded-lg bg-white p-4 shadow-sm ${className}`}
     />
   );
 }

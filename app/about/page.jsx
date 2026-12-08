@@ -29,7 +29,7 @@ const audiences = [
 const aboutFaqs = [
   {
     q: `What does ${site.brand} do?`,
-    a: `${site.brand} provides female and male cleaning staff for homes, offices and businesses across Saudi Arabia.`,
+    a: `${site.brand} provides female and male cleaning staff, plus laundry, electrician, plumber, carpenter, painter and AC technician services, for homes, offices and businesses across Saudi Arabia.`,
   },
   {
     q: "Where are you located?",

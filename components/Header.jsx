@@ -3,58 +3,91 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navLinks, services, site } from "@/lib/site";
+import { navLinks, serviceCategory, serviceGroups, services, site } from "@/lib/site";
 import Icon from "./Icon";
 import MobileMenu from "./MobileMenu";
 import { goldButton, Logo } from "./ui";
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 
-function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
+function DropdownItem({ service: s, pathname, onSelect }) {
+  const current = pathname === `/services/${s.slug}`;
   return (
-    // pt-12 se hover beech mein nahi tootta
-    <div className="invisible absolute top-full left-1/2 z-20 w-250 -translate-x-1/2 translate-y-6 pt-12 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-      <div className="overflow-hidden rounded-[1rem] bg-white text-ink shadow-2xl ring-1 ring-navy/10">
-        <div className="h-3 bg-gold-grad" />
-        <ul className="grid grid-cols-1 gap-2 p-7">
-          {serviceItems.map((s) => {
-            const current = pathname === `/services/${s.slug}`;
-            return (
-              <li key={s.slug}>
-                <Link
-                  href={`/services/${s.slug}`}
-                  onClick={onSelect}
-                  aria-current={current ? "page" : undefined}
-                  className={`group/item flex items-center gap-10 rounded-[.7rem] p-7 transition hover:bg-gold/12 ${current ? "bg-gold/15" : ""}`}
-                >
-                  <span
-                    className={`flex size-34 shrink-0 items-center justify-center rounded-[.7rem] transition group-hover/item:bg-gold group-hover/item:text-navy-deep ${
-                      current ? "bg-gold text-navy-deep" : "bg-navy text-gold-light"
-                    }`}
-                  >
-                    <Icon name={s.icon} className="size-18" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[max(.83rem,13.5px)] font-semibold text-navy">{s.title}</span>
-                    <span className="block text-(length:--min-text) leading-[1.4] text-muted">{s.text}</span>
-                  </span>
-                  <Icon
-                    name="arrow"
-                    className="size-11 -translate-x-4 text-gold opacity-0 transition group-hover/item:translate-x-0 group-hover/item:opacity-100"
-                  />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <Link
-          href="/services"
-          onClick={onSelect}
-          className="flex items-center justify-center gap-6 bg-navy py-9 text-[max(.8rem,13.5px)] font-semibold text-white transition hover:bg-navy-deep hover:text-gold-light"
+    <li>
+      <Link
+        href={`/services/${s.slug}`}
+        onClick={onSelect}
+        aria-current={current ? "page" : undefined}
+        className={`group/item flex items-center gap-9 rounded-[.7rem] p-6 transition hover:bg-gold/12 ${current ? "bg-gold/15" : ""}`}
+      >
+        <span
+          className={`flex size-30 shrink-0 items-center justify-center rounded-[.6rem] transition group-hover/item:bg-gold group-hover/item:text-navy-deep ${
+            current ? "bg-gold text-navy-deep" : "bg-navy text-gold-light"
+          }`}
         >
-          View all services
-          <Icon name="arrow" className="size-10" />
-        </Link>
+          <Icon name={s.icon} className="size-16" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[max(.78rem,13px)] font-semibold text-navy">{s.title}</span>
+          {/* Kam height wali screen par description chhupa do, taaki poora menu dikhe */}
+          <span className="line-clamp-2 text-(length:--min-text) leading-[1.4] text-muted [@media(max-height:680px)]:hidden">
+            {s.text}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+// Header ki poori chaudai wala menu: Cleaning ek column, Maintenance do columns mein
+function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
+  const groups = serviceGroups
+    .map((group) => ({ ...group, items: serviceItems.filter((s) => serviceCategory(s) === group.key) }))
+    .filter((group) => group.items.length);
+  const twoGroups = groups.length > 1;
+
+  return (
+    // Header ke neeche poori chaudai mein. pt-8 se hover beech mein nahi tootta
+    <div className="invisible absolute inset-x-0 top-full z-20 translate-y-6 pt-8 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+      <div className="wrap">
+        <div
+          className={`mx-auto flex max-h-[calc(100dvh-6.5rem)] flex-col overflow-hidden rounded-[1rem] bg-white text-ink shadow-2xl ring-1 ring-navy/10 ${
+            twoGroups ? "max-w-[64rem]" : "max-w-[26rem]"
+          }`}
+        >
+          <div className="h-3 shrink-0 bg-gold-grad" />
+          <div
+            className={`grid min-h-0 gap-x-14 gap-y-8 overflow-y-auto overscroll-contain p-10 ${
+              twoGroups ? "grid-cols-[1fr_2fr]" : "grid-cols-1"
+            }`}
+          >
+            {groups.map((group, g) => (
+              <div key={group.key} className={`min-w-0 ${g > 0 ? "border-l border-navy/8 pl-14" : ""}`}>
+                {twoGroups && (
+                  <p className="px-6 pb-4 text-(length:--min-text) font-bold tracking-[0.15em] text-[#9a6c14] uppercase">
+                    {group.label}
+                  </p>
+                )}
+                <ul
+                  className={`grid gap-2 ${
+                    twoGroups && g > 0 && group.items.length > 4 ? "grid-cols-2 gap-x-6" : "grid-cols-1"
+                  }`}
+                >
+                  {group.items.map((s) => (
+                    <DropdownItem key={s.slug} service={s} pathname={pathname} onSelect={onSelect} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <Link
+            href="/services"
+            onClick={onSelect}
+            className="flex shrink-0 items-center justify-center gap-6 bg-navy py-8 text-[max(.8rem,13.5px)] font-semibold text-white transition hover:bg-navy-deep hover:text-gold-light"
+          >
+            View all services
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -102,7 +135,7 @@ export default function Header({ serviceItems = services }) {
           }`}
         >
           <Link href="/" aria-label={`${site.brand} home`} className="shrink-0 transition hover:scale-105">
-            <Logo preload className={`h-40 transition-all duration-300 max-[359px]:h-32 ${scrolled ? "desk:h-36" : "desk:h-44"}`} />
+            <Logo preload className={`h-48 transition-all duration-300 max-[359px]:h-40 ${scrolled ? "desk:h-40" : "desk:h-48"}`} />
           </Link>
 
           <nav aria-label="Main" className="hidden desk:block">
@@ -112,7 +145,7 @@ export default function Header({ serviceItems = services }) {
                 return (
                   <li
                     key={link.href}
-                    className={link.dropdown ? "group relative" : "relative"}
+                    className={link.dropdown ? "group" : "relative"}
                     onMouseLeave={link.dropdown ? () => setDropdownClosed(false) : undefined}
                   >
                     <Link
@@ -156,7 +189,7 @@ export default function Header({ serviceItems = services }) {
               href="/contact"
               className={`${goldButton} relative gap-5! overflow-hidden rounded-full! px-12 py-7 max-[359px]:px-8 text-[max(.95rem,13.5px)] after:absolute after:inset-y-0 after:-left-1/2 after:w-1/3 after:-skew-x-12 after:bg-white/50 after:transition-all after:duration-700 hover:after:left-[130%] desk:py-6 desk:text-[max(.8rem,13.5px)]`}
             >
-              Get a Quote
+              Book Now
             </Link>
             <button
               type="button"

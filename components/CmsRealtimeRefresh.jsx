@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { createSupabaseBrowserClient, uniqueChannel } from "@/lib/supabase/browser";
 
 const tables = [
   "home_banner",
@@ -23,7 +23,7 @@ export default function CmsRealtimeRefresh() {
     if (!url || !key || pathname.startsWith("/admin")) return;
 
     const client = createSupabaseBrowserClient();
-    const channel = client.channel("public-cms-content");
+    const channel = uniqueChannel(client, "public-cms-content");
 
     tables.forEach((table) => {
       channel.on(

@@ -28,21 +28,21 @@ function Broom() {
 export default function QuoteSection() {
   return (
     <section id="contact" className="wrap pt-24 pb-40 desk:pt-26">
-      <div className="card-shadow relative isolate grid gap-26 overflow-hidden rounded-[1.6rem] bg-linear-to-br from-[#0c2b66] via-[#08204f] to-navy-deep px-18 py-24 text-white desk:grid-cols-[1fr_1.05fr] desk:items-center desk:gap-20 desk:py-28 desk:pr-24 desk:pl-34">
+      <div className="card-shadow relative isolate grid gap-26 overflow-hidden rounded-[1.6rem] bg-linear-to-br from-[#0c2b66] via-[#08204f] to-navy-deep px-18 py-24 text-white desk:grid-cols-[minmax(0,1fr)_minmax(0,34rem)] desk:items-center desk:gap-x-40 desk:gap-y-20 desk:py-28 desk:pr-24 desk:pl-34">
         <div data-reveal="left" className="relative">
           <Broom />
           <GoldBadge icon="phone">Get in Touch</GoldBadge>
-          <h2 className="mt-12 text-[1.85rem] leading-[1.22] font-bold desk:text-[1.9rem]">
-            Request{" "}
+          <h2 className="mt-12 text-[1.85rem] leading-[1.22] font-bold text-balance desk:text-[clamp(1.6rem,2.3vw,1.9rem)]">
+            Book{" "}
             <span className="bg-linear-to-b from-[#ffe39a] via-[#f4c85f] to-[#d6992f] bg-clip-text text-transparent">
-              Cleaning Staff
+              Cleaning or Repairs
             </span>
             <br />
-            for Your Place
+            at Your Time
           </h2>
           <p className="copy mt-10 max-w-250 text-white/85">
-            Hire reliable and professional male or female cleaners for your home, office or business
-            in Saudi Arabia.
+            Choose a service, pick a date and time slot, and we will confirm your booking. Cleaners,
+            technicians and laundry staff across Saudi Arabia.
           </p>
 
           <ul className="mt-20 flex flex-wrap items-center gap-x-18 gap-y-12 desk:gap-x-0 desk:divide-x desk:divide-white/20">

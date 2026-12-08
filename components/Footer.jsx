@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import skyline from "@/public/images/why-skyline.png";
-import { navLinks, services, site } from "@/lib/site";
+import { navLinks, serviceCategory, serviceGroups, services, site } from "@/lib/site";
 import Icon from "./Icon";
 import { Logo } from "./ui";
 
@@ -73,11 +73,11 @@ export default function Footer({ serviceItems = services }) {
         {/* Brand */}
         <div data-reveal="up" className="col-span-2 desk:col-span-1">
           <Link href="/" aria-label={`${site.brand} home`} className="inline-block transition hover:scale-105">
-            <Logo className="h-70 desk:h-72" />
+            <Logo className="h-90 desk:h-96" />
           </Link>
           <p className="copy-sm mt-14 max-w-260 text-white/75">
-            Reliable and trained male and female cleaning staff for homes, offices and businesses
-            across Saudi Arabia.
+            Reliable male and female cleaning staff and skilled technicians for homes, offices and
+            businesses across Saudi Arabia.
           </p>
           <ul className="mt-18 flex gap-10">
             {quickActions.map((a) => (
@@ -97,11 +97,22 @@ export default function Footer({ serviceItems = services }) {
         </div>
 
         <Column title="Quick Links" delay={100}>
-          <LinkList items={navLinks} />
+          <LinkList items={[...navLinks, { label: "Track Booking", href: "/track" }]} />
         </Column>
 
         <Column title="Our Services" delay={200}>
-          <LinkList items={serviceItems.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
+          {serviceGroups.map((group) => {
+            const items = serviceItems.filter((s) => serviceCategory(s) === group.key);
+            if (!items.length) return null;
+            return (
+              <div key={group.key}>
+                <p className="mt-16 text-(length:--min-text) font-bold tracking-[0.15em] text-gold-light/80 uppercase">
+                  {group.short}
+                </p>
+                <LinkList items={items.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
+              </div>
+            );
+          })}
         </Column>
 
         <Column title="Get in Touch" delay={300} className="col-span-2 desk:col-span-1">

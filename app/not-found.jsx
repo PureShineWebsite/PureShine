@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Icon from "@/components/Icon";
 import { buttonSize, goldButton } from "@/components/ui";
 
 export const metadata = { title: "Page Not Found" };
@@ -12,7 +11,6 @@ export default function NotFound() {
       <p className="rise copy mt-8 text-white/80">The page you are looking for does not exist.</p>
       <Link href="/" className={`${goldButton} ${buttonSize} rise mt-20`}>
         Back to Home
-        <Icon name="arrow" className="size-10" />
       </Link>
     </section>
   );

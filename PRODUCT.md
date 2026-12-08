@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Authorized Pure Shines administrators use the CMS to maintain the business website.
+Authorized Pure Shine administrators use the CMS to maintain the business website.
 
 ## Product Purpose
 
@@ -27,7 +27,7 @@ Administrators sign in, edit homepage, About and stats, service, team, and image
 
 ## Brand Commitments
 
-- Use the Pure Shines name and existing logo.
+- Use the Pure Shine name and existing logo.
 - The admin interface uses deep navy, warm gold, and crisp light surfaces.
 
 ## Evidence on Hand

@@ -10,7 +10,10 @@ Run the SQL files in order in the Supabase SQL editor:
 2. `migrations/002_security_and_realtime.sql`
 3. `migrations/003_service_management.sql`
 4. `migrations/004_contact_inquiries.sql`
-5. `seed.sql`
+5. `migrations/005_maintenance_services.sql`
+6. `migrations/006_bookings.sql`
+7. `migrations/007_booking_phase2.sql`
+8. `seed.sql`
 
 In Supabase Authentication, enable email/password sign-in and create the intended admin user. Then add that user's immutable auth UUID to the protected admin allowlist from the SQL editor:
 
@@ -36,4 +39,6 @@ Content reads are public. The Realtime publication updates open pages after a ch
 
 Existing services are marked as featured by the service-management migration. New services default to not featured and can be included on the homepage from the Services section in `/admin`.
 
-The Contact form stores quote requests in `contact_inquiries` before opening WhatsApp. The Inquiries section in `/admin` is restricted to authorized admins and receives new submissions through Supabase Realtime.
+The booking form (homepage and Contact page) creates bookings through the `create_booking()` database function, which checks working days, closed dates, slot capacity and past time slots in Saudi time. Bookings are stored in `contact_inquiries`. The Bookings section in `/admin` shows them by Today, Upcoming, Week and All, is restricted to authorized admins, and receives new bookings through Supabase Realtime. Working days, closed dates and slot limits are edited under Bookings → Booking settings.
+
+Phase 2 adds a `workers` table (admin only), worker assignment on bookings with a database check that one worker is never booked at overlapping times, admin-created and rescheduled bookings through `admin_create_booking()` and `admin_reschedule_booking()`, and a public `/track` page that uses `track_booking()` (booking number and phone number must both match).

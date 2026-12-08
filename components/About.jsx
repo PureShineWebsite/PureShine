@@ -80,7 +80,6 @@ export default function About({ content }) {
           <div className="mt-22 flex flex-wrap gap-10">
             <Link href="/about" className={`${goldButton} ${buttonSize}`}>
               More About Us
-              <Icon name="arrow" className="size-10" />
             </Link>
             <a href={`tel:${site.phone.replace(/\s/g, "")}`} className={`${outlineButton} ${buttonSize}`}>
               <Icon name="phone" className="size-10" />

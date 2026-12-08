@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { navLinks, services, site } from "@/lib/site";
+import { navLinks, serviceCategory, serviceGroups, site } from "@/lib/site";
 import Icon from "./Icon";
 import { Logo } from "./ui";
 
@@ -64,7 +64,7 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
       >
         <div className="flex items-center justify-between gap-10 border-b border-white/10 px-16 py-14">
           <Link href="/" aria-label={`${site.brand} home`} onClick={onClose}>
-            <Logo className="h-40" />
+            <Logo className="h-48" />
           </Link>
           <button
             ref={closeButton}
@@ -121,23 +121,35 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
                   </div>
                   {link.dropdown && servicesOpen && (
                     <ul className="mt-4 ml-18 grid gap-2 border-l border-white/15 pl-8">
-                      {services.map((s) => {
-                        const current = pathname === `/services/${s.slug}`;
-                        return (
-                          <li key={s.slug}>
-                            <Link
-                              href={`/services/${s.slug}`}
-                              onClick={onClose}
-                              aria-current={current ? "page" : undefined}
-                              className={`flex items-center gap-8 rounded-[.6rem] px-8 py-7 text-[.95rem] font-medium ${
-                                current ? "bg-gold/15 text-gold-light" : "text-white/85"
-                              }`}
-                            >
-                              <Icon name={s.icon} className="size-14 text-gold" />
-                              {s.title}
-                            </Link>
-                          </li>
-                        );
+                      {serviceGroups.flatMap((group) => {
+                        const items = services.filter((s) => serviceCategory(s) === group.key);
+                        if (!items.length) return [];
+                        return [
+                          <li
+                            key={`group-${group.key}`}
+                            className="px-8 pt-8 pb-2 text-[.72rem] font-bold tracking-[0.15em] text-gold-light/80 uppercase"
+                          >
+                            {group.short}
+                          </li>,
+                          ...items.map((s) => {
+                            const current = pathname === `/services/${s.slug}`;
+                            return (
+                              <li key={s.slug}>
+                                <Link
+                                  href={`/services/${s.slug}`}
+                                  onClick={onClose}
+                                  aria-current={current ? "page" : undefined}
+                                  className={`flex items-center gap-8 rounded-[.6rem] px-8 py-7 text-[.95rem] font-medium ${
+                                    current ? "bg-gold/15 text-gold-light" : "text-white/85"
+                                  }`}
+                                >
+                                  <Icon name={s.icon} className="size-14 text-gold" />
+                                  {s.title}
+                                </Link>
+                              </li>
+                            );
+                          }),
+                        ];
                       })}
                     </ul>
                   )}
@@ -149,6 +161,18 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
 
         {/* Neeche fixed buttons */}
         <div className="grid grid-cols-2 gap-10 border-t border-white/10 px-14 py-14">
+          <Link
+            href="/track"
+            onClick={onClose}
+            aria-current={pathname === "/track" ? "page" : undefined}
+            className="col-span-2 flex items-center justify-center gap-8 rounded-[.8rem] border border-gold/40 bg-white/5 px-12 py-9 text-[.95rem] font-semibold transition hover:border-gold"
+          >
+            <Icon name="clipboard" className="size-15 text-gold-light" />
+            <span>
+              <span className="font-medium text-white/70">Already booked? </span>
+              Track booking
+            </span>
+          </Link>
           <a
             href={`tel:${site.phone.replace(/\s/g, "")}`}
             className="flex items-center justify-center gap-6 rounded-full border border-white/30 py-9 text-[.95rem] font-semibold"

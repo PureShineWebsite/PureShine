@@ -29,6 +29,12 @@ service-residential    Residential Cleaning card     1600 x 1200 (4:3)
 service-office         Office Cleaning card          1600 x 1200 (4:3)
 service-deep           Deep Cleaning card            1600 x 1200 (4:3)
 service-commercial     Commercial Facilities card    1600 x 1200 (4:3)
+service-laundry       Laundry card                  1448 x 1086 (4:3)
+service-electrician   Electrician card              1448 x 1086 (4:3)
+service-plumber       Plumber card                  1448 x 1086 (4:3)
+service-carpenter     Carpenter card                1448 x 1086 (4:3)
+service-painter       Painter card                  1448 x 1086 (4:3)
+service-ac-technician AC Technician card            1448 x 1086 (4:3)
 region-skyline         Serving Across banner (opt.)  1400 x 500
 
 "optional" wali na ho to built-in Riyadh skyline illustration dikhta hai.

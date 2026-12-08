@@ -16,7 +16,7 @@ export const metadata = {
     default: `${site.brand} | Professional Cleaning Workforce in Saudi Arabia`,
     template: `%s | ${site.brand}`,
   },
-  description: `${site.brand} – reliable and trained male and female cleaning staff for homes, offices and businesses across Saudi Arabia.`,
+  description: `${site.brand} – reliable male and female cleaning staff, plus laundry, electrician, plumber, carpenter, painter and AC technician services for homes, offices and businesses across Saudi Arabia.`,
 };
 
 export default function RootLayout({ children }) {

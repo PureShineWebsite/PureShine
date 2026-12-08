@@ -86,7 +86,7 @@ export default function ContactPage() {
         crumb="Contact"
         title="Get in"
         highlight="Touch"
-        text="Request cleaning staff for your home, office or business in Saudi Arabia."
+        text="Request cleaning staff or a skilled technician for your home, office or business in Saudi Arabia."
         features={[
           { icon: "headset", label: "Quick Response" },
           { icon: "shield", label: "Reliable Support" },
@@ -143,13 +143,13 @@ export default function ContactPage() {
           <div className="p-20 desk:p-36">
             <p className={eyebrow}>
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
-              Quick Request
+              Online Booking
             </p>
             <h2 className="mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.1rem]">
-              Request a <span className={goldText}>Quote</span>
+              Book a <span className={goldText}>Service</span>
             </h2>
             <p className="copy mt-8 mb-22 text-muted">
-              Submit your details here and our team will follow up with you.
+              Pick a service, date and time slot. Our team will confirm your booking on WhatsApp or by phone.
             </p>
             <QuoteForm extended />
           </div>
