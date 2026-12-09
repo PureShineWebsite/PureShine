@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatDate, slotLabel } from "@/lib/booking";
 import { bookingApi } from "@/lib/bookingApi";
+import { formatPrice } from "@/lib/pricing";
 import { authErrorMessage } from "./AuthForm";
 import Icon from "./Icon";
 import { Field, control } from "./QuoteForm";
@@ -27,6 +28,7 @@ function Profile({ customer }) {
     phone: customer.phone,
     address: customer.address,
     city: customer.city,
+    postalCode: customer.postalCode ?? "",
   });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
@@ -96,7 +98,24 @@ function Profile({ customer }) {
           className={input}
         />
       </Field>
-      <Field label="Email" icon="mail" hint="Used to sign in" className="sm:col-span-2">
+      <Field label="Postal Code" icon="pin" hint="5 digits">
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          placeholder="e.g. 35514"
+          pattern="[0-9]{5}"
+          title="Enter your 5-digit postal code"
+          maxLength={5}
+          value={form.postalCode}
+          onChange={(e) => {
+            setForm((f) => ({ ...f, postalCode: e.target.value.replace(/\D/g, "").slice(0, 5) }));
+            setMessage(null);
+          }}
+          className={input}
+        />
+      </Field>
+      <Field label="Email" icon="mail" hint="Used to sign in">
         <input type="email" readOnly tabIndex={-1} value={customer.email} className={`${input} cursor-default text-muted`} />
       </Field>
 
@@ -167,6 +186,14 @@ function Bookings({ bookings, failed }) {
               <dd className="truncate">{b.address}</dd>
             </div>
           </dl>
+          <p className="copy-sm mt-10 flex flex-wrap items-baseline justify-between gap-6 border-t border-navy/8 pt-8">
+            <span className="text-muted">
+              {b.option ? `${b.option}${b.quantity > 1 ? ` × ${b.quantity}` : ""}` : "Price"}
+            </span>
+            <strong className="text-navy">
+              {b.total !== null && b.total !== undefined ? formatPrice(b.total) : "On quote"}
+            </strong>
+          </p>
         </li>
       ))}
     </ul>

@@ -14,7 +14,7 @@ import {
 
 function migrationError(error, label) {
   if (error?.code === "42703" || error?.code === "PGRST204" || error?.code === "42P01" || error?.code === "PGRST205") {
-    return new Error("Apply supabase/migrations/006_bookings.sql to enable bookings, then refresh.");
+    return new Error("Apply the SQL files in supabase/migrations (up to 010_pricing.sql), then refresh.");
   }
   return new Error(`${label}: ${error?.message ?? "Unknown error"}`);
 }
@@ -124,6 +124,7 @@ export default function AdminBookingSettings({ supabase, settings, onSaved }) {
         booking_window_days: Number(draft.booking_window_days),
         cleaning_slots: draft.cleaning_slots,
         maintenance_slots: draft.maintenance_slots,
+        vat_percent: Number(draft.vat_percent),
         updated_at: new Date().toISOString(),
       };
       const { data, error } = await supabase
@@ -183,6 +184,23 @@ export default function AdminBookingSettings({ supabase, settings, onSaved }) {
         </label>
       </div>
       <p className="admin-help">Each service can have its own limit in Services → “Bookings per time slot”.</p>
+
+      <label className="admin-field">
+        <span>VAT (%)</span>
+        <input
+          type="number"
+          min={0}
+          max={50}
+          step="0.01"
+          required
+          value={draft.vat_percent ?? 15}
+          onChange={(event) => setDraft((d) => ({ ...d, vat_percent: event.target.value }))}
+        />
+      </label>
+      <p className="admin-help">
+        Service prices already include VAT. This is used to show the VAT part of the total to customers and on bookings.
+        Set packages and prices in Services.
+      </p>
 
       <div className="admin-booking-closed">
         <span className="admin-booking-label">Closed dates (holidays)</span>

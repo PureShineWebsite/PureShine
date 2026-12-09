@@ -5,16 +5,19 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import logo from "@/public/images/logo.png";
+import AdminAreas from "@/components/admin/AdminAreas";
 import AdminBookings from "@/components/admin/AdminBookings";
 import AdminCustomers from "@/components/admin/AdminCustomers";
 import AdminHome from "@/components/admin/AdminHome";
 import AdminImageField from "@/components/admin/AdminImageField";
 import AdminInquiries from "@/components/admin/AdminInquiries";
+import AdminPrices from "@/components/admin/AdminPrices";
 import AdminWorkers from "@/components/admin/AdminWorkers";
 import useNewBookingCount from "@/components/admin/useNewBookingCount";
 import { AdminField, AdminLinesField } from "@/components/admin/AdminField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { serviceCategory, serviceGroups } from "@/lib/site";
+import { cleanPriceOptions, priceOptionsError } from "@/lib/pricing";
 
 const navigationGroups = [
   {
@@ -27,6 +30,8 @@ const navigationGroups = [
       { id: "Home banner", label: "Home Banner", icon: "home" },
       { id: "About and stats", label: "About & Stats", icon: "about" },
       { id: "Services", label: "Services", icon: "services" },
+      { id: "Prices", label: "Prices", icon: "tag" },
+      { id: "Service areas", label: "Service Areas", icon: "pin" },
       { id: "Our team", label: "Our Team", icon: "team" },
     ],
   },
@@ -45,7 +50,7 @@ const navigationGroups = [
   },
 ];
 // In sections ka apna save hota hai, neeche wala "Save changes" bar nahi dikhta
-const toolSections = ["Dashboard", "Media library", "Bookings", "Inquiries", "Customers", "Workers"];
+const toolSections = ["Dashboard", "Media library", "Prices", "Service areas", "Bookings", "Inquiries", "Customers", "Workers"];
 const sectionTitles = Object.fromEntries(
   navigationGroups.flatMap((group) => group.items.map((item) => [item.id, item.label]))
 );
@@ -83,6 +88,8 @@ const iconPaths = {
   home: ["M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5M9.5 21v-7h5v7"],
   about: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 11v5M12 7h.01"],
   services: ["M4 7.5h16v13H4zM8 7.5V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2.5M4 12h16M10 12v2h4v-2"],
+  tag: ["M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9ZM7.5 7.5h.01"],
+  pin: ["M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z", "M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"],
   team: ["M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM16 4.2a3.5 3.5 0 0 1 0 6.6M17 15h.5a3.5 3.5 0 0 1 3.5 3.5V20"],
   inquiries: ["M7 8h10M7 12h6M5 3h14a2 2 0 0 1 2 2v14l-4-3H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"],
   dashboard: ["M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z"],
@@ -130,6 +137,7 @@ function createServiceDraft(services) {
     ideal_for: [],
     sort_order,
     featured_on_homepage: false,
+    price_options: [],
     _originalSlug: null,
   };
 }
@@ -146,6 +154,8 @@ function validateService(service) {
   if (!service.ideal_for.length) return "Add at least one suitable place.";
   if (!service.card_image_url) return "Upload a homepage service card image.";
   if (!service.hero_image_url) return "Upload a service page image.";
+  const priceError = priceOptionsError(service.price_options ?? []);
+  if (priceError) return `Packages and prices: ${priceError}`;
   return "";
 }
 
@@ -590,7 +600,9 @@ export default function AdminDashboard() {
         return;
       }
 
-      const { _originalSlug, ...serviceValues } = selectedService;
+      const { _originalSlug, ...rest } = selectedService;
+      // Packages saaf JSON mein (form ke text values -> numbers)
+      const serviceValues = { ...rest, price_options: cleanPriceOptions(rest.price_options ?? []) };
       const wasNew = _originalSlug === null;
       await saveContent(wasNew ? "Service" : selectedService.title, async () => {
         const saveResult = wasNew
@@ -1068,6 +1080,23 @@ export default function AdminDashboard() {
                     <AdminField label="Service page image focal point" value={selectedService.hero_position} onChange={(hero_position) => updateSelectedService({ hero_position })} />
                     <p className="admin-help">Use a CSS position such as “center 60%” to adjust the service page image crop.</p>
                   </section>
+                  <section className="admin-section admin-service-publishing">
+                    <div>
+                      <h2>Packages and prices</h2>
+                      <p>
+                        {selectedService.price_options?.length
+                          ? `${selectedService.price_options.length} packages. Edit them on the Prices page.`
+                          : "Price on quote. Add packages on the Prices page."}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="admin-button admin-button-secondary"
+                      onClick={() => navigateSection("Prices")}
+                    >
+                      Open Prices
+                    </button>
+                  </section>
                   <section className="admin-section">
                     <h2>Service images</h2>
                     <div className="admin-image-grid">
@@ -1130,6 +1159,23 @@ export default function AdminDashboard() {
               )}
             </div>
           )}
+
+          {section === "Prices" && supabase && (
+            <AdminPrices
+              key={intent.key}
+              supabase={supabase}
+              services={content.services}
+              onSaved={(slug, price_options) =>
+                // Services editor ka save purane prices wapas na likh de
+                setContent((current) => ({
+                  ...current,
+                  services: current.services.map((s) => (s._originalSlug === slug ? { ...s, price_options } : s)),
+                }))
+              }
+            />
+          )}
+
+          {section === "Service areas" && supabase && <AdminAreas key={intent.key} supabase={supabase} />}
 
           {section === "Bookings" && supabase && (
             <AdminBookings

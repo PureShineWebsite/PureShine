@@ -8,6 +8,7 @@ import RequestLink from "@/components/RequestLink";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton } from "@/components/ui";
 import { getCmsContent } from "@/lib/cms";
+import { discountPercent, formatPrice, isPerUnit, priceOptions, priceTag } from "@/lib/pricing";
 import { isMaintenance, serviceCategory, serviceGroups, site, staffTypes, technicianStaff } from "@/lib/site";
 
 export const revalidate = 0;
@@ -75,7 +76,15 @@ export default async function ServicePage({ params }) {
   const [first, ...rest] = service.title.split(" ");
   const icons = includeIcons[service.slug] ?? [];
   const maintenance = isMaintenance(service);
-  const facts = maintenance ? maintenanceFacts : cleaningFacts;
+  const tag = priceTag(service);
+  const packages = priceOptions(service);
+  // Aakhri fact: price (packages hon to), warna booking ka tareeka
+  const facts = [
+    ...(maintenance ? maintenanceFacts : cleaningFacts).slice(0, 3),
+    tag
+      ? { icon: "diamond", label: tag.label || "Price", value: `${formatPrice(tag.price)}${tag.unit ? ` ${tag.unit}` : ""}` }
+      : { icon: "whatsapp", label: "Price", value: "On quote" },
+  ];
   const serviceImage = service.heroImageUrl || service.hero_image_url || findImage(service.image);
 
   return (
@@ -144,6 +153,47 @@ export default async function ServicePage({ params }) {
             <p data-reveal="up" className="copy mt-12 text-muted">
               {service.intro}
             </p>
+
+            {packages.length > 0 && (
+              <div className="mt-32">
+                <Heading eyebrow="Prices" title="Packages &" highlight="Prices" />
+                <ul className="mt-18 grid gap-12 sm:grid-cols-2">
+                  {packages.map((o, i) => {
+                    const off = discountPercent(o);
+                    return (
+                      <li key={o.id} data-reveal="up" style={{ "--delay": `${(i % 2) * 110}ms` }}>
+                        <div className="card-shadow flex h-full flex-col gap-8 rounded-[1.1rem] border border-navy/5 bg-white p-16 transition duration-300 hover:border-gold hover:shadow-xl">
+                          <div className="flex items-start justify-between gap-10">
+                            <h3 className="copy font-bold text-navy">{o.name}</h3>
+                            {off > 0 && (
+                              <span className="shrink-0 rounded-full bg-[#e6f6ec] px-8 py-1 text-(length:--min-text) font-bold text-[#1a7f3c]">
+                                {off}% OFF
+                              </span>
+                            )}
+                          </div>
+                          <p className="flex flex-wrap items-baseline gap-x-8">
+                            <strong className="title-card text-navy">{formatPrice(o.price)}</strong>
+                            {isPerUnit(o) && <span className="copy-sm text-muted">{o.unit}</span>}
+                            {o.mrp && <s className="copy-sm text-muted">{formatPrice(o.mrp)}</s>}
+                          </p>
+                          {(o.duration || o.note) && (
+                            <p className="copy-sm text-muted">{[o.duration, o.note].filter(Boolean).join(" · ")}</p>
+                          )}
+                          <RequestLink
+                            service={service.title}
+                            option={o.id}
+                            className={`${goldButton} copy-sm mt-auto self-start rounded-full! px-18 py-6`}
+                          >
+                            Book this
+                          </RequestLink>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p data-reveal="up" className="copy-sm mt-12 text-muted">Prices include VAT. Pay after the service.</p>
+              </div>
+            )}
 
             <div className="mt-32">
               <Heading eyebrow="Tasks" title="What’s" highlight="Included" />

@@ -1,22 +1,15 @@
+import { issueCode } from "@/lib/auth/codes";
 import { hashPassword } from "@/lib/auth/password";
-import {
-  authError,
-  cleanEmail,
-  cleanProfile,
-  customerColumns,
-  emailPattern,
-  noStore,
-  profileError,
-  publicCustomer,
-  sameOrigin,
-  startSession,
-} from "@/lib/auth/session";
+import { authError, cleanEmail, cleanProfile, emailPattern, noStore, profileError, sameOrigin } from "@/lib/auth/session";
 import { apiError } from "@/lib/supabase/public-server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service-server";
 
 export const dynamic = "force-dynamic";
 
-// POST /api/auth/signup  { name, email, phone, password }  ->  { customer }  (+ JWT cookie)
+// POST /api/auth/signup  { name, email, phone, password }  ->  { pending: true, email, retryAfter }
+// Account abhi NAHI banta: details email_codes mein rukti hain aur email par 6-digit code jaata hai.
+// Account /api/auth/signup/verify par sahi code ke baad banta hai.
+// "Resend code" bhi yahi route dobara call karta hai (60 second baad).
 export async function POST(request) {
   if (!sameOrigin(request)) return authError("NOT_ALLOWED", 403);
   const body = await request.json().catch(() => null);
@@ -32,22 +25,27 @@ export async function POST(request) {
   if (password.length < 8 || password.length > 128) return authError("PASSWORD_TOO_SHORT");
 
   try {
-    const { data, error } = await createSupabaseServiceClient()
+    const { data: existing, error } = await createSupabaseServiceClient()
       .from("customers")
-      .insert({
-        email,
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+    if (error) return apiError(error, "Could not create account");
+    if (existing) return authError("EMAIL_TAKEN", 409);
+
+    const result = await issueCode("signup", email, {
+      name: profile.full_name,
+      payload: {
         full_name: profile.full_name,
         phone_number: profile.phone_number,
         password_hash: await hashPassword(password),
-      })
-      .select(customerColumns)
-      .single();
-    // 23505 = unique email pehle se hai
-    if (error?.code === "23505") return authError("EMAIL_TAKEN", 409);
-    if (error) return apiError(error, "Could not create account");
+      },
+    });
+    if (result.error === "RESEND_TOO_SOON") return authError(result.error, 429, { retryAfter: result.retryAfter });
+    if (result.error === "TOO_MANY_CODES") return authError(result.error, 429);
+    if (result.error) return authError(result.error, 502);
 
-    await startSession(data);
-    return Response.json({ customer: publicCustomer(data) }, { status: 201, headers: noStore });
+    return Response.json({ pending: true, email, retryAfter: result.retryAfter }, { status: 202, headers: noStore });
   } catch (error) {
     return apiError(error, "Could not create account");
   }

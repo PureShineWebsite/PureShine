@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { navLinks, serviceCategory, serviceGroups, services, site } from "@/lib/site";
+import AreaPicker from "./AreaPicker";
 import Icon from "./Icon";
 import MobileMenu from "./MobileMenu";
 import { goldButton, Logo } from "./ui";
 import useCustomer from "./useCustomer";
+import useTopBar from "./useTopBar";
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 
@@ -52,7 +54,7 @@ function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
     <div className="invisible absolute inset-x-0 top-full z-20 translate-y-6 pt-8 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
       <div className="wrap">
         <div
-          className={`mx-auto flex max-h-[calc(100dvh-6.5rem)] flex-col overflow-hidden rounded-[1rem] bg-white text-ink shadow-2xl ring-1 ring-navy/10 ${
+          className={`mx-auto flex max-h-[calc(100dvh-9.5rem)] flex-col overflow-hidden rounded-[1rem] bg-white text-ink shadow-2xl ring-1 ring-navy/10 ${
             twoGroups ? "max-w-[64rem]" : "max-w-[26rem]"
           }`}
         >
@@ -101,6 +103,7 @@ export default function Header({ serviceItems = services }) {
   const [dropdownClosed, setDropdownClosed] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   const { status, customer } = useCustomer();
+  const showTopBar = useTopBar();
   const signedIn = status === "customer";
   const accountHref = signedIn ? "/account" : `/login${pathname.startsWith("/login") || pathname.startsWith("/signup") ? "" : `?next=${encodeURIComponent(pathname)}`}`;
 
@@ -128,6 +131,36 @@ export default function Header({ serviceItems = services }) {
 
   return (
     <>
+      {/* Patli top bar: location (postal code) left, phone + WhatsApp right. Scroll par upar chali jaati hai,
+          sirf neeche wala header chipka rehta hai */}
+      {showTopBar ? (
+        <div className="relative z-[51] border-b border-white/8 bg-[#061538] text-white">
+          <div className="wrap flex h-30 items-center justify-between gap-12 desk:h-26">
+            <AreaPicker />
+            <div className="hidden shrink-0 items-center gap-16 text-[max(.72rem,12px)] desk:flex">
+              <a href={tel} className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light">
+                <Icon name="phone" className="size-12 text-gold-light" />
+                {site.phone}
+              </a>
+              <a
+                href={`https://wa.me/${site.whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light"
+              >
+                <Icon name="whatsapp" className="size-12 text-[#3ddc84]" />
+                WhatsApp
+              </a>
+              <Link href="/track" className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light">
+                <Icon name="clipboard" className="size-12 text-gold-light" />
+                Track booking
+              </Link>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <AreaPicker button={false} />
+      )}
       <header
         className={`sticky top-0 z-50 text-white transition-all duration-300 ${
           scrolled ? "bg-navy-deep/92 shadow-xl backdrop-blur-md" : "bg-navy-deep"
@@ -177,18 +210,19 @@ export default function Header({ serviceItems = services }) {
             </ul>
           </nav>
 
-          <div className="flex items-center gap-10 max-[359px]:gap-6">
-            <a href={tel} aria-label={`Call ${site.phone}`} className="group/call hidden items-center gap-8 desk:flex">
-              <span className="flex size-28 items-center justify-center rounded-full border border-gold/60 text-gold-light transition group-hover/call:bg-gold group-hover/call:text-navy-deep">
+          {/* Location aur phone upar ki top bar mein; yahan sirf account, Book Now, menu (kabhi kat-te nahi) */}
+          <div className="flex shrink-0 items-center gap-10 max-[359px]:gap-6">
+            {/* Top bar band ho to desktop par phone yahan (sirf icon, taaki header bhare nahi) */}
+            {!showTopBar && (
+              <a
+                href={tel}
+                aria-label={`Call us: ${site.phone}`}
+                title={site.phone}
+                className="hidden size-28 items-center justify-center rounded-full border border-gold/60 text-gold-light transition hover:bg-gold hover:text-navy-deep desk:flex"
+              >
                 <Icon name="phone" className="size-13" />
-              </span>
-              <span className="hidden leading-tight whitespace-nowrap min-[80rem]:block">
-                <span className="block text-(length:--min-text) text-white/60">Call us</span>
-                <span className="block text-[max(.8rem,13.5px)] font-semibold transition group-hover/call:text-gold-light">
-                  {site.phone}
-                </span>
-              </span>
-            </a>
+              </a>
+            )}
             {/* Customer account: login ho to naam, warna Sign in */}
             <Link
               href={accountHref}
@@ -205,7 +239,7 @@ export default function Header({ serviceItems = services }) {
             </Link>
             <Link
               href="/book"
-              className={`${goldButton} relative gap-5! overflow-hidden rounded-full! px-12 py-7 max-[359px]:px-8 text-[max(.95rem,13.5px)] after:absolute after:inset-y-0 after:-left-1/2 after:w-1/3 after:-skew-x-12 after:bg-white/50 after:transition-all after:duration-700 hover:after:left-[130%] desk:py-6 desk:text-[max(.8rem,13.5px)]`}
+              className={`${goldButton} relative shrink-0 gap-5! whitespace-nowrap overflow-hidden rounded-full! px-12 py-7 max-[359px]:px-8 text-[max(.95rem,13.5px)] after:absolute after:inset-y-0 after:-left-1/2 after:w-1/3 after:-skew-x-12 after:bg-white/50 after:transition-all after:duration-700 hover:after:left-[130%] desk:py-6 desk:text-[max(.8rem,13.5px)]`}
             >
               Book Now
             </Link>

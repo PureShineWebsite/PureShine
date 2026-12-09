@@ -7,7 +7,6 @@ import {
   noStore,
   profileError,
   publicCustomer,
-  readSession,
   sameOrigin,
   startSession,
 } from "@/lib/auth/session";
@@ -33,7 +32,12 @@ export async function GET() {
 // PATCH /api/auth/me  { name, phone, address, city }  ->  { customer }
 export async function PATCH(request) {
   if (!sameOrigin(request)) return authError("NOT_ALLOWED", 403);
-  const session = await readSession();
+  let session;
+  try {
+    session = await currentCustomer();
+  } catch (error) {
+    return apiError(error, "Could not check your account");
+  }
   if (!session) return authError("AUTH_REQUIRED", 401);
   const body = await request.json().catch(() => null);
   if (!body) return authError("BAD_REQUEST");

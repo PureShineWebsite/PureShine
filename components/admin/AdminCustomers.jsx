@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 // Sirf dekhna (password kabhi nahi aata: admin ko password_hash column ka access hi nahi).
 // Har customer ki bookings contact_inquiries.customer_id se judti hain.
 
-const customerColumns = "id, full_name, email, phone_number, address, city_area, created_at, updated_at";
+const customerColumns = "id, full_name, email, phone_number, address, city_area, postal_code, created_at, updated_at";
 
 function loadError(error) {
   if (["42P01", "PGRST205", "42703", "PGRST204", "PGRST200"].includes(error?.code)) {
@@ -62,7 +62,7 @@ function CustomerCard({ customer: c, bookings }) {
         </p>
         <p>
           <span>Saved address</span>
-          <strong>{[c.address, c.city_area].filter(Boolean).join(", ") || "Not saved yet"}</strong>
+          <strong>{[c.address, c.city_area, c.postal_code].filter(Boolean).join(", ") || "Not saved yet"}</strong>
         </p>
         <p>
           <span>Latest booking</span>

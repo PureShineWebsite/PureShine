@@ -15,6 +15,11 @@ Run the SQL files in order in the Supabase SQL editor:
 7. `migrations/007_booking_phase2.sql`
 8. `migrations/008_inquiries.sql` (contact page questions; bookings stay in `contact_inquiries`)
 9. `migrations/009_customers.sql` (customer accounts; only signed-in customers can book)
+10. `migrations/010_pricing.sql` (service packages and prices, VAT, booking amount)
+11. `migrations/011_email_verification.sql` (email code for sign up and forgot password)
+12. `migrations/012_service_areas.sql` (postal code service areas; bookings only in registered areas)
+13. `migrations/013_top_bar.sql` (admin on/off switch for the website top bar; off = no postal code needed to book)
+14. `migrations/014_code_attempts.sql` (email code tries counted safely, max 5)
 10. `seed.sql`
 
 In Supabase Authentication, enable email/password sign-in and create the intended admin user. Then add that user's immutable auth UUID to the protected admin allowlist from the SQL editor:

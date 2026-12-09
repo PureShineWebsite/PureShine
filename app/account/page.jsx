@@ -17,7 +17,9 @@ export default async function AccountPage() {
 
   const { data: bookings, error } = await createSupabaseServiceClient()
     .from("contact_inquiries")
-    .select("reference, service_required, staff_type, booking_date, time_slot, status, address, created_at, workers(full_name)")
+    .select(
+      "reference, service_required, staff_type, booking_date, time_slot, status, address, created_at, price_option, quantity, total_amount, workers(full_name)"
+    )
     .eq("customer_id", customer.id)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -47,6 +49,9 @@ export default async function AccountPage() {
             slot: b.time_slot,
             status: b.status,
             address: b.address,
+            option: b.price_option ?? "",
+            quantity: b.quantity ?? 1,
+            total: b.total_amount,
             // Worker ka sirf pehla naam (track page jaisa)
             worker: b.workers?.full_name?.split(" ")[0] ?? "",
           }))}

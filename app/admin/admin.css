@@ -2490,3 +2490,736 @@ body:has(.admin-login-shell) {
     grid-column: 1 / -1;
   }
 }
+
+/* Packages and prices */
+.admin-price-unit-help {
+  align-self: end;
+  margin-bottom: 4px;
+}
+
+.admin-price-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Booking card: price */
+.admin-booking-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: end;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--admin-gold-wash);
+  font-size: 14px;
+}
+
+.admin-booking-price strong {
+  font-size: 16px;
+}
+
+.admin-booking-price input {
+  width: 140px;
+}
+
+/* Prices page: accordion rate card */
+.admin-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.admin-prices .admin-booking-tabs {
+  margin-top: 4px;
+}
+
+.admin-prices-accordion {
+  overflow: hidden;
+  border: 1px solid var(--admin-rule);
+  border-radius: var(--admin-radius);
+  background: var(--admin-surface);
+}
+
+.admin-prices-service + .admin-prices-service {
+  border-top: 1px solid var(--admin-rule);
+}
+
+.admin-prices-service[hidden] {
+  display: none;
+}
+
+.admin-prices-summary {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 18px 22px;
+  border: 0;
+  background: transparent;
+  color: var(--admin-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-prices-summary:hover,
+.admin-prices-service.is-open .admin-prices-summary {
+  background: var(--admin-surface-soft);
+}
+
+.admin-prices-summary:focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: -2px;
+}
+
+.admin-prices-chevron {
+  display: flex;
+  color: var(--admin-muted);
+  transition: transform 0.2s ease;
+}
+
+.admin-prices-service.is-open .admin-prices-chevron {
+  transform: rotate(90deg);
+}
+
+.admin-prices-summary-title {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-prices-summary-title strong {
+  font-size: 17px;
+}
+
+.admin-prices-summary-title span {
+  color: var(--admin-muted);
+  font-size: 14px;
+}
+
+.admin-prices-summary-price {
+  color: var(--admin-muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.admin-prices-summary-price strong {
+  color: var(--admin-navy);
+  font-size: 17px;
+}
+
+.admin-prices-unsaved {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--admin-gold-wash);
+  color: var(--admin-focus);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-prices-body {
+  padding: 4px 22px 20px 54px;
+  background: var(--admin-surface-soft);
+}
+
+.admin-prices-body-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+/* Website card jaisa chhota preview */
+.admin-prices-preview {
+  display: grid;
+  gap: 2px;
+  min-width: 190px;
+  padding: 10px 14px;
+  border: 1px dashed var(--admin-gold);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.admin-prices-preview-label {
+  color: var(--admin-muted);
+  font-size: 11px;
+}
+
+.admin-prices-preview-caption {
+  color: #9a6c14;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-prices-preview-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  color: var(--admin-navy);
+}
+
+.admin-prices-preview-price strong {
+  font-size: 18px;
+  white-space: nowrap;
+}
+
+.admin-prices-preview-price small,
+.admin-prices-preview-price s,
+.admin-prices-line-price small,
+.admin-prices-line-price s {
+  color: var(--admin-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.admin-prices-preview-price em,
+.admin-prices-line-price em {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--admin-success-wash);
+  color: var(--admin-success);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-prices-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Padhne wali row */
+.admin-prices-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--admin-rule);
+  border-radius: 10px;
+  background: var(--admin-surface);
+}
+
+.admin-prices-line-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-prices-line-name strong {
+  font-size: 15px;
+}
+
+.admin-prices-line-name span {
+  overflow: hidden;
+  color: var(--admin-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-prices-line-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+  justify-content: flex-end;
+  color: var(--admin-navy);
+}
+
+.admin-prices-line-price strong {
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.admin-prices-icons {
+  display: flex;
+  gap: 4px;
+}
+
+.admin-prices-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-muted);
+  cursor: pointer;
+}
+
+.admin-prices-icon:hover {
+  border-color: var(--admin-rule);
+  background: var(--admin-surface-soft);
+  color: var(--admin-navy);
+}
+
+.admin-prices-icon.is-danger:hover {
+  border-color: var(--admin-error);
+  background: var(--admin-error-wash);
+  color: var(--admin-error);
+}
+
+.admin-prices-icon:focus-visible,
+.admin-prices-link:focus-visible {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: 2px;
+}
+
+/* Edit wali row */
+.admin-prices-editor {
+  padding: 4px 16px 16px;
+  border: 1px solid var(--admin-gold);
+  border-radius: 10px;
+  background: var(--admin-surface);
+  box-shadow: 0 6px 18px rgb(16 28 54 / 8%);
+}
+
+.admin-prices-editor-main {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 0 16px;
+}
+
+/* "SAR │ 6 │ /piece" ek hi box mein */
+.admin-prices-affix {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--admin-rule);
+  border-radius: 8px;
+  background: var(--admin-surface);
+}
+
+.admin-prices-affix:focus-within {
+  outline: 2px solid var(--admin-focus);
+  outline-offset: 2px;
+}
+
+.admin-field .admin-prices-affix input,
+.admin-prices-affix input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--admin-ink);
+  font: inherit;
+  font-size: 15px;
+}
+
+.admin-prices-affix > span {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--admin-surface-soft);
+  color: var(--admin-muted);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-prices-affix.is-small {
+  width: 150px;
+}
+
+.admin-prices-editor-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  align-items: center;
+  margin-top: 14px;
+}
+
+.admin-prices-discount {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+}
+
+.admin-prices-link {
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--admin-focus);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-prices-link:hover {
+  text-decoration: underline;
+}
+
+.admin-prices-link:disabled {
+  color: var(--admin-muted);
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+.admin-prices-add {
+  margin-top: 12px;
+}
+
+.admin-prices-more {
+  margin-top: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--admin-rule);
+}
+
+.admin-prices-more select {
+  width: 100%;
+}
+
+.admin-prices-type {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 14px;
+}
+
+.admin-prices-type legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.admin-prices-type label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.admin-prices-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.admin-prices-editor-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.admin-prices-undo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 12px 0 0;
+  color: var(--admin-muted);
+  font-size: 14px;
+}
+
+/* Sirf badlaav hon tab: neeche chipka hua save bar */
+.admin-prices-savebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--admin-gold);
+  border-radius: 10px;
+  background: var(--admin-surface);
+  box-shadow: 0 8px 24px rgb(16 28 54 / 14%);
+  font-size: 14px;
+}
+
+.admin-prices-savebar-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .admin-prices-summary {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .admin-prices-summary-price {
+    width: 100%;
+    padding-left: 32px;
+  }
+
+  .admin-prices-body {
+    padding: 4px 16px 16px;
+  }
+
+  .admin-prices-line {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .admin-prices-line-price {
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+
+  .admin-prices-editor-main,
+  .admin-prices-more-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Service areas */
+.admin-areas-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--admin-rule);
+  border-radius: 10px;
+  background: var(--admin-surface);
+}
+
+.admin-areas-topbar > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.admin-areas-topbar strong {
+  color: var(--admin-navy);
+  font-size: 15px;
+}
+
+.admin-areas-topbar span {
+  color: var(--admin-muted);
+  font-size: 13px;
+}
+
+.admin-areas-topbar.is-off {
+  background: var(--admin-surface-soft);
+}
+
+.admin-areas-switch {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 10px;
+  align-items: center;
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--admin-navy);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-areas-switch > span {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--admin-success);
+  transition: background 0.2s;
+}
+
+.admin-areas-switch > span::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 23px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: left 0.2s;
+}
+
+.admin-areas-switch[aria-checked="false"] > span {
+  background: var(--admin-muted);
+}
+
+.admin-areas-switch[aria-checked="false"] > span::after {
+  left: 3px;
+}
+
+.admin-areas-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.admin-areas-switch:focus-visible {
+  outline: 2px solid var(--admin-gold);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.admin-areas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.admin-areas-search {
+  flex: 1;
+  min-width: 220px;
+  margin-top: 0;
+}
+
+.admin-areas-form {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0 14px;
+  align-items: end;
+  margin-top: 14px;
+  padding: 4px 16px 16px;
+  border: 1px solid var(--admin-gold);
+  border-radius: 10px;
+  background: var(--admin-surface);
+}
+
+.admin-areas-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.admin-areas-bulk {
+  margin-top: 14px;
+  padding: 4px 16px 16px;
+  border: 1px solid var(--admin-gold);
+  border-radius: 10px;
+  background: var(--admin-surface);
+}
+
+.admin-areas-bulk .admin-help {
+  margin-top: 6px;
+}
+
+.admin-areas-list {
+  display: grid;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-areas-item {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr) auto auto;
+  gap: 12px 16px;
+  align-items: center;
+  padding: 10px 14px;
+  border: 1px solid var(--admin-rule);
+  border-radius: 10px;
+  background: var(--admin-surface);
+}
+
+.admin-areas-item.is-paused {
+  background: var(--admin-surface-soft);
+  opacity: 0.75;
+}
+
+.admin-areas-item.is-editing {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+
+.admin-areas-item.is-editing .admin-areas-form {
+  margin-top: 0;
+}
+
+.admin-areas-code {
+  color: var(--admin-navy);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.admin-areas-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 15px;
+}
+
+.admin-areas-name small {
+  color: var(--admin-muted);
+  font-size: 13px;
+}
+
+.admin-areas-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-areas-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--admin-success);
+}
+
+.admin-areas-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-areas-actions .admin-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .admin-areas-form {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-areas-item {
+    grid-template-columns: 70px minmax(0, 1fr);
+  }
+
+  .admin-areas-toggle,
+  .admin-areas-actions {
+    grid-column: 1 / -1;
+  }
+}

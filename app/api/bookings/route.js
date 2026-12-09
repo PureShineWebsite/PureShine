@@ -1,5 +1,5 @@
 import { addDays, defaultBookingSettings, riyadhNow } from "@/lib/booking";
-import { authError, cleanProfile, profileError, readSession, sameOrigin } from "@/lib/auth/session";
+import { authError, cleanProfile, currentCustomer, profileError, sameOrigin } from "@/lib/auth/session";
 import { apiError, createSupabasePublicClient } from "@/lib/supabase/public-server";
 import { createSupabaseServiceClient } from "@/lib/supabase/service-server";
 
@@ -39,7 +39,13 @@ export async function GET(request) {
 // Sirf signed-in customer: JWT cookie check hoti hai, booking us customer ke account se judti hai.
 export async function POST(request) {
   if (!sameOrigin(request)) return authError("NOT_ALLOWED", 403);
-  const session = await readSession();
+  // JWT + database: password badalne se pehle wala purana login nahi chalega
+  let session;
+  try {
+    session = await currentCustomer();
+  } catch (error) {
+    return apiError(error, "Could not check your account");
+  }
   if (!session) return authError("AUTH_REQUIRED", 401);
 
   let body;
@@ -62,6 +68,11 @@ export async function POST(request) {
       p_map_url: text(body?.mapUrl, 500),
       p_city_area: text(body?.city, 80),
       p_requirement_details: text(body?.message, 500),
+      // Sirf package ka id aur quantity; price database khud calculate karta hai
+      p_price_option: text(body?.option, 40),
+      p_quantity: Number.isInteger(body?.quantity) ? body.quantity : 1,
+      // Sirf registered areas mein booking (database check karta hai)
+      p_postal_code: text(body?.postalCode, 5),
     });
     if (error) return apiError(error, "Could not create booking");
 

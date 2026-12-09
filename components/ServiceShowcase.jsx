@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Icon from "./Icon";
 import PhotoSlot from "./PhotoSlot";
+import PriceTag from "./PriceTag";
 import RequestLink from "./RequestLink";
 import { buttonSize, goldButton, outlineButton } from "./ui";
 
@@ -76,6 +77,8 @@ export default function ServiceShowcase({ service, number, flipped = false }) {
             <p className="copy-sm font-semibold text-[#9a6c14]">{service.text}</p>
           </div>
         </div>
+
+        <PriceTag service={service} className="mt-10" />
 
         <p className="copy-sm mt-14 text-muted">{service.intro}</p>
 

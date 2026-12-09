@@ -18,6 +18,7 @@ import {
   whatsappNumber,
 } from "@/lib/booking";
 import { isMaintenance, site, staffTypes } from "@/lib/site";
+import { formatPrice, isPerUnit, maxQty, priceOptions, quote } from "@/lib/pricing";
 import { uniqueChannel } from "@/lib/supabase/browser";
 import AdminBookingSettings from "./AdminBookingSettings";
 import useAdminWorkers from "./useAdminWorkers";
@@ -63,6 +64,7 @@ const messages = {
       `Service: ${b.service_required}`,
       b.booking_date && `Time: ${whenText(b)}`,
       b.address && `Address: ${b.address}`,
+      b.total_amount != null && `Total: ${formatPrice(b.total_amount)} (incl. VAT), pay after the service`,
       `Track your booking: ${trackLink(b)}`,
       `Questions? Call us on ${site.phone}.`,
     ]),
@@ -83,6 +85,7 @@ const messages = {
       `Customer: ${b.full_name}, ${b.phone_number}`,
       b.address && `Address: ${b.address}`,
       b.city_area && `Area: ${b.city_area}`,
+      b.postal_code && `Postal code: ${b.postal_code}`,
       b.map_url && `Map: ${b.map_url}`,
       b.requirement_details && `Details: ${b.requirement_details}`,
     ]),
@@ -155,7 +158,71 @@ function RescheduleForm({ booking, service, settings, saving, onSave, onCancel }
   );
 }
 
-function BookingCard({ booking, service, workers, bookings, settings, saving, today, onStatus, onDelete, onAssign, onReschedule }) {
+// Booking ka price: package aur total. Admin final amount badal sakta hai (site par extra kaam, discount)
+function BookingPrice({ booking, saving, onSave }) {
+  const [editing, setEditing] = useState(false);
+  const [amount, setAmount] = useState("");
+  const hasTotal = booking.total_amount != null;
+
+  return (
+    <div className="admin-booking-price">
+      <p>
+        <span className="admin-help">Package</span>
+        <br />
+        <strong>
+          {booking.price_option
+            ? `${booking.price_option}${booking.quantity > 1 ? ` × ${booking.quantity}` : ""}`
+            : "No package (price on quote)"}
+        </strong>
+      </p>
+      <p>
+        <span className="admin-help">Total (incl. VAT)</span>
+        <br />
+        <strong>{hasTotal ? formatPrice(booking.total_amount) : "Not set"}</strong>
+        {hasTotal && booking.vat_amount != null && <span className="admin-help"> · VAT {formatPrice(booking.vat_amount)}</span>}
+      </p>
+      {editing ? (
+        <form
+          className="admin-price-actions"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (await onSave(booking, amount === "" ? null : Number(amount))) setEditing(false);
+          }}
+        >
+          <input
+            type="number"
+            min={0}
+            step="0.01"
+            aria-label="Final amount in SAR"
+            placeholder="SAR"
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+          />
+          <button type="submit" className="admin-button admin-button-primary" disabled={saving}>
+            Save amount
+          </button>
+          <button type="button" className="admin-button admin-button-secondary" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+        </form>
+      ) : (
+        <button
+          type="button"
+          className="admin-button admin-button-secondary"
+          disabled={saving}
+          onClick={() => {
+            setAmount(hasTotal ? String(booking.total_amount) : "");
+            setEditing(true);
+          }}
+        >
+          {hasTotal ? "Change amount" : "Set amount"}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function BookingCard({ booking, service, workers, bookings, settings, saving, today, onStatus, onDelete, onAssign, onReschedule, onPrice }) {
   const [rescheduling, setRescheduling] = useState(false);
   const options = workerOptions(booking, workers, bookings);
   const worker = workers.find((w) => w.id === booking.worker_id);
@@ -292,10 +359,15 @@ function BookingCard({ booking, service, workers, bookings, settings, saving, to
           <strong>{booking.city_area || "Not provided"}</strong>
         </p>
         <p>
+          <span>Postal code</span>
+          <strong>{booking.postal_code || "Not provided"}</strong>
+        </p>
+        <p>
           <span>Booked on</span>
           <strong>{new Date(booking.created_at).toLocaleString()}</strong>
         </p>
       </div>
+      <BookingPrice booking={booking} saving={saving} onSave={onPrice} />
       {booking.requirement_details && (
         <div className="admin-inquiry-details">
           <h4>Requirement details</h4>
@@ -316,8 +388,11 @@ const emptyNewBooking = {
   address: "",
   map_url: "",
   city_area: "",
+  postal_code: "",
   requirement_details: "",
   status: "Confirmed",
+  option: "",
+  quantity: 1,
 };
 
 // Phone / WhatsApp se aayi booking admin khud daalta hai
@@ -328,7 +403,16 @@ function NewBookingForm({ supabase, services, settings, onDone, onCancel }) {
   const service = services.find((s) => s.slug === draft.service_slug);
   const maintenance = isMaintenance(service);
   const slots = service ? slotsFor(maintenance ? "maintenance" : "cleaning", settings) : [];
-  const set = (key) => (event) => setDraft((d) => ({ ...d, [key]: event.target.value, ...(key === "service_slug" && { time_slot: "" }) }));
+  const options = priceOptions(service);
+  const option = options.find((o) => o.id === draft.option);
+  const total = quote(option, draft.quantity, settings.vat_percent ?? 15);
+  const set = (key) => (event) =>
+    setDraft((d) => ({
+      ...d,
+      [key]: event.target.value,
+      ...(key === "service_slug" && { time_slot: "", option: "", quantity: 1 }),
+      ...(key === "option" && { quantity: 1 }),
+    }));
 
   async function create(force) {
     const { data, error: rpcError } = await supabase.rpc("admin_create_booking", {
@@ -344,6 +428,9 @@ function NewBookingForm({ supabase, services, settings, onDone, onCancel }) {
       p_requirement_details: draft.requirement_details.trim(),
       p_status: draft.status,
       p_force: force,
+      p_postal_code: draft.postal_code.trim(),
+      p_price_option: option?.id ?? "",
+      p_quantity: total?.quantity ?? 1,
     });
     if (rpcError) throw rpcError;
     return data;
@@ -351,6 +438,14 @@ function NewBookingForm({ supabase, services, settings, onDone, onCancel }) {
 
   async function submit(event) {
     event.preventDefault();
+    // quote() quantity ko max par rok deta hai: chupchaap kam quantity save na ho
+    if (option && isPerUnit(option)) {
+      const typed = Number(draft.quantity);
+      if (!Number.isInteger(typed) || typed < 1 || typed > maxQty(option)) {
+        setError(`Quantity must be a whole number from 1 to ${maxQty(option)} for this package.`);
+        return;
+      }
+    }
     setSaving(true);
     setError("");
     try {
@@ -431,6 +526,37 @@ function NewBookingForm({ supabase, services, settings, onDone, onCancel }) {
           </select>
         </label>
       </div>
+      {options.length > 0 && (
+        <div className="admin-field-grid">
+          <label className="admin-field">
+            <span>Package</span>
+            <select value={draft.option} onChange={set("option")}>
+              <option value="">No package (set amount later)</option>
+              {options.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name} · {formatPrice(o.price)}
+                  {isPerUnit(o) ? ` ${o.unit}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+          {isPerUnit(option) ? (
+            <label className="admin-field">
+              <span>Quantity ({option.unit})</span>
+              <input
+                type="number"
+                min={1}
+                max={maxQty(option)}
+                value={draft.quantity}
+                onChange={set("quantity")}
+              />
+            </label>
+          ) : (
+            <p className="admin-help admin-price-unit-help">{total ? `Total: ${formatPrice(total.total)} incl. VAT` : ""}</p>
+          )}
+        </div>
+      )}
+      {isPerUnit(option) && total && <p className="admin-help">Total: {formatPrice(total.total)} incl. VAT</p>}
       <label className="admin-field">
         <span>Address</span>
         <input maxLength={200} value={draft.address} onChange={set("address")} />
@@ -445,6 +571,10 @@ function NewBookingForm({ supabase, services, settings, onDone, onCancel }) {
           <input maxLength={80} value={draft.city_area} onChange={set("city_area")} />
         </label>
       </div>
+      <label className="admin-field">
+        <span>Postal code (optional)</span>
+        <input inputMode="numeric" pattern="[0-9]{5}" maxLength={5} placeholder="5 digits" value={draft.postal_code} onChange={set("postal_code")} />
+      </label>
       {service && !maintenance && (
         <label className="admin-field">
           <span>Status</span>
@@ -514,19 +644,38 @@ function Reports({ bookings, workers }) {
     (b) => workers.find((w) => w.id === b.worker_id)?.full_name ?? "Deleted worker"
   );
   const fromAdmin = inMonth.filter((b) => b.source === "admin").length;
+  // Kamai: sirf Completed bookings ka total; aane wali (New / Confirmed) alag
+  const sum = (list) => list.reduce((acc, b) => acc + (Number(b.total_amount) || 0), 0);
+  const earned = sum(inMonth.filter((b) => b.status === "Completed"));
+  const expected = sum(inMonth.filter((b) => b.status === "New" || b.status === "Confirmed"));
+  const revenueByService = Object.entries(
+    inMonth
+      .filter((b) => b.status === "Completed" && b.total_amount != null)
+      .reduce((acc, b) => {
+        acc[b.service_required] = (acc[b.service_required] ?? 0) + Number(b.total_amount);
+        return acc;
+      }, {})
+  )
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, value]) => [label, formatPrice(value)]);
 
   function downloadCsv() {
-    const header = ["Booking", "Date", "Time", "Service", "Staff type", "Customer", "Phone", "Address", "City", "Worker", "Status", "Source", "Booked on"];
+    const header = ["Booking", "Date", "Time", "Service", "Package", "Quantity", "Total (SAR, incl. VAT)", "VAT (SAR)", "Staff type", "Customer", "Phone", "Address", "City", "Postal code", "Worker", "Status", "Source", "Booked on"];
     const rows = [...inMonth].sort(byTime).map((b) => [
       b.reference ?? "",
       b.booking_date ?? "",
       b.time_slot ? slotLabel(b.time_slot) : "",
       b.service_required,
+      b.price_option ?? "",
+      b.quantity ?? "",
+      b.total_amount ?? "",
+      b.vat_amount ?? "",
       b.staff_type,
       b.full_name,
       b.phone_number,
       b.address ?? "",
       b.city_area ?? "",
+      b.postal_code ?? "",
       workers.find((w) => w.id === b.worker_id)?.full_name ?? "",
       b.status,
       b.source ?? "website",
@@ -560,12 +709,15 @@ function Reports({ bookings, workers }) {
         <li><strong>{inMonth.filter((b) => b.status === "Completed").length}</strong><span>Completed</span></li>
         <li><strong>{inMonth.filter((b) => b.status === "Cancelled").length}</strong><span>Cancelled</span></li>
         <li><strong>{fromAdmin}</strong><span>Added by admin (phone / WhatsApp)</span></li>
+        <li><strong>{formatPrice(earned)}</strong><span>Earned (completed, incl. VAT)</span></li>
+        <li><strong>{formatPrice(expected)}</strong><span>Expected (new and confirmed)</span></li>
       </ul>
       <div className="admin-booking-report-grid">
         <ReportTable title="By service" rows={byService} />
         <ReportTable title="By status" rows={byStatus} />
         <ReportTable title="Busiest days" rows={byDay} />
         <ReportTable title="Jobs per worker" rows={byWorker} />
+        <ReportTable title="Earned by service" rows={revenueByService} />
       </div>
     </div>
   );
@@ -698,6 +850,22 @@ export default function AdminBookings({ supabase, services = [], initialView, in
       workerId ? `Worker assigned to ${booking.reference ?? "booking"}.` : "Worker removed."
     );
 
+  // Final amount (VAT ka hissa settings ke VAT % se). Khaali = amount hatao
+  const setPrice = (booking, amount) =>
+    withSaving(() => {
+      if (amount !== null && !(amount >= 0 && amount <= 10000000)) throw new Error("Enter a valid amount.");
+      const vat = Number(settings.vat_percent ?? 15);
+      const total = amount === null ? null : Math.round(amount * 100) / 100;
+      return patchBooking(
+        booking,
+        {
+          total_amount: total,
+          vat_amount: total === null ? null : Math.round((total - total / (1 + vat / 100)) * 100) / 100,
+        },
+        "update amount"
+      );
+    }, `Amount updated for ${booking.reference ?? "booking"}.`);
+
   const reschedule = (booking, date, slot) =>
     withSaving(async () => {
       const call = (force) =>
@@ -736,6 +904,7 @@ export default function AdminBookings({ supabase, services = [], initialView, in
       onDelete={deleteBooking}
       onAssign={(b, workerId) => void assignWorker(b, workerId)}
       onReschedule={reschedule}
+      onPrice={setPrice}
     />
   );
 

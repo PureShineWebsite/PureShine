@@ -2,6 +2,7 @@ import Link from "next/link";
 import { isMaintenance, services } from "@/lib/site";
 import Icon from "./Icon";
 import PhotoSlot from "./PhotoSlot";
+import PriceTag from "./PriceTag";
 import { buttonSize, goldButton, SectionTitle } from "./ui";
 
 export default function Services({ items = services }) {
@@ -46,8 +47,16 @@ export default function Services({ items = services }) {
                 </span>
                 <h3 className="title-card font-bold text-navy">{s.title}</h3>
                 <p className="copy-sm mt-6 mb-16 text-muted">{s.text}</p>
-                <span className="copy-sm mt-auto flex items-center justify-between border-t border-navy/10 pt-12 font-semibold text-navy">
-                  Learn More
+                {/* Ek row: price left, gol arrow button right. Arrow chhota hai, isliye patle card mein bhi takraav nahi */}
+                <span className="mt-auto flex items-end justify-between gap-12 border-t border-navy/10 pt-12">
+                  <PriceTag service={s} className="min-w-0" />
+                  <span
+                    title="Learn more"
+                    className="flex size-34 shrink-0 items-center justify-center rounded-full border border-gold/60 text-navy transition duration-300 group-hover:border-gold group-hover:bg-gold-grad group-hover:text-navy-deep"
+                  >
+                    <span className="sr-only">Learn more</span>
+                    <Icon name="arrow" className="size-14 transition-transform duration-300 group-hover:translate-x-2" />
+                  </span>
                 </span>
               </div>
 
@@ -96,6 +105,7 @@ export default function Services({ items = services }) {
                       <span className="title-card font-bold text-navy">{s.title}</span>
                     </span>
                     <span className="copy-sm mt-6 block text-muted">{s.text}</span>
+                    <PriceTag service={s} className="mt-8" />
                   </span>
                 </Link>
               </li>

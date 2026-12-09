@@ -40,7 +40,7 @@ const faqs = [
   },
   {
     q: "How is the price decided?",
-    a: "It depends on the service, staff type and schedule. Send us your requirement to get a quote.",
+    a: "Each service shows its packages and prices, and you see the total (including VAT) before you book. For services priced on quote, our team confirms the price with you first.",
   },
   {
     q: "Who provides equipment and supplies?",

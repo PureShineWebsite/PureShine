@@ -18,8 +18,11 @@ import {
 } from "@/lib/booking";
 import { hiringPlans, isMaintenance, services as defaultServices, site, staffTypes } from "@/lib/site";
 import { bookingApi } from "@/lib/bookingApi";
+import { discountPercent, formatPrice, isPerUnit, maxQty, priceOptions, quote } from "@/lib/pricing";
 import Dropdown from "./Dropdown";
 import Icon from "./Icon";
+import useArea, { areaLabel, checkedThisPage, checkPostalCode, openAreaPicker, setArea } from "./useArea";
+import useTopBar from "./useTopBar";
 import useCmsServices from "./useCmsServices";
 import useCustomer, { loadCustomer, setCustomer } from "./useCustomer";
 import { goldButton } from "./ui";
@@ -38,23 +41,116 @@ const empty = {
   slot: "",
   address: "",
   city: "",
+  postalCode: "",
   message: "",
+  option: "", // package ka id (service ke packages hon to)
+  quantity: 1,
 };
 // Account ki saved details -> form ke fields
 const profileFields = (customer) =>
-  customer ? { name: customer.name ?? "", phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : {};
+  customer
+    ? {
+        name: customer.name ?? "",
+        phone: customer.phone ?? "",
+        address: customer.address ?? "",
+        city: customer.city ?? "",
+        postalCode: customer.postalCode ?? "",
+      }
+    : {};
+
+// Postal code ka live check: { code, status: "checking" | "served" | "unserved" | "error", label }
+function usePostalCheck(code) {
+  const area = useArea();
+  const [check, setCheck] = useState(null);
+  useEffect(() => {
+    if (!/^[0-9]{5}$/.test(code)) {
+      setCheck(null);
+      return undefined;
+    }
+    // Header mein yahi code isi page load mein server se check ho chuka (localStorage wala purana ho sakta hai)
+    if (area?.postalCode === code && checkedThisPage(code)) {
+      setCheck({ code, status: area.served ? "served" : "unserved", label: areaLabel(area) });
+      return undefined;
+    }
+    let active = true;
+    setCheck({ code, status: "checking" });
+    checkPostalCode(code)
+      .then((result) => {
+        if (!active) return;
+        setCheck({ code, status: result.served ? "served" : "unserved", label: areaLabel(result) });
+        // Header ka chip bhi isi area par
+        setArea(result);
+      })
+      .catch(() => active && setCheck({ code, status: "error" }));
+    return () => {
+      active = false;
+    };
+    // area ke badalne par dobara fetch nahi chahiye, sirf code par
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code]);
+  return [check, setCheck];
+}
 
 const defaultServiceNames = defaultServices.map((s) => s.title);
 const planNames = hiringPlans.map((p) => p.title);
 
 // Sirf list wali values hi accept hoti hain (URL / event se)
-function allowed({ service, staffType, plan }, serviceNames = defaultServiceNames) {
+function allowed({ service, staffType, plan, option }, serviceNames = defaultServiceNames) {
   return {
     // Hiring option "Requirement Details" mein likha aata hai
     ...(planNames.includes(plan) && { message: `Hiring option: ${plan}` }),
-    ...(serviceNames.includes(service) && { service, date: "", slot: "" }),
+    ...(serviceNames.includes(service) && { service, date: "", slot: "", option: "", quantity: 1 }),
     ...(staffTypes.includes(staffType) && { staffType }),
+    // Package ka id (service page ke "Book" button se); service ke packages mein na ho to form use nahi karta
+    ...(serviceNames.includes(service) && typeof option === "string" && /^[a-z0-9-]{1,40}$/.test(option) && { option }),
   };
+}
+
+// Chuna hua package aur uska total (VAT ke saath)
+function PriceSummary({ service, option, quantity, vatPercent }) {
+  if (!service) return null;
+  const box = "copy-sm grid gap-6 rounded-[1rem] border border-gold/40 bg-[#fffaf0] px-14 py-12 sm:col-span-2";
+  if (!priceOptions(service).length) {
+    return (
+      <p className={`${box} text-muted`}>
+        <span>
+          <strong className="text-navy">Price on quote.</strong> Our team will confirm the price with you before the visit.
+        </span>
+      </p>
+    );
+  }
+  if (!option) return <p className={`${box} text-muted`}>Choose a package to see the total price.</p>;
+
+  const total = quote(option, quantity, vatPercent);
+  return (
+    <div className={box} aria-live="polite">
+      <div className="flex justify-between gap-10">
+        <span className="text-muted">
+          {option.name}
+          {isPerUnit(option) && ` · ${total.quantity} × ${formatPrice(option.price)} ${option.unit}`}
+        </span>
+        <span className="text-right">
+          {total.mrpTotal && <s className="mr-6 text-muted">{formatPrice(total.mrpTotal)}</s>}
+          <span className="font-semibold text-navy">{formatPrice(total.total)}</span>
+        </span>
+      </div>
+      {total.savings > 0 && (
+        <p className="flex justify-between gap-10 text-[#1a7f3c]">
+          <span>You save</span>
+          <span className="font-semibold">{formatPrice(total.savings)}</span>
+        </p>
+      )}
+      <p className="flex justify-between gap-10 text-muted">
+        <span>Includes VAT ({Number(vatPercent)}%)</span>
+        <span>{formatPrice(total.vat)}</span>
+      </p>
+      <p className="flex items-baseline justify-between gap-10 border-t border-gold/30 pt-6">
+        <span className="font-bold text-navy">Total</span>
+        <span className="title-card font-bold text-navy">{formatPrice(total.total)}</span>
+      </p>
+      <p className="text-(length:--min-text) text-muted">Pay after the service. Extra work found on site is agreed with you first.</p>
+    </div>
+  );
 }
 
 // Booking settings (chhutti, slots) database se, na mile to defaults
@@ -115,7 +211,11 @@ function Success({ booking, onReset }) {
     `Service: ${booking.service}`,
     `Date: ${formatDate(booking.date, { weekday: "long", day: "numeric", month: "long" })}`,
     `Time: ${slotLabel(booking.slot)}`,
-  ].join("\n");
+    booking.option && `Package: ${booking.option}`,
+    booking.total !== null && booking.total !== undefined && `Total: ${formatPrice(booking.total)} (incl. VAT)`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   return (
     <div className="flex flex-col items-center gap-10 py-10 text-center sm:col-span-2" role="status">
@@ -132,6 +232,8 @@ function Success({ booking, onReset }) {
           ["Service", booking.service],
           ["Date", formatDate(booking.date, { weekday: "long", day: "numeric", month: "long" })],
           ["Time", slotLabel(booking.slot)],
+          ...(booking.option ? [["Package", booking.option]] : []),
+          ["Total", booking.total !== null && booking.total !== undefined ? `${formatPrice(booking.total)} incl. VAT` : "On quote"],
         ].map(([label, value]) => (
           <div key={label} className="flex justify-between gap-10">
             <dt className="text-muted">{label}</dt>
@@ -175,10 +277,23 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
   const [booking, setBooking] = useState(null);
   const [availability, setAvailability] = useState({});
   const [settings, reloadSettings] = useBookingSettings();
+  const area = useArea();
+  // Admin ne top bar band ki = area check band: postal code na poocho (Admin > Service areas)
+  const areaCheck = useTopBar();
+  const [postal, setPostal] = usePostalCheck(areaCheck ? form.postalCode : "");
+  // Header / popup mein area chuna to form mein bhi wahi code
+  useEffect(() => {
+    if (area?.postalCode) setForm((f) => (f.postalCode === area.postalCode ? f : { ...f, postalCode: area.postalCode }));
+  }, [area?.postalCode]);
   const serviceNames = services.map((service) => service.title);
   const selectedService = services.find((service) => service.title === form.service);
   // Maintenance service (electrician, plumber...) mein staff type nahi poocha jata
   const needsStaffType = !isMaintenance(selectedService);
+  // Packages: ek hi ho to apne aap chuna hua
+  const options = priceOptions(selectedService);
+  const selectedOption = options.find((o) => o.id === form.option) ?? (options.length === 1 ? options[0] : undefined);
+  const perUnit = isPerUnit(selectedOption);
+  const vatPercent = settings.vat_percent ?? defaultBookingSettings.vat_percent;
   const slots = selectedService ? slotsFor(isMaintenance(selectedService) ? "maintenance" : "cleaning", settings) : [];
   const dates = useMemo(() => bookableDates(settings, extended ? 14 : 7), [settings, extended]);
   const input = `${control} h-38 desk:h-29`;
@@ -271,7 +386,10 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
       ...f,
       [key]: value,
       // Service ya date badle to slot dobara chunna padega
-      ...(key === "service" && { date: "", slot: "" }),
+      ...(key === "service" && { date: "", slot: "", option: "", quantity: 1 }),
+      ...(key === "option" && { quantity: 1 }),
+      ...(key === "quantity" && { quantity: Number(value) || 1 }),
+      ...(key === "postalCode" && { postalCode: value.replace(/\D/g, "").slice(0, 5) }),
       ...(key === "date" && { slot: "" }),
     }));
     setSubmitError("");
@@ -280,10 +398,28 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
   const submit = async (e) => {
     e.preventDefault();
     if (submitting) return;
+    if (options.length && !selectedOption) {
+      setSubmitError("Please choose a package.");
+      return;
+    }
     if (!form.date || !form.slot) {
       setSubmitError("Please choose a date and time slot.");
       return;
     }
+    if (areaCheck && postal?.status === "checking") {
+      setSubmitError("We are still checking your postal code. Please try again in a moment.");
+      return;
+    }
+    if (areaCheck && postal?.status === "unserved") {
+      setSubmitError(bookingErrorMessage({ message: "AREA_NOT_SERVED" }));
+      return;
+    }
+    // "error" = check nahi ho paya: database booking ke waqt khud check karta hai
+    if (areaCheck && postal?.status !== "served" && postal?.status !== "error") {
+      setSubmitError("Please enter your 5-digit postal code so we can check your area.");
+      return;
+    }
+    const total = quote(selectedOption, form.quantity, vatPercent);
 
     setSubmitting(true);
     setSubmitError("");
@@ -300,14 +436,31 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
           address: form.address.trim(),
           city: form.city.trim(),
           message: form.message.trim(),
+          option: selectedOption?.id ?? "",
+          quantity: total?.quantity ?? 1,
+          // Check band ho to bhi saved (poora 5 digit) code bhej do, admin ke kaam aata hai
+          postalCode: areaCheck || /^[0-9]{5}$/.test(form.postalCode) ? form.postalCode : "",
           saveDetails,
         },
       });
 
-      setBooking({ reference, service: form.service, date: form.date, slot: form.slot });
+      setBooking({
+        reference,
+        service: form.service,
+        date: form.date,
+        slot: form.slot,
+        option: selectedOption ? `${selectedOption.name}${perUnit ? ` × ${total.quantity}` : ""}` : "",
+        total: total?.total ?? null,
+      });
       // Agli booking ke liye details wapas bhari hui (save ki hon to nayi wali)
       const saved = saveDetails
-        ? { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), city: form.city.trim() }
+        ? {
+            name: form.name.trim(),
+            phone: form.phone.trim(),
+            address: form.address.trim(),
+            city: form.city.trim(),
+            postalCode: form.postalCode,
+          }
         : profileFields(customer);
       setForm({ ...empty, ...saved });
       if (saveDetails && customer) setCustomer({ ...customer, ...saved });
@@ -317,7 +470,13 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
       // (app/api/bookings/route.js), isliye browser mein sirf warning.
       console.warn("Booking not completed:", code ?? error?.message);
       setSubmitError(bookingErrorMessage(error));
-      if (code === "AUTH_REQUIRED") {
+      if (code === "AREA_NOT_SERVED") {
+        // Admin ne area band kar diya: dobara check
+        setPostal({ code: form.postalCode, status: "unserved", label: form.postalCode });
+      } else if (code === "PRICE_OPTION_INVALID" || code === "QUANTITY_INVALID") {
+        // Admin ne packages badle: service list live update ho chuki, dobara chunna padega
+        setForm((f) => ({ ...f, option: "", quantity: 1 }));
+      } else if (code === "AUTH_REQUIRED") {
         // Session khatm: header / gate dobara check karein
         void loadCustomer({ force: true });
       } else if (code === "SLOT_FULL" || code === "SLOT_PASSED" || code === "SLOT_INVALID") {
@@ -423,6 +582,43 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
             </Field>
           )}
 
+          {options.length > 0 && (
+            <Field label="Package" icon="sparkles" required className={perUnit ? "" : "sm:col-span-2"}>
+              <Dropdown
+                name="option"
+                required
+                placeholder="Select a package"
+                value={selectedOption?.id ?? ""}
+                onChange={set("option")}
+                options={options.map((o) => ({
+                  value: o.id,
+                  label: `${o.name} · ${formatPrice(o.price)}${isPerUnit(o) ? ` ${o.unit}` : ""}`,
+                  badge: discountPercent(o) ? `${discountPercent(o)}% OFF` : o.duration || "",
+                }))}
+                className={dropdown}
+              />
+            </Field>
+          )}
+          {perUnit && (
+            <Field label={`Quantity (${selectedOption.unit})`} icon="clipboard" required>
+              <Dropdown
+                name="quantity"
+                required
+                value={String(form.quantity)}
+                onChange={set("quantity")}
+                options={Array.from({ length: maxQty(selectedOption) }, (_, i) => ({
+                  value: String(i + 1),
+                  label: `${i + 1} × ${formatPrice(selectedOption.price)}`,
+                  badge: formatPrice(Number(selectedOption.price) * (i + 1)),
+                }))}
+                className={dropdown}
+              />
+            </Field>
+          )}
+          {selectedOption?.note && (
+            <p className="-mt-6 text-(length:--min-text) text-muted sm:col-span-2">{selectedOption.note}</p>
+          )}
+
           {/* Date: dropdown, chhutti wale din nahi dikhte; poora bhara din band */}
           <Field label="Preferred Date" icon="calendar" hint="Saudi time" required>
             <Dropdown
@@ -477,6 +673,58 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
             />
           </Field>
 
+          {areaCheck && (
+            <>
+              <Field label="Postal Code" icon="pin" hint="5 digits" required>
+                <input
+                  type="text"
+                  name="postalCode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  placeholder="e.g. 35514"
+                  required
+                  pattern="[0-9]{5}"
+                  title="Enter your 5-digit postal code"
+                  maxLength={5}
+                  value={form.postalCode}
+                  onChange={set("postalCode")}
+                  className={input}
+                />
+              </Field>
+              <div className="copy-sm flex min-h-0 items-end pb-4" aria-live="polite">
+                {postal?.status === "checking" && <span className="text-muted">Checking your area…</span>}
+                {postal?.status === "served" && (
+                  <span className="flex items-center gap-6 font-semibold text-[#17703a]">
+                    <Icon name="tick" className="size-13 shrink-0" />
+                    We serve {postal.label}
+                  </span>
+                )}
+                {postal?.status === "unserved" && (
+                  <span className="text-brand-red">
+                    We don&apos;t serve {postal.code} yet.{" "}
+                    <button
+                      type="button"
+                      onClick={() => openAreaPicker({ code: postal.code })}
+                      className="cursor-pointer font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3"
+                    >
+                      Notify me
+                    </button>
+                  </span>
+                )}
+                {postal?.status === "error" && <span className="text-muted">We couldn&apos;t check this code. We will check it when you book.</span>}
+                {!postal && (
+                  <button
+                    type="button"
+                    onClick={() => openAreaPicker()}
+                    className="cursor-pointer text-muted underline decoration-gold decoration-2 underline-offset-3 hover:text-navy"
+                  >
+                    Don&apos;t know your postal code? Search by district
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+
           {extended && (
             <Field label="Requirement Details" icon="document" textarea className="sm:col-span-2">
               <textarea
@@ -491,6 +739,8 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
             </Field>
           )}
 
+          <PriceSummary service={selectedService} option={selectedOption} quantity={form.quantity} vatPercent={vatPercent} />
+
           <label className="copy-sm flex cursor-pointer items-center gap-8 text-navy sm:col-span-2">
             <input
               type="checkbox"
@@ -498,7 +748,7 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
               onChange={(e) => setSaveDetails(e.target.checked)}
               className="size-15 cursor-pointer accent-[#b47f18]"
             />
-            Save my name, phone and address for next time
+            Save my name, phone, address{areaCheck ? " and postal code" : ""} for next time
           </label>
 
           {submitError && (
@@ -551,6 +801,7 @@ function FormFromUrl({ services = defaultServices, customer, ...props }) {
         service: params.get("service"),
         staffType: params.get("staff"),
         plan: params.get("plan"),
+        option: params.get("option"),
       },
       serviceNames
     ),

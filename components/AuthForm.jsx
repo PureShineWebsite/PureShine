@@ -4,12 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { bookingApi } from "@/lib/bookingApi";
+import { CodeField, ResendButton, useCountdown } from "./AuthCode";
 import Icon from "./Icon";
 import { Field, control } from "./QuoteForm";
 import { goldButton } from "./ui";
 import { setCustomer } from "./useCustomer";
 
 // Customer sign in / sign up. Server password check karke JWT httpOnly cookie set karta hai.
+// Sign up do step mein: form -> email par 6-digit code -> code sahi ho tabhi account banta hai.
 
 export const authErrorMessages = {
   INVALID_LOGIN: "Email or password is incorrect.",
@@ -19,12 +21,23 @@ export const authErrorMessages = {
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters.",
   NAME_REQUIRED: "Please enter your name.",
   PHONE_INVALID: "Please enter a valid phone number.",
+  POSTAL_CODE_INVALID: "Please enter a valid 5-digit postal code, or leave it empty.",
   AUTH_REQUIRED: "Your session has ended. Please sign in again.",
+  CODE_INVALID: "That code is not correct. Please check the email and try again.",
+  CODE_EXPIRED: "This code has expired. Please ask for a new code.",
+  CODE_LOCKED: "Too many wrong codes. Please ask for a new code.",
+  RESEND_TOO_SOON: "Please wait a moment before asking for another code.",
+  TOO_MANY_CODES: "Too many codes sent. Please try again in an hour.",
+  EMAIL_SEND_FAILED: "We couldn't send the email right now. Please try again in a minute.",
   NETWORK_OFFLINE: "We couldn't reach our server. Please check your internet connection and try again.",
   SERVER_UNAVAILABLE: "Our server is not responding right now. Please try again in a minute.",
 };
-export const authErrorMessage = (error) =>
-  authErrorMessages[error?.code] ?? "Something went wrong. Please try again in a minute.";
+export const authErrorMessage = (error) => {
+  if (error?.code === "CODE_INVALID" && error.attemptsLeft) {
+    return `That code is not correct. ${error.attemptsLeft} ${error.attemptsLeft === 1 ? "try" : "tries"} left.`;
+  }
+  return authErrorMessages[error?.code] ?? "Something went wrong. Please try again in a minute.";
+};
 
 // Sirf apni site ka path (open redirect se bachav), server ke safeNext() jaisa
 function nextPath(value) {
@@ -40,6 +53,12 @@ export default function AuthForm({ mode = "login" }) {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Signup: "form" ya "code" (email par code bhej diya)
+  const [step, setStep] = useState("form");
+  const [code, setCode] = useState("");
+  const [notice, setNotice] = useState("");
+  const [resendIn, setResendIn] = useCountdown(0);
+  const signupBody = () => ({ name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), password: form.password });
 
   const set = (key) => (e) => {
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -52,23 +71,115 @@ export default function AuthForm({ mode = "login" }) {
     if (busy) return;
     setBusy(true);
     setError("");
+    setNotice("");
     try {
-      const { customer } = await bookingApi(signup ? "/api/auth/signup" : "/api/auth/login", {
-        method: "POST",
-        body: signup
-          ? { name: form.name.trim(), email: form.email.trim(), phone: form.phone.trim(), password: form.password }
-          : { email: form.email.trim(), password: form.password },
-      });
+      if (signup && step === "form") {
+        // Step 1: account nahi, sirf email par code
+        const data = await bookingApi("/api/auth/signup", { method: "POST", body: signupBody() });
+        setStep("code");
+        setCode("");
+        setResendIn(data?.retryAfter ?? 60);
+        setBusy(false);
+        return;
+      }
+      const { customer } = await bookingApi(
+        signup ? "/api/auth/signup/verify" : "/api/auth/login",
+        {
+          method: "POST",
+          body: signup ? { email: form.email.trim(), code } : { email: form.email.trim(), password: form.password },
+        }
+      );
       setCustomer(customer);
       router.replace(next);
       router.refresh();
     } catch (err) {
+      if (err?.code === "RESEND_TOO_SOON" && signup && step === "form") {
+        // Code pehle hi bheja ja chuka: seedha code wale step par
+        setStep("code");
+        setResendIn(err.retryAfter ?? 60);
+      } else {
+        setError(authErrorMessage(err));
+      }
+      if (err?.code === "CODE_LOCKED" || err?.code === "CODE_EXPIRED") setCode("");
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    if (busy || resendIn > 0) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const data = await bookingApi("/api/auth/signup", { method: "POST", body: signupBody() });
+      setResendIn(data?.retryAfter ?? 60);
+      setCode("");
+      setNotice("We sent a new code. Only the newest code works.");
+    } catch (err) {
+      if (err?.retryAfter) setResendIn(err.retryAfter);
       setError(authErrorMessage(err));
+    } finally {
       setBusy(false);
     }
   };
 
   const otherHref = `${signup ? "/login" : "/signup"}${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`;
+  const forgotHref = `/forgot-password${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`;
+
+  // Signup step 2: email par aaya code
+  if (signup && step === "code") {
+    return (
+      <form onSubmit={submit} className="grid gap-14 text-ink desk:gap-12">
+        <div className="flex flex-col items-center gap-8 text-center">
+          <span className="flex size-48 items-center justify-center rounded-full bg-gold-grad text-navy-deep shadow-lg">
+            <Icon name="mail" className="size-22" />
+          </span>
+          <h2 className="title-card font-bold text-navy">Check your email</h2>
+          <p className="copy-sm text-muted">
+            We sent a 6-digit code to <strong className="break-all text-navy">{form.email.trim()}</strong>. Enter it below
+            to create your account. The code expires in 10 minutes.
+          </p>
+        </div>
+
+        <CodeField value={code} onChange={(value) => { setCode(value); setError(""); }} />
+
+        {error && (
+          <p className="text-sm leading-relaxed text-brand-red" role="alert">
+            {error}
+          </p>
+        )}
+        {notice && !error && (
+          <p className="text-sm leading-relaxed text-[#1a7f3c]" role="status">
+            {notice}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={busy || code.length !== 6}
+          aria-busy={busy}
+          className={`${goldButton} mt-2 h-38 cursor-pointer rounded-full! text-[length:max(.99rem,var(--min-text))] disabled:cursor-not-allowed disabled:opacity-60 desk:h-30 desk:text-[length:max(.77rem,var(--min-text))]`}
+        >
+          {busy ? "Checking…" : "Verify & Create Account"}
+        </button>
+
+        <p className="copy-sm flex flex-wrap items-center justify-center gap-x-14 gap-y-6 text-center text-muted">
+          <ResendButton secondsLeft={resendIn} busy={busy} onResend={resend} />
+          <button
+            type="button"
+            onClick={() => {
+              setStep("form");
+              setError("");
+              setNotice("");
+            }}
+            className="cursor-pointer font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
+          >
+            Change email
+          </button>
+        </p>
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={submit} className="grid gap-14 text-ink desk:gap-12">
@@ -149,6 +260,16 @@ export default function AuthForm({ mode = "login" }) {
           <Icon name="eye" className="size-14" />
         </button>
       </Field>
+      {!signup && (
+        <p className="-mt-6 text-right">
+          <Link
+            href={forgotHref}
+            className="copy-sm font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
+          >
+            Forgot password?
+          </Link>
+        </p>
+      )}
 
       {error && (
         <p className="text-sm leading-relaxed text-brand-red" role="alert">
@@ -162,7 +283,7 @@ export default function AuthForm({ mode = "login" }) {
         aria-busy={busy}
         className={`${goldButton} mt-2 h-38 cursor-pointer rounded-full! text-[length:max(.99rem,var(--min-text))] disabled:cursor-not-allowed disabled:opacity-60 desk:h-30 desk:text-[length:max(.77rem,var(--min-text))]`}
       >
-        {busy ? (signup ? "Creating account…" : "Signing in…") : signup ? "Create Account" : "Sign In"}
+        {busy ? (signup ? "Sending code…" : "Signing in…") : signup ? "Create Account" : "Sign In"}
       </button>
 
       <p className="copy-sm text-center text-muted">
