@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 import AuthForm from "./AuthForm";
-import ForgotPasswordForm from "./ForgotPasswordForm";
 
-// /login, /signup aur /forgot-password ka layout (track page jaisa)
+// /login aur /signup ka layout (track page jaisa)
 export default function AuthPage({ mode, eyebrow, title, highlight, text }) {
   return (
     <>
@@ -17,7 +16,7 @@ export default function AuthPage({ mode, eyebrow, title, highlight, text }) {
       <section className="wrap relative z-10 -mt-44 pb-48">
         <div className="card-shadow mx-auto max-w-380 rounded-[1.6rem] border border-navy/5 bg-white p-20 desk:p-28">
           <Suspense>
-            {mode === "forgot" ? <ForgotPasswordForm /> : <AuthForm mode={mode} />}
+            <AuthForm mode={mode} />
           </Suspense>
         </div>
       </section>

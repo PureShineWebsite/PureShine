@@ -7,7 +7,7 @@ import { safeNext, sessionCookie, verifySession } from "@/lib/auth/jwt";
 // Asli suraksha API mein hai (/api/bookings bhi JWT check karta hai); ye sirf sahi page dikhata hai.
 
 const protectedPaths = ["/book", "/account"];
-const guestPaths = ["/login", "/signup", "/forgot-password"];
+const guestPaths = ["/login", "/signup"];
 
 export async function proxy(request) {
   const { pathname, search } = request.nextUrl;
@@ -30,5 +30,5 @@ export async function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/book/:path*", "/account/:path*", "/login", "/signup", "/forgot-password"],
+  matcher: ["/book/:path*", "/account/:path*", "/login", "/signup"],
 };
