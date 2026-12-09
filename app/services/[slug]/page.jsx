@@ -258,7 +258,7 @@ export default async function ServicePage({ params }) {
                     <span className="flex size-36 shrink-0 items-center justify-center rounded-[.8rem] bg-gold-grad text-navy-deep">
                       <Icon name={maintenance ? service.icon : staffIcons[staff]} className="size-20" />
                     </span>
-                    <span className="copy-sm flex-1 leading-snug! font-semibold whitespace-nowrap">
+                    <span className="copy-sm min-w-0 flex-1 leading-snug! font-semibold desk:whitespace-nowrap">
                       {maintenance ? `Request ${service.title}` : staff === "Both" ? "Woman & Man" : staff}
                     </span>
                     <span className="rounded-full border border-gold/60 px-8 py-2 text-(length:--min-text) font-semibold desk:hidden min-[72rem]:inline-block text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">

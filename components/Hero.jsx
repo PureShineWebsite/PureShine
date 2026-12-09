@@ -108,7 +108,7 @@ return (
                 "Reliable and trained male and female cleaning staff for homes, offices, and businesses across the Kingdom."}
             </p>
 
-            <div style={{ "--delay": "360ms" }} className="rise mt-18 flex gap-8 sm:flex-wrap sm:gap-12 desk:mt-18">
+            <div style={{ "--delay": "360ms" }} className="rise mt-18 flex gap-8 max-[359px]:flex-col sm:flex-wrap sm:gap-12 desk:mt-18">
               <RequestLink
                 className={`${goldButton} ${heroButton} gap-9! rounded-[.65rem]! shadow-[0_0_2rem_rgb(244_200_95/0.45)]!`}
               >

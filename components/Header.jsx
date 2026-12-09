@@ -31,9 +31,9 @@ function DropdownItem({ service: s, pathname, onSelect }) {
           <Icon name={s.icon} className="size-16" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[max(.78rem,13px)] font-semibold text-navy">{s.title}</span>
-          {/* Kam height wali screen par description chhupa do, taaki poora menu dikhe */}
-          <span className="line-clamp-2 text-(length:--min-text) leading-[1.4] text-muted [@media(max-height:680px)]:hidden">
+          <span className="block truncate text-[max(calc(var(--spacing)*7.8),13px)] font-semibold text-navy">{s.title}</span>
+          {/* Kam height wali screen (laptop) par description chhupa do, taaki poora menu bina scroll dikhe */}
+          <span className="line-clamp-2 text-(length:--min-text) leading-[1.4] text-muted [@media(max-height:820px)]:hidden">
             {s.text}
           </span>
         </span>
@@ -50,12 +50,14 @@ function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
   const twoGroups = groups.length > 1;
 
   return (
-    // Header ke neeche poori chaudai mein. pt-8 se hover beech mein nahi tootta
-    <div className="invisible absolute inset-x-0 top-full z-20 translate-y-6 pt-8 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+    // Header ke neeche poori chaudai mein. pt-8 se hover beech mein nahi tootta.
+    // --spacing yahan screen ki height se bhi chhota hota hai: laptop (kam height / zoom) par
+    // poora menu bina scroll ke fit ho, aur badi screen par pehle jaisa hi dikhe.
+    <div className="[--spacing:min(0.1rem,0.28dvh)] invisible absolute inset-x-0 top-full z-20 translate-y-6 pt-8 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
       <div className="wrap">
         <div
-          className={`mx-auto flex max-h-[calc(100dvh-9.5rem)] flex-col overflow-hidden rounded-[1rem] bg-white text-ink shadow-2xl ring-1 ring-navy/10 ${
-            twoGroups ? "max-w-[64rem]" : "max-w-[26rem]"
+          className={`mx-auto flex max-h-[calc(100dvh-8rem)] flex-col overflow-hidden rounded-[1rem] bg-white text-ink shadow-2xl ring-1 ring-navy/10 ${
+            twoGroups ? "max-w-[min(64rem,100%)] 2xl:max-w-[72rem]" : "max-w-[26rem]"
           }`}
         >
           <div className="h-3 shrink-0 bg-gold-grad" />
@@ -86,7 +88,7 @@ function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
           <Link
             href="/services"
             onClick={onSelect}
-            className="flex shrink-0 items-center justify-center gap-6 bg-navy py-8 text-[max(.8rem,13.5px)] font-semibold text-white transition hover:bg-navy-deep hover:text-gold-light"
+            className="flex shrink-0 items-center justify-center gap-6 bg-navy py-8 text-[max(calc(var(--spacing)*8),13.5px)] font-semibold text-white transition hover:bg-navy-deep hover:text-gold-light"
           >
             View all services
           </Link>

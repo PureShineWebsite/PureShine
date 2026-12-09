@@ -28,6 +28,15 @@
   --min-sub: 14px;
 }
 
+@layer base {
+  /* Mobile par jis grid ke columns set nahi, wo lamba content aane par screen se bahar nikal jaata tha
+     (layout right side se kat-ta tha). Ab default ek column hai jo kabhi screen se chauda nahi hota.
+     grid-cols-* / sm:grid-cols-* waale classes isse upar chalte hain. */
+  :where(.grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 html {
   font-size: 14px;
   scroll-behavior: smooth;

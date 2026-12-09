@@ -88,7 +88,7 @@ export default function Services({ items = services }) {
                   href={`/services/${s.slug}`}
                   className="group card-shadow flex h-full items-center gap-12 overflow-hidden rounded-[1.2rem] border border-b-3 border-navy/5 border-b-gold bg-white p-10 transition duration-300 hover:-translate-y-3 hover:shadow-xl"
                 >
-                  <span className="relative aspect-square w-84 shrink-0 overflow-hidden rounded-[.9rem]">
+                  <span className="relative aspect-square w-84 shrink-0 overflow-hidden rounded-[.9rem] max-[359px]:w-60">
                     <PhotoSlot
                       name={s.image}
                       src={s.cardImageUrl || s.card_image_url}
@@ -99,10 +99,10 @@ export default function Services({ items = services }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-8">
-                      <span className="flex size-28 shrink-0 items-center justify-center rounded-[.6rem] bg-navy text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">
+                      <span className="flex size-28 shrink-0 items-center justify-center rounded-[.6rem] bg-navy text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep max-[359px]:hidden">
                         <Icon name={s.icon} className="size-16" />
                       </span>
-                      <span className="title-card font-bold text-navy">{s.title}</span>
+                      <span className="title-card min-w-0 font-bold break-words text-navy">{s.title}</span>
                     </span>
                     <span className="copy-sm mt-6 block text-muted">{s.text}</span>
                     <PriceTag service={s} className="mt-8" />
