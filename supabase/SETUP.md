@@ -20,6 +20,8 @@ Run the SQL files in order in the Supabase SQL editor:
 12. `migrations/012_service_areas.sql` (postal code service areas; bookings only in registered areas)
 13. `migrations/013_top_bar.sql` (admin on/off switch for the website top bar; off = no postal code needed to book)
 14. `migrations/014_code_attempts.sql` (email code tries counted safely, max 5)
+15. `migrations/015_service_guards.sql` (service URL slug locked after creation; services with open bookings cannot be deleted)
+16. `migrations/016_remove_track_booking.sql` (removes the old public `track_booking()` lookup; customers see bookings in My Account)
 10. `seed.sql`
 
 In Supabase Authentication, enable email/password sign-in and create the intended admin user. Then add that user's immutable auth UUID to the protected admin allowlist from the SQL editor:
@@ -64,4 +66,4 @@ Existing services are marked as featured by the service-management migration. Ne
 
 The booking form (homepage and Contact page) creates bookings through the `create_booking()` database function, which checks working days, closed dates, slot capacity and past time slots in Saudi time. Bookings are stored in `contact_inquiries`. The Bookings section in `/admin` shows them by Today, Upcoming, Week and All, is restricted to authorized admins, and receives new bookings through Supabase Realtime. Working days, closed dates and slot limits are edited under Bookings → Booking settings.
 
-Phase 2 adds a `workers` table (admin only), worker assignment on bookings with a database check that one worker is never booked at overlapping times, admin-created and rescheduled bookings through `admin_create_booking()` and `admin_reschedule_booking()`, and a public `/track` page that uses `track_booking()` (booking number and phone number must both match).
+Phase 2 adds a `workers` table (admin only), worker assignment on bookings with a database check that one worker is never booked at overlapping times, admin-created and rescheduled bookings through `admin_create_booking()` and `admin_reschedule_booking()`. Customers see their bookings and status on `/account` (the old public `/track` page and `track_booking()` were removed in migration 016; `/track` now redirects to `/account`).

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useId, useState } from "react";
 import skyline from "@/public/images/why-skyline.png";
 import { navLinks, serviceCategory, serviceGroups, services, site } from "@/lib/site";
 import Icon from "./Icon";
@@ -37,9 +38,47 @@ function Column({ title, delay, className = "", children }) {
   );
 }
 
+// Mobile par heading tap karke khulne wala column (dropdown); desktop par hamesha khula
+function CollapsibleColumn({ title, delay, className = "", children }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  return (
+    <div
+      data-reveal="up"
+      style={{ "--delay": `${delay}ms` }}
+      className={`min-w-0 border-b border-white/10 pb-14 desk:border-0 desk:pb-0 ${className}`}
+    >
+      <h2 className="title-card font-bold">
+        {/* Mobile: button */}
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen((v) => !v)}
+          className="flex w-full items-center justify-between gap-10 text-left desk:hidden"
+        >
+          <span>{title}</span>
+          <Icon
+            name="chevron"
+            className={`size-14 shrink-0 text-gold-light transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+          />
+        </button>
+        {/* Desktop: sirf heading */}
+        <span className="hidden desk:block">
+          {title}
+          <span className="mt-6 block h-3 w-30 rounded-full bg-gold-grad" />
+        </span>
+      </h2>
+      <div id={panelId} className={open ? "block" : "hidden desk:block"}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function LinkList({ items }) {
   return (
-    <ul className="mt-16 grid gap-10">
+    <ul className="mt-12 grid gap-9 desk:mt-14 desk:gap-7">
       {items.map((item) => (
         <li key={item.href}>
           <Link
@@ -69,9 +108,9 @@ export default function Footer({ serviceItems = services }) {
         className="pointer-events-none absolute right-0 bottom-0 -z-10 h-auto w-full opacity-12 desk:w-2/5"
       />
 
-      <div className="wrap grid grid-cols-2 gap-x-14 gap-y-28 py-32 desk:grid-cols-[1.35fr_0.75fr_1fr_1.3fr] desk:gap-30 desk:py-36">
+      <div className="wrap grid grid-cols-1 gap-y-14 py-32 desk:grid-cols-[1.2fr_0.75fr_1.55fr_1.25fr] desk:gap-30 desk:py-36">
         {/* Brand */}
-        <div data-reveal="up" className="col-span-2 desk:col-span-1">
+        <div data-reveal="up" className="mb-14 desk:mb-0">
           <Link href="/" aria-label={`${site.brand} home`} className="inline-block transition hover:scale-105">
             <Logo className="h-90 desk:h-96" />
           </Link>
@@ -96,27 +135,30 @@ export default function Footer({ serviceItems = services }) {
           </ul>
         </div>
 
-        <Column title="Quick Links" delay={100}>
-          <LinkList items={[...navLinks, { label: "Book a Service", href: "/book" }, { label: "Track Booking", href: "/track" }]} />
-        </Column>
+        <CollapsibleColumn title="Quick Links" delay={100}>
+          <LinkList items={[...navLinks, { label: "Book a Service", href: "/book" }, { label: "My Bookings", href: "/account" }]} />
+        </CollapsibleColumn>
 
-        <Column title="Our Services" delay={200}>
-          {serviceGroups.map((group) => {
-            const items = serviceItems.filter((s) => serviceCategory(s) === group.key);
-            if (!items.length) return null;
-            return (
-              <div key={group.key}>
-                <p className="mt-16 text-(length:--min-text) font-bold tracking-[0.15em] text-gold-light/80 uppercase">
-                  {group.short}
-                </p>
-                <LinkList items={items.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
-              </div>
-            );
-          })}
-        </Column>
+        {/* Cleaning aur Maintenance saath-saath, taaki footer lamba na ho */}
+        <CollapsibleColumn title="Our Services" delay={200}>
+          <div className="grid gap-x-20 sm:grid-cols-2">
+            {serviceGroups.map((group) => {
+              const items = serviceItems.filter((s) => serviceCategory(s) === group.key);
+              if (!items.length) return null;
+              return (
+                <div key={group.key} className="min-w-0">
+                  <p className="mt-14 text-(length:--min-text) font-bold tracking-[0.15em] text-gold-light/80 uppercase">
+                    {group.short}
+                  </p>
+                  <LinkList items={items.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
+                </div>
+              );
+            })}
+          </div>
+        </CollapsibleColumn>
 
-        <Column title="Get in Touch" delay={300} className="col-span-2 desk:col-span-1">
-          <ul className="mt-16 grid gap-12 sm:grid-cols-2 desk:grid-cols-1">
+        <Column title="Get in Touch" delay={300} className="mt-14 desk:mt-0">
+          <ul className="mt-14 grid gap-12 sm:grid-cols-2 desk:grid-cols-1">
             {contacts.map((c) => (
               <li key={c.title}>
                 <a href={c.href} {...(c.external && external)} className="group flex items-start gap-10">

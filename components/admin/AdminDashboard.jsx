@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import logo from "@/public/images/logo.png";
 import AdminAreas from "@/components/admin/AdminAreas";
 import AdminBookings from "@/components/admin/AdminBookings";
@@ -38,10 +38,10 @@ const navigationGroups = [
   {
     label: "Customer requests",
     items: [
+      { id: "Workers", label: "Workers", icon: "team" },
       { id: "Bookings", label: "Bookings", icon: "calendar" },
       { id: "Inquiries", label: "Inquiries", icon: "inquiries" },
       { id: "Customers", label: "Customers", icon: "customers" },
-      { id: "Workers", label: "Workers", icon: "team" },
     ],
   },
   {
@@ -54,6 +54,38 @@ const toolSections = ["Dashboard", "Media library", "Prices", "Service areas", "
 const sectionTitles = Object.fromEntries(
   navigationGroups.flatMap((group) => group.items.map((item) => [item.id, item.label]))
 );
+// Home banner: kitni slides ho sakti hain (har slide badi photo hai, zyada se site slow)
+const MAX_BANNER_SLIDES = 5;
+// Phone par photo ka kaunsa hissa dikhe (desktop par poori photo center mein hi dikhti hai)
+const bannerPositions = [
+  { value: "15% center", label: "Left" },
+  { value: "center", label: "Center" },
+  { value: "88% center", label: "Right" },
+];
+// _key sirf admin list ke liye hai (order badalne par cards mix na hon); save karte waqt hata dete hain
+let slideKeyCounter = 0;
+const withSlideKey = (slide) => ({ ...slide, _key: `slide-${++slideKeyCounter}` });
+const stripSlideKeys = (banner) => ({
+  ...banner,
+  slides: banner.slides.map(({ _key, ...slide }) => slide),
+});
+function bannerSlidesError(slides) {
+  if (!slides.length) return "Add at least one banner image.";
+  if (slides.length > MAX_BANNER_SLIDES) return `You can have at most ${MAX_BANNER_SLIDES} banner images.`;
+  const missingImage = slides.findIndex((slide) => !slide.image_url?.trim());
+  if (missingImage !== -1) return `Banner ${missingImage + 1} needs an image. Upload one or remove that banner.`;
+  const missingAlt = slides.findIndex((slide) => !slide.alt?.trim());
+  if (missingAlt !== -1) return `Banner ${missingAlt + 1} needs an image description.`;
+  return "";
+}
+
+// Section URL hash mein rehta hai (#bookings) taaki refresh / back par wahi page khule
+const sectionToHash = (id) => id.toLowerCase().replace(/\s+/g, "-");
+const hashToSection = Object.fromEntries(Object.keys(sectionTitles).map((id) => [sectionToHash(id), id]));
+function sectionFromLocation() {
+  if (typeof window === "undefined") return "Dashboard";
+  return hashToSection[decodeURIComponent(window.location.hash.slice(1))] || "Dashboard";
+}
 const serviceIcons = [
   "home",
   "building",
@@ -213,6 +245,8 @@ export default function AdminDashboard() {
   const [showPassword, setShowPassword] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Jis user ka admin check ho chuka (ya chal raha) hai, uski id; same user ke liye dobara verify nahi
+  const verifiedUserId = useRef(null);
 
   const loadContent = useCallback(async (client) => {
     const [bannerResult, aboutResult, statsResult, servicesResult, teamPageResult, teamResult] =
@@ -226,7 +260,9 @@ export default function AdminDashboard() {
       ]);
 
     const nextContent = {
-      banner: queryError(bannerResult, "Could not load the homepage banner"),
+      banner: (({ slides, ...banner }) => ({ ...banner, slides: (slides || []).map(withSlideKey) }))(
+        queryError(bannerResult, "Could not load the homepage banner")
+      ),
       about: queryError(aboutResult, "Could not load About content"),
       stats: queryError(statsResult, "Could not load About stats"),
       services: queryError(servicesResult, "Could not load services").map((service) => ({
@@ -252,6 +288,7 @@ export default function AdminDashboard() {
 
   const verifyUser = useCallback(
     async (client, candidate) => {
+      verifiedUserId.current = candidate?.id ?? null;
       setError("");
       if (!candidate) {
         setUser(null);
@@ -268,6 +305,7 @@ export default function AdminDashboard() {
         .maybeSingle();
 
       if (membershipError) {
+        verifiedUserId.current = null;
         setUser(null);
         setAuthState("error");
         setError(`Could not verify admin access: ${membershipError.message}`);
@@ -287,6 +325,7 @@ export default function AdminDashboard() {
         await loadContent(client);
         setAuthState("ready");
       } catch (loadError) {
+        verifiedUserId.current = null;
         setAuthState("error");
         setError(loadError.message);
       }
@@ -341,7 +380,12 @@ export default function AdminDashboard() {
 
     const {
       data: { subscription },
-    } = client.auth.onAuthStateChange((_event, session) => {
+    } = client.auth.onAuthStateChange((event, session) => {
+      // Supabase har tab focus par SIGNED_IN aur har kuch der mein TOKEN_REFRESHED bhejta hai.
+      // Pehla check getSession() wala raasta karta hai; baad mein sirf logout ya naya user aane par hi verify karo.
+      if (event === "INITIAL_SESSION") return;
+      const nextUserId = session?.user?.id ?? null;
+      if (event !== "SIGNED_OUT" && nextUserId && nextUserId === verifiedUserId.current) return;
       if (active) {
         authTimeout = window.setTimeout(
           () => active && void verifyUser(client, session?.user ?? null),
@@ -410,8 +454,32 @@ export default function AdminDashboard() {
     return items;
   }, [content]);
 
+  // Refresh par URL hash se section wapas lao, aur browser back/forward ko follow karo
+  useEffect(() => {
+    const syncFromHash = () => setSection(sectionFromLocation());
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
+  // Naya service abhi sirf is page ki memory mein hai: refresh / tab band karne se pehle browser warning de
+  const hasUnsavedService = Boolean(content?.services.some((service) => service._originalSlug === null));
+  useEffect(() => {
+    if (!hasUnsavedService) return undefined;
+    const warn = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsavedService]);
+
   function navigateSection(nextSection, options = {}) {
     setSection(nextSection);
+    const nextHash = nextSection === "Dashboard" ? "" : `#${sectionToHash(nextSection)}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+    }
     setIntent({ key: Date.now(), ...options });
     setMessage("");
     setError("");
@@ -435,6 +503,8 @@ export default function AdminDashboard() {
 
   function updateSelectedService(changes) {
     if (!selectedService) return;
+    // Bani hui service ka slug lock hai (bookings, workers aur purane links isi se jude hain)
+    if (changes.slug !== undefined && selectedService._originalSlug !== null) return;
     if (
       changes.slug !== undefined &&
       content.services.some((service) => service !== selectedService && service.slug === changes.slug)
@@ -488,22 +558,65 @@ export default function AdminDashboard() {
   }
 
   async function deleteService() {
-    if (!supabase || !selectedService) return;
-    if (!window.confirm(`Delete "${selectedService.title || "this service"}"? This cannot be undone.`)) return;
+    if (!supabase || !selectedService || selectedService._originalSlug === null) return;
 
     const deletingSlug = selectedService.slug;
-    const originalSlug = selectedService._originalSlug;
+    const title = selectedService.title || "this service";
+    setError("");
+    setMessage("");
+
+    // Chalu bookings (New / Confirmed) wali service delete nahi hoti; database bhi yahi check karta hai
+    const [activeResult, totalResult] = await Promise.all([
+      supabase
+        .from("contact_inquiries")
+        .select("id", { count: "exact", head: true })
+        .eq("service_slug", deletingSlug)
+        .in("status", ["New", "Confirmed"]),
+      supabase
+        .from("contact_inquiries")
+        .select("id", { count: "exact", head: true })
+        .eq("service_slug", deletingSlug),
+    ]);
+    const countError = activeResult.error || totalResult.error;
+    if (countError) {
+      setError(`Could not check bookings for this service: ${countError.message}`);
+      return;
+    }
+    const active = activeResult.count ?? 0;
+    const total = totalResult.count ?? 0;
+    if (active > 0) {
+      setError(
+        `“${title}” has ${active} open booking${active === 1 ? "" : "s"} (New or Confirmed). ` +
+          "Complete or cancel them in Bookings before deleting this service."
+      );
+      return;
+    }
+
+    const history = total
+      ? `\n\n${total} past booking${total === 1 ? "" : "s"} will keep the service name in their history.`
+      : "";
+    if (
+      !window.confirm(
+        `Delete “${title}”?\n\nIt will be removed from the website, the booking form and workers' service lists.${history}\n\nThis cannot be undone.`
+      )
+    ) {
+      return;
+    }
+
     await saveContent("Service", async () => {
-      if (originalSlug !== null) {
-        const { data: deletedService, error: deleteError } = await supabase
-          .from("services")
-          .delete()
-          .eq("slug", originalSlug)
-          .select("slug")
-          .maybeSingle();
-        if (deleteError) throw new Error(`Could not delete service: ${deleteError.message}`);
-        if (!deletedService) throw new Error("Could not delete service: the service no longer exists.");
+      const { data: deletedService, error: deleteError } = await supabase
+        .from("services")
+        .delete()
+        .eq("slug", deletingSlug)
+        .select("slug")
+        .maybeSingle();
+      if (deleteError) {
+        if (deleteError.message?.includes("SERVICE_HAS_ACTIVE_BOOKINGS")) {
+          throw new Error("This service has open bookings. Complete or cancel them in Bookings before deleting it.");
+        }
+        throw new Error(`Could not delete service: ${deleteError.message}`);
       }
+      if (!deletedService) throw new Error("Could not delete service: the service no longer exists.");
 
       const remaining = content.services.filter((service) => service.slug !== deletingSlug);
       setContent((current) => ({ ...current, services: remaining }));
@@ -580,7 +693,9 @@ export default function AdminDashboard() {
 
     if (section === "Home banner") {
       await saveContent("Homepage banner", async () => {
-        const { error: saveError } = await supabase.from("home_banner").upsert(content.banner);
+        const slidesError = bannerSlidesError(content.banner.slides);
+        if (slidesError) throw new Error(slidesError);
+        const { error: saveError } = await supabase.from("home_banner").upsert(stripSlideKeys(content.banner));
         if (saveError) throw new Error(`Could not save homepage banner: ${saveError.message}`);
       });
     } else if (section === "About and stats") {
@@ -605,18 +720,20 @@ export default function AdminDashboard() {
       const serviceValues = { ...rest, price_options: cleanPriceOptions(rest.price_options ?? []) };
       const wasNew = _originalSlug === null;
       await saveContent(wasNew ? "Service" : selectedService.title, async () => {
+        // Bani hui service: sirf update (slug lock hai). Upsert nahi, taaki delete ho chuki service wapas na ban jaaye.
+        const { slug: _slug, ...changes } = serviceValues;
         const saveResult = wasNew
           ? await supabase.from("services").insert(serviceValues).select("slug").single()
-          : _originalSlug !== selectedService.slug
-            ? await supabase
-              .from("services")
-              .update(serviceValues)
-              .eq("slug", _originalSlug)
-              .select("slug")
-              .single()
-            : await supabase.from("services").upsert(serviceValues, { onConflict: "slug" }).select("slug").single();
-        if (saveResult.error) throw new Error(`Could not save service: ${saveResult.error.message}`);
-        if (!saveResult.data) throw new Error("Could not save service: Supabase returned no saved service.");
+          : await supabase.from("services").update(changes).eq("slug", _originalSlug).select("slug").maybeSingle();
+        if (saveResult.error) {
+          if (saveResult.error.code === "23505") {
+            throw new Error("A service with this URL slug already exists. Choose a different slug.");
+          }
+          throw new Error(`Could not save service: ${saveResult.error.message}`);
+        }
+        if (!saveResult.data) {
+          throw new Error("Could not save service: it no longer exists. Refresh the page to see the current services.");
+        }
         setContent((current) => ({
           ...current,
           services: current.services.map((service) =>
@@ -768,6 +885,30 @@ export default function AdminDashboard() {
     setContent((current) => ({ ...current, about: { ...current.about, ...changes } }));
   const updateBanner = (changes) =>
     setContent((current) => ({ ...current, banner: { ...current.banner, ...changes } }));
+  const showSaveBar = !toolSections.includes(section) && (section !== "Services" || Boolean(selectedService));
+  const updateSlides = (getSlides) =>
+    setContent((current) => ({
+      ...current,
+      banner: { ...current.banner, slides: getSlides(current.banner.slides) },
+    }));
+  const updateSlide = (index, changes) =>
+    updateSlides((slides) => slides.map((slide, i) => (i === index ? { ...slide, ...changes } : slide)));
+  const addSlide = () =>
+    updateSlides((slides) =>
+      slides.length >= MAX_BANNER_SLIDES
+        ? slides
+        : [...slides, withSlideKey({ image_url: "", alt: "", position: "center" })]
+    );
+  const removeSlide = (index) =>
+    updateSlides((slides) => (slides.length <= 1 ? slides : slides.filter((_, i) => i !== index)));
+  const moveSlide = (index, direction) =>
+    updateSlides((slides) => {
+      const target = index + direction;
+      if (target < 0 || target >= slides.length) return slides;
+      const next = [...slides];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
   const updateTeamPage = (changes) =>
     setContent((current) => ({ ...current, teamPage: { ...current.teamPage, ...changes } }));
 
@@ -900,35 +1041,87 @@ export default function AdminDashboard() {
               </section>
               <section className="admin-section">
                 <h2>Banner images</h2>
+                <p>
+                  The first banner shows first when the page opens. You can have up to {MAX_BANNER_SLIDES} banners;
+                  fewer banners keep the homepage fast.
+                </p>
                 <div className="admin-image-grid">
-                  {content.banner.slides.map((slide, index) => (
-                    <div className="admin-image-card" key={`${slide.image_url}-${index}`}>
-                      <AdminImageField
-                        label={`Banner image ${index + 1}`}
-                        value={slide.image_url}
-                        onChange={(image_url) =>
-                          updateBanner({
-                            slides: content.banner.slides.map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, image_url } : item
-                            ),
-                          })
-                        }
-                        onUpload={imageUpload}
-                      />
-                      <AdminField
-                        label="Image description"
-                        value={slide.alt}
-                        onChange={(alt) =>
-                          updateBanner({
-                            slides: content.banner.slides.map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, alt } : item
-                            ),
-                          })
-                        }
-                      />
-                    </div>
-                  ))}
+                  {content.banner.slides.map((slide, index, slides) => {
+                    const customPosition =
+                      slide.position && !bannerPositions.some((option) => option.value === slide.position);
+                    return (
+                      <div className="admin-image-card admin-banner-card" key={slide._key}>
+                        <div className="admin-banner-card-head">
+                          <span className="admin-field-label">Banner {index + 1}</span>
+                          <div className="admin-banner-card-actions">
+                            <button
+                              type="button"
+                              className="admin-button admin-button-secondary admin-banner-move"
+                              onClick={() => moveSlide(index, -1)}
+                              disabled={index === 0}
+                              aria-label={`Move banner ${index + 1} up`}
+                              title="Move up"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-button admin-button-secondary admin-banner-move"
+                              onClick={() => moveSlide(index, 1)}
+                              disabled={index === slides.length - 1}
+                              aria-label={`Move banner ${index + 1} down`}
+                              title="Move down"
+                            >
+                              ↓
+                            </button>
+                            <button
+                              type="button"
+                              className="admin-button admin-button-danger"
+                              onClick={() => removeSlide(index)}
+                              disabled={slides.length <= 1}
+                              title={slides.length <= 1 ? "At least one banner is required" : undefined}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                        <AdminImageField
+                          label="Image"
+                          value={slide.image_url}
+                          onChange={(image_url) => updateSlide(index, { image_url })}
+                          onUpload={imageUpload}
+                        />
+                        <AdminField
+                          label="Image description"
+                          value={slide.alt}
+                          onChange={(alt) => updateSlide(index, { alt })}
+                        />
+                        <label className="admin-field">
+                          <span>Photo focus on phones</span>
+                          <select
+                            value={slide.position || "center"}
+                            onChange={(event) => updateSlide(index, { position: event.target.value })}
+                          >
+                            {bannerPositions.map((option) => (
+                              <option key={option.value} value={option.value}>{option.label}</option>
+                            ))}
+                            {customPosition && <option value={slide.position}>Current ({slide.position})</option>}
+                          </select>
+                        </label>
+                      </div>
+                    );
+                  })}
                 </div>
+                <button
+                  type="button"
+                  className="admin-button admin-button-secondary admin-banner-add"
+                  onClick={addSlide}
+                  disabled={content.banner.slides.length >= MAX_BANNER_SLIDES}
+                >
+                  {content.banner.slides.length >= MAX_BANNER_SLIDES
+                    ? `Maximum ${MAX_BANNER_SLIDES} banners`
+                    : "+ Add banner"}
+                </button>
               </section>
             </div>
           )}
@@ -999,9 +1192,21 @@ export default function AdminDashboard() {
                     <h2>Services</h2>
                     <p>Create, update, and publish every service card and page.</p>
                   </div>
-                  <button type="button" className="admin-button admin-button-secondary" onClick={addService}>
-                    Add service
-                  </button>
+                  <div className="admin-service-toolbar-actions">
+                    <button type="button" className="admin-button admin-button-secondary" onClick={addService}>
+                      Add service
+                    </button>
+                    {selectedService?._originalSlug !== null && selectedService && (
+                      <button
+                        type="button"
+                        className="admin-button admin-button-danger"
+                        onClick={deleteService}
+                        disabled={saving}
+                      >
+                        Delete service
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {content.services.length ? (
                   <label className="admin-field">
@@ -1025,9 +1230,20 @@ export default function AdminDashboard() {
                     <h2>Service card and page content</h2>
                     <div className="admin-field-grid">
                       <AdminField label="Service title" required value={selectedService.title} onChange={(title) => updateSelectedService({ title })} />
-                      <AdminField label="URL slug" required value={selectedService.slug} onChange={(slug) => updateSelectedService({ slug })} />
+                      {selectedService._originalSlug === null ? (
+                        <AdminField label="URL slug" required value={selectedService.slug} onChange={(slug) => updateSelectedService({ slug })} />
+                      ) : (
+                        <label className="admin-field">
+                          <span>URL slug (locked)</span>
+                          <input value={selectedService.slug} readOnly aria-readonly="true" className="admin-input-locked" />
+                        </label>
+                      )}
                     </div>
-                    <p className="admin-help">Use lowercase letters, numbers, and hyphens. This slug is used in the public service URL.</p>
+                    <p className="admin-help">
+                      {selectedService._originalSlug === null
+                        ? "Use lowercase letters, numbers, and hyphens. This is the public page address (/services/your-slug) and cannot be changed after the service is created."
+                        : `Public page: /services/${selectedService.slug}. The slug is locked because bookings, workers and shared links use it.`}
+                    </p>
                     <div className="admin-field-grid">
                       <label className="admin-field">
                         <span>Card icon</span>
@@ -1084,18 +1300,22 @@ export default function AdminDashboard() {
                     <div>
                       <h2>Packages and prices</h2>
                       <p>
-                        {selectedService.price_options?.length
-                          ? `${selectedService.price_options.length} packages. Edit them on the Prices page.`
-                          : "Price on quote. Add packages on the Prices page."}
+                        {selectedService._originalSlug === null
+                          ? "Create this service first, then add its packages on the Prices page."
+                          : selectedService.price_options?.length
+                            ? `${selectedService.price_options.length} packages. Edit them on the Prices page.`
+                            : "Price on quote. Add packages on the Prices page."}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className="admin-button admin-button-secondary"
-                      onClick={() => navigateSection("Prices")}
-                    >
-                      Open Prices
-                    </button>
+                    {selectedService._originalSlug !== null && (
+                      <button
+                        type="button"
+                        className="admin-button admin-button-secondary"
+                        onClick={() => navigateSection("Prices")}
+                      >
+                        Open Prices
+                      </button>
+                    )}
                   </section>
                   <section className="admin-section">
                     <h2>Service images</h2>
@@ -1136,7 +1356,10 @@ export default function AdminDashboard() {
                     <section className="admin-section admin-service-delete">
                       <div>
                         <h2>Delete service</h2>
-                        <p>Removes this service from the public dropdown, listing, and service page.</p>
+                        <p>
+                          Removes this service from the website, the booking form and workers&apos; service lists.
+                          Services with open (New or Confirmed) bookings cannot be deleted.
+                        </p>
                       </div>
                       <button
                         type="button"
@@ -1281,14 +1504,24 @@ export default function AdminDashboard() {
             </section>
           )}
 
-          {(error || message) && (
+          {!showSaveBar && (error || message) && (
             <p className={error ? "admin-error admin-feedback" : "admin-success admin-feedback"} role={error ? "alert" : "status"}>
               {error || message}
             </p>
           )}
-          {!toolSections.includes(section) && (section !== "Services" || selectedService) && (
+          {showSaveBar && (
             <div className="admin-save-bar">
-              <span>Changes are published when you save.</span>
+              {/* Error save button ke saath hi dikhe; lambe form mein neeche chhupa na rahe */}
+              {(error || message) && (
+                <p className={error ? "admin-error admin-feedback" : "admin-success admin-feedback"} role={error ? "alert" : "status"}>
+                  {error || message}
+                </p>
+              )}
+              <span>
+                {section === "Services" && selectedService?._originalSlug === null
+                  ? "This service is not saved yet. Click “Create service” to publish it."
+                  : "Changes are published when you save."}
+              </span>
               <button
                 type="button"
                 className="admin-button admin-button-primary"

@@ -77,13 +77,13 @@ export default function BookPage() {
 
             <div className="mt-26 grid gap-12">
               <Link
-                href="/track"
+                href="/account"
                 className="flex items-center gap-10 rounded-[1rem] border border-white/15 bg-white/6 p-14 transition hover:border-gold"
               >
                 <Icon name="clipboard" className="size-20 shrink-0 text-gold-light" />
                 <span className="copy-sm">
                   <span className="block font-semibold">Already booked?</span>
-                  <span className="text-white/70">Track your booking with your booking number.</span>
+                  <span className="text-white/70">See all your bookings and their status in My Account.</span>
                 </span>
               </Link>
               <Link

@@ -59,6 +59,11 @@ export default function HeroSlider({ decoration, footer, children, slides: cmsSl
     if (target !== index) setSlide({ index: target, previous: index });
   };
 
+  // Admin ne slides kam kar di (live refresh) to pehle banner par wapas aao
+  useEffect(() => {
+    if (index >= slides.length) setSlide({ index: 0, previous: null });
+  }, [index, slides.length]);
+
   // Apne aap agla banner ("reduce motion" on ho to nahi)
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -85,7 +90,7 @@ export default function HeroSlider({ decoration, footer, children, slides: cmsSl
     <section id="home" className="relative isolate overflow-hidden bg-[#072f66] text-white desk:pb-[2.4%]">
       {slides.map((slide, i) => (
         <div
-          key={typeof slide.image === "string" ? slide.image : slide.image.src}
+          key={`${i}-${typeof slide.image === "string" ? slide.image : slide.image.src}`}
           aria-hidden="true"
           className={`absolute inset-0 -z-10 hidden transition-opacity duration-700 desk:block ${slide.background} ${
             i === index ? "opacity-100" : "opacity-0"
@@ -112,7 +117,7 @@ export default function HeroSlider({ decoration, footer, children, slides: cmsSl
           {/* Har banner alag chalta hai, isliye aakhri ke baad pehla bhi aage se hi aata hai */}
           {slides.map((slide, i) => (
             <div
-              key={typeof slide.image === "string" ? slide.image : slide.image.src}
+              key={`${i}-${typeof slide.image === "string" ? slide.image : slide.image.src}`}
               aria-hidden={i !== index}
               className={`absolute inset-0 overflow-hidden ${
                 i === index || i === previous
@@ -162,7 +167,7 @@ export default function HeroSlider({ decoration, footer, children, slides: cmsSl
           >
             {slides.map((slide, i) => (
               <button
-                key={typeof slide.image === "string" ? slide.image : slide.image.src}
+                key={`${i}-${typeof slide.image === "string" ? slide.image : slide.image.src}`}
                 type="button"
                 aria-label={`Show banner ${i + 1}`}
                 aria-current={i === index ? "true" : undefined}

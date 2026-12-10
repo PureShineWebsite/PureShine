@@ -52,8 +52,8 @@ function migrationError(error, label) {
 
 const whenText = (b) => (b.booking_date ? `${longDate(b.booking_date)}, ${slotLabel(b.time_slot)}` : "");
 const lines = (items) => items.filter(Boolean).join("\n");
-// Link mein booking number pehle se bhara aata hai; customer ko sirf apna phone number daalna hota hai
-const trackLink = (b) => `https://${site.website}/track${b.reference ? `?ref=${encodeURIComponent(b.reference)}` : ""}`;
+// Customer apne account mein booking dekhta hai (login ke baad wahi booking highlight hoti hai)
+const trackLink = (b) => `https://${site.website}/account${b.reference ? `#${encodeURIComponent(b.reference)}` : ""}`;
 
 // WhatsApp ke pehle se likhe messages
 const messages = {
@@ -65,7 +65,7 @@ const messages = {
       b.booking_date && `Time: ${whenText(b)}`,
       b.address && `Address: ${b.address}`,
       b.total_amount != null && `Total: ${formatPrice(b.total_amount)} (incl. VAT), pay after the service`,
-      `Track your booking: ${trackLink(b)}`,
+      `See your booking: ${trackLink(b)}`,
       `Questions? Call us on ${site.phone}.`,
     ]),
   reminder: (b) =>
@@ -73,7 +73,7 @@ const messages = {
       `Hello ${b.full_name},`,
       `Reminder from ${site.brand}: your ${b.service_required} booking (${b.reference ?? ""}) is on ${whenText(b)}.`,
       b.address && `Address: ${b.address}`,
-      `Track your booking: ${trackLink(b)}`,
+      `See your booking: ${trackLink(b)}`,
       `Need to change the time? Reply to this message or call ${site.phone}.`,
     ]),
   worker: (b, worker) =>

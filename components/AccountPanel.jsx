@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { formatDate, slotLabel } from "@/lib/booking";
+import { formatDate, slotLabel, statusMeaning } from "@/lib/booking";
 import { bookingApi } from "@/lib/bookingApi";
 import { formatPrice } from "@/lib/pricing";
+import { site } from "@/lib/site";
 import { authErrorMessage } from "./AuthForm";
 import Icon from "./Icon";
 import { Field, control } from "./QuoteForm";
@@ -20,6 +21,59 @@ const statusStyle = {
   Completed: "bg-[#e3f5ea] text-[#17703a]",
   Cancelled: "bg-brand-red/10 text-brand-red",
 };
+
+const steps = ["New", "Confirmed", "Completed"];
+const REFRESH_MS = 20000; // chalu booking ho to har 20 second status check
+
+// Status bina refresh ke update: server se nayi list (router.refresh form ki typed values nahi mitata).
+// Chalu (New / Confirmed) booking ho tab har 20s, aur tab par wapas aate hi turant.
+function useLiveBookings(bookings) {
+  const router = useRouter();
+  const hasOpen = bookings.some((b) => b.status === "New" || b.status === "Confirmed");
+
+  useEffect(() => {
+    let last = 0;
+    const refresh = () => {
+      // Tab par lautne par focus + visibilitychange dono aate hain: 2 second mein ek hi baar
+      if (document.visibilityState !== "visible" || Date.now() - last < 2000) return;
+      last = Date.now();
+      router.refresh();
+    };
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    const timer = hasOpen ? window.setInterval(refresh, REFRESH_MS) : null;
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+      if (timer) window.clearInterval(timer);
+    };
+  }, [hasOpen, router]);
+}
+
+// Booking kahan tak pahunchi: New -> Confirmed -> Completed
+function Progress({ status }) {
+  const current = steps.indexOf(status);
+  return (
+    <ol className="mt-12 grid grid-cols-3 gap-6" aria-label="Booking progress">
+      {steps.map((step, i) => (
+        <li key={step} className="flex flex-col items-center gap-4 text-center">
+          <span
+            aria-hidden="true"
+            className={`flex size-26 items-center justify-center rounded-full text-[.8rem] font-bold ${
+              i <= current ? "bg-gold-grad text-navy-deep shadow-sm" : "bg-[#eef1f8] text-muted"
+            }`}
+          >
+            {i < current || status === "Completed" ? <Icon name="tick" className="size-13" /> : i + 1}
+          </span>
+          <span className={`text-(length:--min-text) font-semibold ${i <= current ? "text-navy" : "text-muted"}`}>
+            {step}
+            {i === current && <span className="sr-only"> (current)</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 function Profile({ customer }) {
   const router = useRouter();
@@ -138,6 +192,15 @@ function Profile({ customer }) {
 }
 
 function Bookings({ bookings, failed }) {
+  // /account#PS-1001 (booking ke baad ya WhatsApp link se) -> wahi booking highlight
+  const [highlight, setHighlight] = useState("");
+  useEffect(() => {
+    const ref = decodeURIComponent(window.location.hash.slice(1));
+    if (!ref) return;
+    setHighlight(ref);
+    document.getElementById(`booking-${ref}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
+
   if (failed) return <p className="copy-sm text-brand-red">We couldn&apos;t load your bookings. Please refresh the page.</p>;
   if (!bookings.length) {
     return (
@@ -153,7 +216,13 @@ function Bookings({ bookings, failed }) {
   return (
     <ul className="grid gap-10">
       {bookings.map((b) => (
-        <li key={b.reference} className="rounded-[1rem] border border-navy/8 p-14">
+        <li
+          key={b.reference}
+          id={`booking-${b.reference}`}
+          className={`scroll-mt-120 rounded-[1rem] border p-14 transition ${
+            highlight === b.reference ? "border-gold ring-3 ring-gold/25" : "border-navy/8"
+          }`}
+        >
           <div className="flex flex-wrap items-start justify-between gap-8">
             <div className="min-w-0">
               <p className="copy font-bold text-navy">{b.service}</p>
@@ -161,6 +230,8 @@ function Bookings({ bookings, failed }) {
             </div>
             <span className={`copy-sm rounded-full px-10 py-2 font-bold ${statusStyle[b.status] ?? statusStyle.New}`}>{b.status}</span>
           </div>
+          {b.status !== "Cancelled" && <Progress status={b.status} />}
+          <p className="copy-sm mt-10 text-muted">{statusMeaning[b.status] ?? statusMeaning.New}</p>
           <dl className="copy-sm mt-10 grid gap-4 text-muted sm:grid-cols-2">
             <div className="flex items-center gap-6">
               <Icon name="calendar" className="size-13 shrink-0 text-navy/50" />
@@ -194,6 +265,19 @@ function Bookings({ bookings, failed }) {
               {b.total !== null && b.total !== undefined ? formatPrice(b.total) : "On quote"}
             </strong>
           </p>
+          {(b.status === "New" || b.status === "Confirmed") && (
+            <p className="mt-8 text-(length:--min-text) text-muted">
+              Need to change or cancel?{" "}
+              <a
+                href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Hello, about my booking ${b.reference}:`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#178a42] underline underline-offset-3"
+              >
+                Message us on WhatsApp
+              </a>
+            </p>
+          )}
         </li>
       ))}
     </ul>
@@ -202,6 +286,7 @@ function Bookings({ bookings, failed }) {
 
 export default function AccountPanel({ customer, bookings, bookingsFailed }) {
   const router = useRouter();
+  useLiveBookings(bookings);
   const [leaving, setLeaving] = useState(false);
 
   const logout = async () => {

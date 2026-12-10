@@ -252,10 +252,10 @@ function Success({ booking, onReset }) {
           Send on WhatsApp
         </a>
         <a
-          href={`/track?ref=${encodeURIComponent(booking.reference)}`}
+          href={`/account#${encodeURIComponent(booking.reference)}`}
           className="copy-sm inline-flex items-center rounded-full border border-gold px-18 py-8 font-semibold text-navy transition hover:bg-gold-grad"
         >
-          Track booking
+          View in my bookings
         </a>
         <button
           type="button"
@@ -777,10 +777,10 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
           <p className="-mt-8 text-center text-(length:--min-text) text-muted sm:col-span-2">
             Already booked?{" "}
             <a
-              href="/track"
+              href="/account"
               className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
             >
-              Track your booking
+              See your bookings
             </a>
           </p>
         </>

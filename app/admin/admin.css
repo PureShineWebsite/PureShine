@@ -534,6 +534,57 @@ body:has(.admin-login-shell) {
   min-width: 0;
 }
 
+.admin-service-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-field input.admin-input-locked {
+  background: var(--admin-surface-soft);
+  color: var(--admin-muted);
+  cursor: not-allowed;
+}
+
+.admin-banner-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--admin-rule);
+  border-radius: 8px;
+}
+
+.admin-banner-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.admin-banner-card-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.admin-banner-card-actions .admin-button {
+  min-height: 38px;
+  padding: 6px 12px;
+}
+
+.admin-banner-move {
+  min-width: 38px;
+}
+
+.admin-banner-card .admin-field {
+  margin-top: 0;
+}
+
+.admin-banner-add {
+  margin-top: 20px;
+}
+
 .admin-image-field {
   display: grid;
   align-content: start;
@@ -625,11 +676,17 @@ body:has(.admin-login-shell) {
   background: var(--admin-error-wash);
 }
 
+.admin-save-bar .admin-feedback {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .admin-success.admin-feedback {
   background: var(--admin-success-wash);
 }
 
 .admin-save-bar {
+  flex-wrap: wrap;
   position: sticky;
   z-index: 5;
   bottom: 12px;
@@ -2886,6 +2943,23 @@ body:has(.admin-login-shell) {
   margin-top: 12px;
 }
 
+.admin-prices-toggle-label {
+  min-width: 78px;
+  color: var(--admin-focus);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.admin-prices-showless {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--admin-rule);
+}
+
 .admin-prices-more {
   margin-top: 12px;
   padding-top: 4px;
@@ -2972,8 +3046,12 @@ body:has(.admin-login-shell) {
   }
 
   .admin-prices-summary-price {
-    width: 100%;
+    flex: 1;
     padding-left: 32px;
+  }
+
+  .admin-prices-toggle-label {
+    min-width: 0;
   }
 
   .admin-prices-body {

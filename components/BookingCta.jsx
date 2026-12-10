@@ -109,10 +109,10 @@ export default function BookingCta() {
           <p className="mt-12 text-center text-(length:--min-text) text-muted">
             Already booked?{" "}
             <Link
-              href="/track"
+              href="/account"
               className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
             >
-              Track your booking
+              See your bookings
             </Link>
           </p>
         </div>

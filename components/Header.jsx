@@ -153,9 +153,9 @@ export default function Header({ serviceItems = services }) {
                 <Icon name="whatsapp" className="size-12 text-[#3ddc84]" />
                 WhatsApp
               </a>
-              <Link href="/track" className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light">
+              <Link href="/account" className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light">
                 <Icon name="clipboard" className="size-12 text-gold-light" />
-                Track booking
+                My bookings
               </Link>
             </div>
           </div>

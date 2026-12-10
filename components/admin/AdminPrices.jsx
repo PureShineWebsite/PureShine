@@ -284,6 +284,14 @@ function ServicePrices({ supabase, service, open, hidden = false, onToggle, onSa
   const [removed, setRemoved] = useState(null); // { row, index } Undo ke liye
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState({ type: "", text: "" });
+  const sectionRef = useRef(null);
+
+  // "Show less": band karo aur list mein isi service par wapas aao (lambi list mein header upar chhoot jata hai)
+  const showLess = () => {
+    setEditing(null);
+    onToggle();
+    requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+  };
   const dirty = JSON.stringify(toOptions(rows)) !== JSON.stringify(saved);
   const tag = tagFor(rows);
 
@@ -378,7 +386,7 @@ function ServicePrices({ supabase, service, open, hidden = false, onToggle, onSa
   }
 
   return (
-    <section className={`admin-prices-service${open ? " is-open" : ""}`} hidden={hidden}>
+    <section ref={sectionRef} className={`admin-prices-service${open ? " is-open" : ""}`} hidden={hidden}>
       <button type="button" className="admin-prices-summary" aria-expanded={open} onClick={onToggle}>
         <span className="admin-prices-chevron">
           <SmallIcon name="chevron" />
@@ -401,6 +409,7 @@ function ServicePrices({ supabase, service, open, hidden = false, onToggle, onSa
             "Price on quote"
           )}
         </span>
+        <span className="admin-prices-toggle-label">{open ? "Show less" : "Show more"}</span>
       </button>
 
       {open && (
@@ -462,6 +471,12 @@ function ServicePrices({ supabase, service, open, hidden = false, onToggle, onSa
               {notice.text}
             </p>
           )}
+
+          <div className="admin-prices-showless">
+            <button type="button" className="admin-prices-link" onClick={showLess} aria-label={`Show less: close ${service.title}`}>
+              Show less ↑
+            </button>
+          </div>
 
           {dirty && (
             <div className="admin-prices-savebar">

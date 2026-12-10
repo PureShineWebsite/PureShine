@@ -180,18 +180,6 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
               "Sign in / Create account"
             )}
           </Link>
-          <Link
-            href="/track"
-            onClick={onClose}
-            aria-current={pathname === "/track" ? "page" : undefined}
-            className="col-span-2 flex items-center justify-center gap-8 rounded-[.8rem] border border-gold/40 bg-white/5 px-12 py-9 text-[.95rem] font-semibold transition hover:border-gold"
-          >
-            <Icon name="clipboard" className="size-15 text-gold-light" />
-            <span>
-              <span className="font-medium text-white/70">Already booked? </span>
-              Track booking
-            </span>
-          </Link>
           <a
             href={`tel:${site.phone.replace(/\s/g, "")}`}
             className="flex items-center justify-center gap-6 rounded-full border border-white/30 py-9 text-[.95rem] font-semibold"

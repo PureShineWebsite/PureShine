@@ -267,7 +267,7 @@ export default function AdminAreas({ supabase }) {
             <span>
               {topBar === false
                 ? "Off: the top bar is hidden and customers can book from any area without a postal code."
-                : "On: the top bar shows (postal code, phone, WhatsApp, Track booking) and customers can book only in active postal codes below."}
+                : "On: the top bar shows (postal code, phone, WhatsApp, My bookings) and customers can book only in active postal codes below."}
             </span>
           </div>
           <button
