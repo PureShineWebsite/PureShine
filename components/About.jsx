@@ -1,16 +1,16 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { site } from "@/lib/site";
 import Icon from "./Icon";
 import PhotoSlot from "./PhotoSlot";
 import { buttonSize, goldButton, outlineButton } from "./ui";
 
-const points = [
-  { icon: "handshake", label: ["Experienced", "Team"] },
-  { icon: "shield", label: ["Trusted", "Company"] },
-  { icon: "award", label: ["Client", "Focused"] },
-];
+// Label messages ke "homeAbout.points" mein
+const pointIcons = ["handshake", "shield", "award"];
 
 export default function About({ content }) {
+  const t = useTranslations();
+  const points = t.raw("homeAbout.points").map((label, i) => ({ label, icon: pointIcons[i] }));
   const title = content?.homepage_title || site.brand;
   const [first, ...rest] = title.split(" ");
 
@@ -19,26 +19,26 @@ export default function About({ content }) {
       <div className="grid gap-44 desk:grid-cols-[1.05fr_1fr] desk:items-center desk:gap-48">
         <div data-reveal="left" className="relative">
           {/* Peeche ki sajawat: dots aur gold frame */}
-          <span className="absolute -top-12 -right-8 size-80 bg-[radial-gradient(var(--color-gold)_1.6px,transparent_1.6px)] bg-size-[14px_14px] opacity-60" />
-          <span className="absolute -bottom-10 -left-10 h-3/5 w-3/5 rounded-[1.8rem] border-4 border-gold/45" />
+          <span className="absolute -top-12 -end-8 size-80 bg-[radial-gradient(var(--color-gold)_1.6px,transparent_1.6px)] bg-size-[14px_14px] opacity-60" />
+          <span className="absolute -bottom-10 -start-10 h-3/5 w-3/5 rounded-[1.8rem] border-4 border-gold/45" />
 
           {/* Gold corners photo mein hi hain; radius photo ke corners se match karta hai */}
           <div className="relative aspect-[1568/915] overflow-hidden rounded-[5.3%/9.1%] shadow-2xl">
             <PhotoSlot
               name="about-building"
               src={content?.section_image_url}
-              alt={`${site.brand} office building`}
+              alt={t("common.officeBuilding", { brand: site.brand })}
               sizes="(min-width: 980px) 52vw, 100vw"
             />
           </div>
 
-          <div className="float card-shadow absolute right-10 -bottom-22 flex items-center gap-10 rounded-[1rem] border-l-4 border-gold bg-white py-10 pr-18 pl-12">
+          <div className="float card-shadow absolute end-10 -bottom-22 flex items-center gap-10 rounded-[1rem] border-s-4 border-gold bg-white py-10 ps-12 pe-18">
             <span className="flex size-34 shrink-0 items-center justify-center rounded-full bg-navy text-gold-light">
               <Icon name="shield" className="size-18" />
             </span>
             <span className="leading-tight">
-              <strong className="title-card block font-bold text-navy">Trusted Company</strong>
-              <span className="copy-sm block text-muted">Across Saudi Arabia</span>
+              <strong className="title-card block font-bold text-navy">{t("homeAbout.trustedCompany")}</strong>
+              <span className="copy-sm block text-muted">{t("homeAbout.acrossSaudi")}</span>
             </span>
           </div>
         </div>
@@ -46,7 +46,7 @@ export default function About({ content }) {
         <div data-reveal="right">
           <p className="flex items-center gap-10 text-(length:--min-text) font-bold tracking-[0.2em] text-[#9a6c14] uppercase">
             <span className="h-3 w-30 rounded-full bg-gold-grad" />
-            About Us
+            {t("homeAbout.eyebrow")}
           </p>
           <h2 className="mt-10 text-[2rem] leading-[1.15] font-bold text-navy desk:text-[2.3rem]">
             {first}{" "}
@@ -55,8 +55,7 @@ export default function About({ content }) {
             </span>
           </h2>
           <p className="copy mt-12 text-muted">
-            {content?.homepage_body ||
-              "A trusted workforce and cleaning services company in the Kingdom of Saudi Arabia, delivering reliable, professional, and well-managed cleaning staff for residential, commercial and business needs."}
+            {content?.homepage_body || t("homeAbout.body")}
           </p>
 
           <ul className="mt-20 grid grid-cols-3 gap-8 desk:gap-12">
@@ -79,11 +78,11 @@ export default function About({ content }) {
 
           <div className="mt-22 flex flex-wrap gap-10">
             <Link href="/about" className={`${goldButton} ${buttonSize}`}>
-              More About Us
+              {t("homeAbout.more")}
             </Link>
             <a href={`tel:${site.phone.replace(/\s/g, "")}`} className={`${outlineButton} ${buttonSize}`}>
               <Icon name="phone" className="size-10" />
-              {site.phone}
+              <span dir="ltr">{site.phone}</span>
             </a>
           </div>
         </div>

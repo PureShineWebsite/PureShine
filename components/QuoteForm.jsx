@@ -1,13 +1,13 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import {
   addDays,
   bookableDates,
   bookingErrorCode,
-  bookingErrorMessage,
   defaultBookingSettings,
   formatDate,
   riyadhNow,
@@ -91,35 +91,55 @@ function usePostalCheck(code) {
   return [check, setCheck];
 }
 
-const defaultServiceNames = defaultServices.map((s) => s.title);
 const planNames = hiringPlans.map((p) => p.title);
 
-// Sirf list wali values hi accept hoti hain (URL / event se)
-function allowed({ service, staffType, plan, option }, serviceNames = defaultServiceNames) {
+// Booking error code -> customer ki language mein (messages ke "quote.errors")
+const bookingErrorText = (t, error) => {
+  const code = bookingErrorCode(error);
+  return code && t.has(`errors.${code}`) ? t(`errors.${code}`) : t("errors.default");
+};
+
+// Sirf list wali values hi accept hoti hain (URL / event se).
+// service: slug (naye links) ya title (purane links, English / Arabic) -> form mein hamesha slug.
+// planText(plan): hiring option ka text customer ki language mein
+function allowed({ service, staffType, plan, option }, services = defaultServices, planText = (p) => p) {
+  const match = services.find((s) => s.slug === service || s.title === service || s.title_en === service);
   return {
     // Hiring option "Requirement Details" mein likha aata hai
-    ...(planNames.includes(plan) && { message: `Hiring option: ${plan}` }),
-    ...(serviceNames.includes(service) && { service, date: "", slot: "", option: "", quantity: 1 }),
+    ...(planNames.includes(plan) && { message: planText(plan) }),
+    ...(match && { service: match.slug, date: "", slot: "", option: "", quantity: 1 }),
     ...(staffTypes.includes(staffType) && { staffType }),
     // Package ka id (service page ke "Book" button se); service ke packages mein na ho to form use nahi karta
-    ...(serviceNames.includes(service) && typeof option === "string" && /^[a-z0-9-]{1,40}$/.test(option) && { option }),
+    ...(match && typeof option === "string" && /^[a-z0-9-]{1,40}$/.test(option) && { option }),
   };
+}
+
+// Hiring option (English title URL mein) -> "Hiring option: ..." customer ki language mein
+function usePlanText() {
+  const t = useTranslations();
+  return useCallback(
+    (plan) => {
+      const index = planNames.indexOf(plan);
+      return t("quote.hiringOption", { plan: t.raw("plans")[index]?.title ?? plan });
+    },
+    [t]
+  );
 }
 
 // Chuna hua package aur uska total (VAT ke saath)
 function PriceSummary({ service, option, quantity, vatPercent }) {
+  const t = useTranslations("quote");
+  const locale = useLocale();
   if (!service) return null;
   const box = "copy-sm grid gap-6 rounded-[1rem] border border-gold/40 bg-[#fffaf0] px-14 py-12 sm:col-span-2";
   if (!priceOptions(service).length) {
     return (
       <p className={`${box} text-muted`}>
-        <span>
-          <strong className="text-navy">Price on quote.</strong> Our team will confirm the price with you before the visit.
-        </span>
+        <span>{t.rich("priceOnQuote", { b: (chunks) => <strong className="text-navy">{chunks}</strong> })}</span>
       </p>
     );
   }
-  if (!option) return <p className={`${box} text-muted`}>Choose a package to see the total price.</p>;
+  if (!option) return <p className={`${box} text-muted`}>{t("choosePackage")}</p>;
 
   const total = quote(option, quantity, vatPercent);
   return (
@@ -127,28 +147,28 @@ function PriceSummary({ service, option, quantity, vatPercent }) {
       <div className="flex justify-between gap-10">
         <span className="text-muted">
           {option.name}
-          {isPerUnit(option) && ` · ${total.quantity} × ${formatPrice(option.price)} ${option.unit}`}
+          {isPerUnit(option) && ` · ${total.quantity} × ${formatPrice(option.price, locale)} ${option.unit}`}
         </span>
         <span className="text-right">
-          {total.mrpTotal && <s className="mr-6 text-muted">{formatPrice(total.mrpTotal)}</s>}
-          <span className="font-semibold text-navy">{formatPrice(total.total)}</span>
+          {total.mrpTotal && <s className="me-6 text-muted">{formatPrice(total.mrpTotal, locale)}</s>}
+          <span className="font-semibold text-navy">{formatPrice(total.total, locale)}</span>
         </span>
       </div>
       {total.savings > 0 && (
         <p className="flex justify-between gap-10 text-[#1a7f3c]">
-          <span>You save</span>
-          <span className="font-semibold">{formatPrice(total.savings)}</span>
+          <span>{t("youSave")}</span>
+          <span className="font-semibold">{formatPrice(total.savings, locale)}</span>
         </p>
       )}
       <p className="flex justify-between gap-10 text-muted">
-        <span>Includes VAT ({Number(vatPercent)}%)</span>
-        <span>{formatPrice(total.vat)}</span>
+        <span>{t("includesVat", { vat: Number(vatPercent) })}</span>
+        <span>{formatPrice(total.vat, locale)}</span>
       </p>
       <p className="flex items-baseline justify-between gap-10 border-t border-gold/30 pt-6">
-        <span className="font-bold text-navy">Total</span>
-        <span className="title-card font-bold text-navy">{formatPrice(total.total)}</span>
+        <span className="font-bold text-navy">{t("total")}</span>
+        <span className="title-card font-bold text-navy">{formatPrice(total.total, locale)}</span>
       </p>
-      <p className="text-(length:--min-text) text-muted">Pay after the service. Extra work found on site is agreed with you first.</p>
+      <p className="text-(length:--min-text) text-muted">{t("payAfter")}</p>
     </div>
   );
 }
@@ -193,7 +213,7 @@ export function Field({ label, icon, hint, required = false, textarea = false, c
       >
         <Icon
           name={icon}
-          className={`pointer-events-none absolute left-11 size-13 text-navy/50 transition group-focus-within:text-[#b47f18] ${textarea ? "top-11 desk:top-9" : ""}`}
+          className={`pointer-events-none absolute start-11 size-13 text-navy/50 transition group-focus-within:text-[#b47f18] ${textarea ? "top-11 desk:top-9" : ""}`}
         />
         {children}
       </span>
@@ -202,17 +222,21 @@ export function Field({ label, icon, hint, required = false, textarea = false, c
 }
 
 export const control =
-  "w-full rounded-[.8rem] bg-transparent pr-10 pl-32 text-[length:max(.94rem,var(--min-text))] text-ink outline-none placeholder:text-muted/70 desk:text-[length:max(.72rem,var(--min-text))]";
+  "w-full rounded-[.8rem] bg-transparent ps-32 pe-10 text-[length:max(.94rem,var(--min-text))] text-ink outline-none placeholder:text-muted/70 desk:text-[length:max(.72rem,var(--min-text))]";
 
 function Success({ booking, onReset }) {
+  const t = useTranslations("quote");
+  const locale = useLocale();
+  const longDate = formatDate(booking.date, { weekday: "long", day: "numeric", month: "long" }, locale);
+  const hasTotal = booking.total !== null && booking.total !== undefined;
   const text = [
-    `Hello ${site.brand}, I just booked a service.`,
-    `Booking: ${booking.reference}`,
-    `Service: ${booking.service}`,
-    `Date: ${formatDate(booking.date, { weekday: "long", day: "numeric", month: "long" })}`,
-    `Time: ${slotLabel(booking.slot)}`,
-    booking.option && `Package: ${booking.option}`,
-    booking.total !== null && booking.total !== undefined && `Total: ${formatPrice(booking.total)} (incl. VAT)`,
+    t("whatsappIntro", { brand: site.brand }),
+    t("whatsappBooking", { ref: booking.reference }),
+    t("whatsappService", { service: booking.service }),
+    t("whatsappDate", { date: longDate }),
+    t("whatsappTime", { time: slotLabel(booking.slot, locale) }),
+    booking.option && t("whatsappPackage", { option: booking.option }),
+    hasTotal && t("whatsappTotal", { total: formatPrice(booking.total, locale) }),
   ]
     .filter(Boolean)
     .join("\n");
@@ -222,18 +246,17 @@ function Success({ booking, onReset }) {
       <span className="flex size-54 items-center justify-center rounded-full bg-gold-grad text-navy-deep shadow-lg">
         <Icon name="tick" className="size-26" />
       </span>
-      <h3 className="title-card font-bold text-navy">Booking received!</h3>
+      <h3 className="title-card font-bold text-navy">{t("received")}</h3>
       <p className="copy-sm text-muted">
-        Your booking number is <strong className="text-navy">{booking.reference}</strong>. Save it to track your
-        booking. Our team will confirm it on WhatsApp or by phone.
+        {t.rich("receivedText", { ref: booking.reference, b: (chunks) => <strong className="text-navy">{chunks}</strong> })}
       </p>
       <dl className="copy-sm mt-4 grid w-full max-w-320 gap-6 rounded-[1rem] bg-[#f5f7fd] p-14 text-left">
         {[
-          ["Service", booking.service],
-          ["Date", formatDate(booking.date, { weekday: "long", day: "numeric", month: "long" })],
-          ["Time", slotLabel(booking.slot)],
-          ...(booking.option ? [["Package", booking.option]] : []),
-          ["Total", booking.total !== null && booking.total !== undefined ? `${formatPrice(booking.total)} incl. VAT` : "On quote"],
+          [t("service"), booking.service],
+          [t("date"), longDate],
+          [t("time"), slotLabel(booking.slot, locale)],
+          ...(booking.option ? [[t("package"), booking.option]] : []),
+          [t("total"), hasTotal ? t("inclVat", { price: formatPrice(booking.total, locale) }) : t("onQuote")],
         ].map(([label, value]) => (
           <div key={label} className="flex justify-between gap-10">
             <dt className="text-muted">{label}</dt>
@@ -249,20 +272,20 @@ function Success({ booking, onReset }) {
           className="copy-sm inline-flex items-center gap-8 rounded-full bg-[#1da851] px-18 py-8 font-semibold text-white transition hover:bg-[#178a42]"
         >
           <Icon name="whatsapp" className="size-15" />
-          Send on WhatsApp
+          {t("sendWhatsapp")}
         </a>
-        <a
+        <Link
           href={`/account#${encodeURIComponent(booking.reference)}`}
           className="copy-sm inline-flex items-center rounded-full border border-gold px-18 py-8 font-semibold text-navy transition hover:bg-gold-grad"
         >
-          View in my bookings
-        </a>
+          {t("viewInBookings")}
+        </Link>
         <button
           type="button"
           onClick={onReset}
           className="copy-sm cursor-pointer rounded-full border border-navy/20 px-18 py-8 font-semibold text-navy transition hover:border-gold"
         >
-          Book another service
+          {t("bookAnother")}
         </button>
       </div>
     </div>
@@ -270,6 +293,11 @@ function Success({ booking, onReset }) {
 }
 
 function Form({ extended = false, initial = empty, services = defaultServices, customer = null }) {
+  const t = useTranslations("quote");
+  const tf = useTranslations("fields");
+  const tAll = useTranslations();
+  const locale = useLocale();
+  const planText = usePlanText();
   const [form, setForm] = useState(initial);
   const [saveDetails, setSaveDetails] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -285,8 +313,9 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
   useEffect(() => {
     if (area?.postalCode) setForm((f) => (f.postalCode === area.postalCode ? f : { ...f, postalCode: area.postalCode }));
   }, [area?.postalCode]);
-  const serviceNames = services.map((service) => service.title);
-  const selectedService = services.find((service) => service.title === form.service);
+  // form.service = service ka slug (dropdown mein naam customer ki language mein)
+  const serviceSlugs = services.map((service) => service.slug);
+  const selectedService = services.find((service) => service.slug === form.service);
   // Maintenance service (electrician, plumber...) mein staff type nahi poocha jata
   const needsStaffType = !isMaintenance(selectedService);
   // Packages: ek hi ho to apne aap chuna hua
@@ -300,11 +329,11 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
   const dropdown = `${input} pr-12`;
 
   useEffect(() => {
-    const prefill = (event) => setForm((f) => ({ ...f, ...allowed(event.detail ?? {}, serviceNames) }));
+    const prefill = (event) => setForm((f) => ({ ...f, ...allowed(event.detail ?? {}, services, planText) }));
     window.addEventListener("quote:prefill", prefill);
     return () => window.removeEventListener("quote:prefill", prefill);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serviceNames.join("\n")]);
+  }, [serviceSlugs.join("\n"), planText]);
 
   // Settings badalne par chuni hui date/slot list mein na rahe to khaali
   const slotsKey = slots.join(",");
@@ -338,12 +367,12 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
   }, [loadAvailability]);
 
   const slotState = (date, slot) => {
-    if (slotHasPassed(date, slot)) return { disabled: true, note: "Closed" };
+    if (slotHasPassed(date, slot)) return { disabled: true, note: t("closed") };
     const row = availability[`${date}|${slot}`];
     const capacity = row?.capacity ?? selectedService?.slot_capacity ?? settings.default_capacity;
     const left = capacity - (row?.booked ?? 0);
-    if (left <= 0) return { disabled: true, note: "Full" };
-    if (left === 1) return { disabled: false, note: "1 left" };
+    if (left <= 0) return { disabled: true, note: t("full") };
+    if (left === 1) return { disabled: false, note: t("oneLeft") };
     return { disabled: false, note: "" };
   };
 
@@ -353,17 +382,17 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
     const full = slots.length > 0 && slots.every((slot) => slotState(date, slot).disabled);
     return {
       value: date,
-      label: formatDate(date, { weekday: "long", day: "numeric", month: "long" }),
-      short: formatDate(date, { weekday: "short", day: "numeric", month: "short" }),
+      label: formatDate(date, { weekday: "long", day: "numeric", month: "long" }, locale),
+      short: formatDate(date, { weekday: "short", day: "numeric", month: "short" }, locale),
       disabled: full,
       badge: full
         ? date === today
-          ? "Closed"
-          : "Fully booked"
+          ? t("closed")
+          : t("fullyBooked")
         : date === today
-          ? "Today"
+          ? t("today")
           : date === tomorrow
-            ? "Tomorrow"
+            ? t("tomorrow")
             : "",
     };
   });
@@ -373,9 +402,9 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
         const state = slotState(form.date, slot);
         return {
           value: slot,
-          label: slotLabel(slot),
+          label: slotLabel(slot, locale),
           disabled: state.disabled,
-          badge: state.note || (needsStaffType ? slotPeriod(slot) : ""),
+          badge: state.note || (needsStaffType ? tAll(`period.${slotPeriod(slot)}`) : ""),
         };
       })
     : [];
@@ -399,24 +428,24 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
     e.preventDefault();
     if (submitting) return;
     if (options.length && !selectedOption) {
-      setSubmitError("Please choose a package.");
+      setSubmitError(t("errChoosePackage"));
       return;
     }
     if (!form.date || !form.slot) {
-      setSubmitError("Please choose a date and time slot.");
+      setSubmitError(t("errChooseDate"));
       return;
     }
     if (areaCheck && postal?.status === "checking") {
-      setSubmitError("We are still checking your postal code. Please try again in a moment.");
+      setSubmitError(t("errChecking"));
       return;
     }
     if (areaCheck && postal?.status === "unserved") {
-      setSubmitError(bookingErrorMessage({ message: "AREA_NOT_SERVED" }));
+      setSubmitError(bookingErrorText(t, { message: "AREA_NOT_SERVED" }));
       return;
     }
     // "error" = check nahi ho paya: database booking ke waqt khud check karta hai
     if (areaCheck && postal?.status !== "served" && postal?.status !== "error") {
-      setSubmitError("Please enter your 5-digit postal code so we can check your area.");
+      setSubmitError(t("errPostal"));
       return;
     }
     const total = quote(selectedOption, form.quantity, vatPercent);
@@ -446,7 +475,7 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
 
       setBooking({
         reference,
-        service: form.service,
+        service: selectedService?.title ?? "",
         date: form.date,
         slot: form.slot,
         option: selectedOption ? `${selectedOption.name}${perUnit ? ` × ${total.quantity}` : ""}` : "",
@@ -469,7 +498,7 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
       // Customer ko form ke neeche saaf message dikhta hai. Server ki asli details terminal mein log hoti hain
       // (app/api/bookings/route.js), isliye browser mein sirf warning.
       console.warn("Booking not completed:", code ?? error?.message);
-      setSubmitError(bookingErrorMessage(error));
+      setSubmitError(bookingErrorText(t, error));
       if (code === "AREA_NOT_SERVED") {
         // Admin ne area band kar diya: dobara check
         setPostal({ code: form.postalCode, status: "unserved", label: form.postalCode });
@@ -508,8 +537,8 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
           {/* Upar ki gold patti */}
           <span className="absolute inset-x-0 top-0 h-5 bg-gold-grad" />
           <div className="sm:col-span-2">
-            <h3 className="title-card font-bold text-navy">Book a Service</h3>
-            <p className="copy-sm mt-2 text-muted">Choose a service, date and time. We will confirm your booking.</p>
+            <h3 className="title-card font-bold text-navy">{t("bookService")}</h3>
+            <p className="copy-sm mt-2 text-muted">{t("bookServiceText")}</p>
           </div>
         </>
       )}
@@ -518,12 +547,12 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
         <Success booking={booking} onReset={() => setBooking(null)} />
       ) : (
         <>
-          <Field label="Full Name" icon="user" required>
+          <Field label={tf("fullName")} icon="user" required>
             <input
               type="text"
               name="name"
               autoComplete="name"
-              placeholder="Enter your name"
+              placeholder={tf("enterName")}
               required
               maxLength={80}
               pattern=".*\S.*"
@@ -532,13 +561,13 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
               className={input}
             />
           </Field>
-          <Field label="Phone Number" icon="phone" required>
+          <Field label={tf("phone")} icon="phone" required>
             <input
               type="tel"
               name="phone"
               autoComplete="tel"
               placeholder="+966 5X XXX XXXX"
-              title="Enter a valid phone number (7-20 digits)"
+              title={tf("phoneTitle")}
               required
               pattern="\+?[0-9 \-]{7,20}"
               maxLength={20}
@@ -547,60 +576,60 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
               className={input}
             />
           </Field>
-          <Field label="Service Required" icon="briefcase" required>
+          <Field label={t("serviceRequired")} icon="briefcase" required>
             <Dropdown
               name="service"
               required
-              placeholder="Select a service"
+              placeholder={t("selectService")}
               value={form.service}
               onChange={set("service")}
-              options={serviceNames.map((s) => ({ value: s, label: s }))}
+              options={services.map((s) => ({ value: s.slug, label: s.title }))}
               className={dropdown}
             />
           </Field>
           {needsStaffType ? (
-            <Field label="Staff Type" icon="users" required>
+            <Field label={t("staffType")} icon="users" required>
               <Dropdown
                 name="staffType"
                 required
-                placeholder="Select staff type"
+                placeholder={t("selectStaff")}
                 value={form.staffType}
                 onChange={set("staffType")}
-                options={staffTypes.map((s) => ({ value: s, label: s }))}
+                options={staffTypes.map((s) => ({ value: s, label: tAll(`staff.${s}`) }))}
                 className={dropdown}
               />
             </Field>
           ) : (
-            <Field label="Staff Type" icon="users">
+            <Field label={t("staffType")} icon="users">
               <input
                 type="text"
                 readOnly
                 tabIndex={-1}
-                value="Skilled Technician"
+                value={tAll("staff.Skilled Technician")}
                 className={`${input} cursor-default text-navy`}
               />
             </Field>
           )}
 
           {options.length > 0 && (
-            <Field label="Package" icon="sparkles" required className={perUnit ? "" : "sm:col-span-2"}>
+            <Field label={t("packageLabel")} icon="sparkles" required className={perUnit ? "" : "sm:col-span-2"}>
               <Dropdown
                 name="option"
                 required
-                placeholder="Select a package"
+                placeholder={t("selectPackage")}
                 value={selectedOption?.id ?? ""}
                 onChange={set("option")}
                 options={options.map((o) => ({
                   value: o.id,
-                  label: `${o.name} · ${formatPrice(o.price)}${isPerUnit(o) ? ` ${o.unit}` : ""}`,
-                  badge: discountPercent(o) ? `${discountPercent(o)}% OFF` : o.duration || "",
+                  label: `${o.name} · ${formatPrice(o.price, locale)}${isPerUnit(o) ? ` ${o.unit}` : ""}`,
+                  badge: discountPercent(o) ? tAll("price.off", { off: discountPercent(o) }) : o.duration || "",
                 }))}
                 className={dropdown}
               />
             </Field>
           )}
           {perUnit && (
-            <Field label={`Quantity (${selectedOption.unit})`} icon="clipboard" required>
+            <Field label={t("quantity", { unit: selectedOption.unit })} icon="clipboard" required>
               <Dropdown
                 name="quantity"
                 required
@@ -608,8 +637,8 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
                 onChange={set("quantity")}
                 options={Array.from({ length: maxQty(selectedOption) }, (_, i) => ({
                   value: String(i + 1),
-                  label: `${i + 1} × ${formatPrice(selectedOption.price)}`,
-                  badge: formatPrice(Number(selectedOption.price) * (i + 1)),
+                  label: `${i + 1} × ${formatPrice(selectedOption.price, locale)}`,
+                  badge: formatPrice(Number(selectedOption.price) * (i + 1), locale),
                 }))}
                 className={dropdown}
               />
@@ -620,12 +649,12 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
           )}
 
           {/* Date: dropdown, chhutti wale din nahi dikhte; poora bhara din band */}
-          <Field label="Preferred Date" icon="calendar" hint="Saudi time" required>
+          <Field label={t("preferredDate")} icon="calendar" hint={t("saudiTime")} required>
             <Dropdown
               name="date"
               required
               disabled={!selectedService}
-              placeholder={selectedService ? "Select a date" : "Choose a service first"}
+              placeholder={selectedService ? t("selectDate") : t("chooseServiceFirst")}
               value={form.date}
               onChange={set("date")}
               options={dateOptions}
@@ -633,12 +662,12 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
             />
           </Field>
 
-          <Field label="Time Slot" icon="clock" required>
+          <Field label={t("timeSlot")} icon="clock" required>
             <Dropdown
               name="slot"
               required
               disabled={!form.date}
-              placeholder={form.date ? "Select a time" : "Select a date first"}
+              placeholder={form.date ? t("selectTime") : t("selectDateFirst")}
               value={form.slot}
               onChange={set("slot")}
               options={slotOptions}
@@ -646,12 +675,12 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
             />
           </Field>
 
-          <Field label="Address" icon="pin" required>
+          <Field label={tf("address")} icon="pin" required>
             <input
               type="text"
               name="address"
               autoComplete="street-address"
-              placeholder="Building, street and district"
+              placeholder={tf("addressPlaceholder")}
               required
               minLength={5}
               maxLength={200}
@@ -660,12 +689,12 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
               className={input}
             />
           </Field>
-          <Field label="City / Area" icon="building">
+          <Field label={tf("city")} icon="building">
             <input
               type="text"
               name="city"
               autoComplete="address-level2"
-              placeholder="e.g. Al Jubail"
+              placeholder={tf("cityPlaceholder")}
               maxLength={80}
               value={form.city}
               onChange={set("city")}
@@ -675,16 +704,16 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
 
           {areaCheck && (
             <>
-              <Field label="Postal Code" icon="pin" hint="5 digits" required>
+              <Field label={tf("postalCode")} icon="pin" hint={tf("postalHint")} required>
                 <input
                   type="text"
                   name="postalCode"
                   inputMode="numeric"
                   autoComplete="postal-code"
-                  placeholder="e.g. 35514"
+                  placeholder={tf("postalPlaceholder")}
                   required
                   pattern="[0-9]{5}"
-                  title="Enter your 5-digit postal code"
+                  title={tf("postalTitle")}
                   maxLength={5}
                   value={form.postalCode}
                   onChange={set("postalCode")}
@@ -692,33 +721,33 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
                 />
               </Field>
               <div className="copy-sm flex min-h-0 items-end pb-4" aria-live="polite">
-                {postal?.status === "checking" && <span className="text-muted">Checking your area…</span>}
+                {postal?.status === "checking" && <span className="text-muted">{t("checkingArea")}</span>}
                 {postal?.status === "served" && (
                   <span className="flex items-center gap-6 font-semibold text-[#17703a]">
                     <Icon name="tick" className="size-13 shrink-0" />
-                    We serve {postal.label}
+                    {t("weServe", { label: postal.label })}
                   </span>
                 )}
                 {postal?.status === "unserved" && (
                   <span className="text-brand-red">
-                    We don&apos;t serve {postal.code} yet.{" "}
+                    {t("notServed", { code: postal.code })}{" "}
                     <button
                       type="button"
                       onClick={() => openAreaPicker({ code: postal.code })}
                       className="cursor-pointer font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3"
                     >
-                      Notify me
+                      {t("notifyMe")}
                     </button>
                   </span>
                 )}
-                {postal?.status === "error" && <span className="text-muted">We couldn&apos;t check this code. We will check it when you book.</span>}
+                {postal?.status === "error" && <span className="text-muted">{t("checkError")}</span>}
                 {!postal && (
                   <button
                     type="button"
                     onClick={() => openAreaPicker()}
                     className="cursor-pointer text-muted underline decoration-gold decoration-2 underline-offset-3 hover:text-navy"
                   >
-                    Don&apos;t know your postal code? Search by district
+                    {t("searchDistrict")}
                   </button>
                 )}
               </div>
@@ -726,10 +755,10 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
           )}
 
           {extended && (
-            <Field label="Requirement Details" icon="document" textarea className="sm:col-span-2">
+            <Field label={t("requirementDetails")} icon="document" textarea className="sm:col-span-2">
               <textarea
                 name="message"
-                placeholder="Tell us about the job"
+                placeholder={t("tellJob")}
                 rows={5}
                 maxLength={500}
                 value={form.message}
@@ -748,7 +777,7 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
               onChange={(e) => setSaveDetails(e.target.checked)}
               className="size-15 cursor-pointer accent-[#b47f18]"
             />
-            Save my name, phone, address{areaCheck ? " and postal code" : ""} for next time
+            {areaCheck ? t("saveMinePostal") : t("saveMine")}
           </label>
 
           {submitError && (
@@ -765,23 +794,23 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
               aria-busy={submitting}
               className={`${goldButton} h-38 cursor-pointer rounded-full! px-36 text-[length:max(.99rem,var(--min-text))] shadow-[0_0.6rem_1.6rem_rgb(217_164_59/0.45)]! disabled:cursor-not-allowed disabled:opacity-60 desk:h-30 desk:text-[length:max(.77rem,var(--min-text))]`}
             >
-              {submitting ? "Booking…" : "Book Now"}
+              {submitting ? t("booking") : t("bookNow")}
             </button>
           </div>
 
           {/* Database ka rule (TOO_MANY_BOOKINGS): pehle se bata dete hain */}
           <p className="-mt-4 flex items-center justify-center gap-6 text-center text-(length:--min-text) text-muted sm:col-span-2">
             <Icon name="shield" className="size-10 shrink-0 text-[#b47f18]" />
-            One phone number can book up to 3 services per day.
+            {t("limit")}
           </p>
           <p className="-mt-8 text-center text-(length:--min-text) text-muted sm:col-span-2">
-            Already booked?{" "}
-            <a
+            {tAll("common.alreadyBooked")}{" "}
+            <Link
               href="/account"
               className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
             >
-              See your bookings
-            </a>
+              {tAll("common.seeYourBookings")}
+            </Link>
           </p>
         </>
       )}
@@ -792,7 +821,8 @@ function Form({ extended = false, initial = empty, services = defaultServices, c
 // /book?service=...&staff=... se aane par fields pehle se bhare hote hain
 function FormFromUrl({ services = defaultServices, customer, ...props }) {
   const params = useSearchParams();
-  const serviceNames = services.map((service) => service.title);
+  const planText = usePlanText();
+  const serviceSlugs = services.map((service) => service.slug);
   const initial = {
     ...empty,
     ...profileFields(customer),
@@ -803,12 +833,13 @@ function FormFromUrl({ services = defaultServices, customer, ...props }) {
         plan: params.get("plan"),
         option: params.get("option"),
       },
-      serviceNames
+      services,
+      planText
     ),
   };
   return (
     <Form
-      key={`${params.toString()}-${serviceNames.join("|")}`}
+      key={`${params.toString()}-${serviceSlugs.join("|")}`}
       {...props}
       customer={customer}
       services={services}
@@ -819,6 +850,8 @@ function FormFromUrl({ services = defaultServices, customer, ...props }) {
 
 // Bina login ke: form ki jagah sign in / sign up
 function SignInGate() {
+  const t = useTranslations("quote");
+  // Bina language prefix ka path (/book); login ke baad router usi language mein wapas laata hai
   const pathname = usePathname();
   const params = useSearchParams();
   const query = params.toString();
@@ -828,19 +861,17 @@ function SignInGate() {
       <span className="flex size-54 items-center justify-center rounded-full bg-gold-grad text-navy-deep shadow-lg">
         <Icon name="user" className="size-24" />
       </span>
-      <h3 className="title-card font-bold text-navy">Sign in to book</h3>
-      <p className="copy-sm max-w-320 text-muted">
-        Bookings are for signed-in customers. Your name, phone and address will be filled in for you.
-      </p>
+      <h3 className="title-card font-bold text-navy">{t("signInToBook")}</h3>
+      <p className="copy-sm max-w-320 text-muted">{t("signInText")}</p>
       <div className="mt-6 flex flex-wrap justify-center gap-10">
         <Link href={`/login?next=${next}`} className={`${goldButton} copy-sm rounded-full! px-22 py-8`}>
-          Sign in
+          {t("signIn")}
         </Link>
         <Link
           href={`/signup?next=${next}`}
           className="copy-sm inline-flex items-center rounded-full border border-gold px-18 py-8 font-semibold text-navy transition hover:bg-gold-grad"
         >
-          Create account
+          {t("createAccount")}
         </Link>
       </div>
     </div>
@@ -848,23 +879,29 @@ function SignInGate() {
 }
 
 function AccountBar({ customer }) {
+  const t = useTranslations("quote");
   return (
     <p className="copy-sm mb-14 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-[.8rem] bg-[#f5f7fd] px-12 py-8 text-muted">
       <Icon name="user" className="size-14 text-[#b47f18]" />
       <span>
-        Booking as <strong className="text-navy">{customer.name}</strong> ({customer.email})
+        {t.rich("bookingAs", {
+          name: customer.name,
+          email: customer.email,
+          b: (chunks) => <strong className="text-navy">{chunks}</strong>,
+        })}
       </span>
       <Link
         href="/account"
-        className="ml-auto font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 hover:text-[#b47f18]"
+        className="ms-auto font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 hover:text-[#b47f18]"
       >
-        My account
+        {t("myAccount")}
       </Link>
     </p>
   );
 }
 
 export default function QuoteForm(props) {
+  const t = useTranslations("quote");
   const services = useCmsServices();
   const { status, customer } = useCustomer();
 
@@ -872,7 +909,7 @@ export default function QuoteForm(props) {
     return (
       <p className="copy-sm flex items-center justify-center gap-8 py-30 text-muted" role="status">
         <Icon name="clock" className="size-14" />
-        Loading your details…
+        {t("loading")}
       </p>
     );
   }

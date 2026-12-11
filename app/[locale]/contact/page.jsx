@@ -1,17 +1,19 @@
 import Image from "next/image";
-import Link from "next/link";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import map from "@/public/images/ksa-map.png";
 import supportPhoto from "@/public/images/contact-hero.png";
 import Icon from "@/components/Icon";
 import InquiryForm from "@/components/InquiryForm";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton, GoldBadge } from "@/components/ui";
-import { faqs, site } from "@/lib/site";
+import { Link } from "@/i18n/navigation";
+import { site } from "@/lib/site";
 
-export const metadata = {
-  title: "Contact Us",
-  description: `Questions about ${site.brand} cleaning and maintenance services in Saudi Arabia? Call, WhatsApp, email or send us a message.`,
-};
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("contact"), description: t("contactDescription", { brand: site.brand }) };
+}
 
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 const whatsappLink = `https://wa.me/${site.whatsapp}`;
@@ -22,12 +24,14 @@ const external = { target: "_blank", rel: "noopener noreferrer" };
 const navyIcon = "bg-linear-to-br from-[#15336f] to-navy-deep text-gold-light";
 const outlineGold = "border border-gold bg-gold/5 text-navy group-hover:bg-gold-grad";
 
+// title / value / action: messages ke "contactPage" ki keys
 const contacts = [
   {
     icon: "phoneCall",
-    title: "Call Us",
+    title: "callUs",
     value: site.phone,
-    action: "Call Now",
+    ltr: true,
+    action: "callNow",
     href: tel,
     card: "from-[#fff6de] to-white",
     iconBox: "bg-linear-to-b from-[#ffe089] to-[#f2bd45] text-navy-deep",
@@ -36,9 +40,9 @@ const contacts = [
   },
   {
     icon: "whatsapp",
-    title: "WhatsApp",
-    value: "Send us a message instantly on WhatsApp.",
-    action: "Start Chat",
+    title: "whatsapp",
+    valueKey: "whatsappValue",
+    action: "startChat",
     actionIcon: "whatsapp",
     href: whatsappLink,
     external: true,
@@ -49,10 +53,11 @@ const contacts = [
   },
   {
     icon: "mail",
-    title: "Email Us",
+    title: "emailUs",
     value: site.email,
+    ltr: true,
     valueClass: "desk:text-[length:max(.76rem,var(--min-text))]!", // lamba email ek line mein
-    action: "Send Email",
+    action: "sendEmail",
     actionIcon: "mail",
     href: `mailto:${site.email}`,
     card: "from-[#eef2fc] to-white",
@@ -62,9 +67,9 @@ const contacts = [
   },
   {
     icon: "pin",
-    title: "Visit Us",
+    title: "visitUs",
     value: site.address.join(", "),
-    action: "View on Map",
+    action: "viewOnMap",
     actionIcon: "map",
     href: mapLink,
     external: true,
@@ -79,22 +84,30 @@ const eyebrow =
   "flex items-center gap-10 text-(length:--min-text) font-bold tracking-[0.2em] text-[#9a6c14] uppercase";
 const goldText = "bg-linear-to-b from-[#e8b64a] to-[#b9821f] bg-clip-text text-transparent";
 
-export default function ContactPage() {
+export default async function ContactPage({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("contactPage");
+  const tc = await getTranslations("common");
+  const tf = await getTranslations("footer");
+  const faqs = (await getTranslations()).raw("faqs");
+  const features = t.raw("features");
+  const label = (key) => (key === "whatsapp" ? tc("whatsapp") : t(key));
   return (
     <>
       <ShowcaseHero
         photo
-        crumb="Contact"
-        title="Get in"
-        highlight="Touch"
-        text="Have a question about our services, prices or availability? Call, chat or send us a message and our team will get back to you."
+        crumb={t("crumb")}
+        title={t("title")}
+        highlight={t("highlight")}
+        text={t("text")}
         features={[
-          { icon: "headset", label: "Quick Response" },
-          { icon: "shield", label: "Reliable Support" },
-          { icon: "mail", label: "Email Support" },
+          { icon: "headset", label: features[0] },
+          { icon: "shield", label: features[1] },
+          { icon: "mail", label: features[2] },
         ]}
         image={supportPhoto}
-        imageAlt={`${site.brand} support team member with a headset`}
+        imageAlt={t("heroAlt", { brand: site.brand })}
         imageSizes="(min-width: 980px) 62vw, 100vw"
         imageClass="aspect-[4/3] sm:aspect-[1752/897] desk:top-0 desk:bottom-6 desk:w-[60%]"
         heightClass="desk:min-h-260"
@@ -113,7 +126,7 @@ export default function ContactPage() {
                 {/* Kone ka bada halka icon */}
                 <Icon
                   name={c.icon}
-                  className={`pointer-events-none absolute top-14 right-14 -z-10 size-54 transition duration-500 group-hover:scale-110 ${c.mark}`}
+                  className={`pointer-events-none absolute end-14 top-14 -z-10 size-54 transition duration-500 group-hover:scale-110 ${c.mark}`}
                 />
                 <span
                   className={`flex size-46 items-center justify-center rounded-[1rem] shadow-lg transition duration-300 group-hover:-rotate-6 ${c.iconBox}`}
@@ -121,16 +134,16 @@ export default function ContactPage() {
                   <Icon name={c.icon} className="size-26" />
                 </span>
                 <span className="mt-14 text-[1.35rem] font-bold text-navy desk:text-[max(1.15rem,var(--min-text))]">
-                  {c.title}
+                  {label(c.title)}
                 </span>
-                <span className={`copy-sm mt-3 mb-16 text-ink/85 [overflow-wrap:anywhere] ${c.valueClass ?? ""}`}>
-                  {c.value}
+                <span dir={c.ltr ? "ltr" : undefined} className={`copy-sm mt-3 mb-16 text-ink/85 [overflow-wrap:anywhere] ${c.ltr ? "rtl:text-right" : ""} ${c.valueClass ?? ""}`}>
+                  {c.valueKey ? t(c.valueKey) : c.value}
                 </span>
                 <span
                   className={`copy-sm mt-auto flex items-center justify-center gap-8 rounded-full px-12 py-6 font-semibold whitespace-nowrap desk:gap-5 desk:px-4 shadow-sm transition ${c.button}`}
                 >
                   {c.actionIcon && <Icon name={c.actionIcon} className="size-15 desk:size-13" />}
-                  {c.action}
+                  {label(c.action)}
                 </span>
               </a>
             </li>
@@ -144,39 +157,40 @@ export default function ContactPage() {
           <div className="p-20 desk:p-36">
             <p className={eyebrow}>
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
-              Send a Message
+              {t("sendMessage")}
             </p>
             <h2 className="mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.1rem]">
-              Ask Us <span className={goldText}>Anything</span>
+              {t("askUs")} <span className={goldText}>{t("anything")}</span>
             </h2>
             <p className="copy mt-8 mb-22 text-muted">
-              Questions about services, prices or your city? Write to us and we will reply by phone, WhatsApp or
-              email. To book a date and time, use the{" "}
-              <Link href="/book" className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3">
-                booking page
-              </Link>
-              .
+              {t.rich("formText", {
+                link: (chunks) => (
+                  <Link href="/book" className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3">
+                    {chunks}
+                  </Link>
+                ),
+              })}
             </p>
             <InquiryForm />
           </div>
 
           {/* Desktop par left mein, mobile par form ke neeche */}
           <aside className="relative isolate flex flex-col items-center overflow-hidden bg-linear-to-br from-[#0c2b66] via-[#08204f] to-navy-deep px-20 py-28 text-center text-white desk:order-first desk:p-34">
-            <span className="absolute -top-60 -left-60 -z-10 size-160 rounded-full bg-[#2b5fc4]/25 blur-3xl" />
-            <span className="absolute -right-50 -bottom-50 -z-10 size-150 rounded-full bg-gold/20 blur-3xl" />
+            <span className="absolute -start-60 -top-60 -z-10 size-160 rounded-full bg-[#2b5fc4]/25 blur-3xl" />
+            <span className="absolute -end-50 -bottom-50 -z-10 size-150 rounded-full bg-gold/20 blur-3xl" />
 
-            <GoldBadge icon="pin">Our Service Region</GoldBadge>
+            <GoldBadge icon="pin">{tc("ourServiceRegion")}</GoldBadge>
             <h2 className="title-section mt-12 font-bold">
-              Serving Across <span className="block text-gold-light">Saudi Arabia</span>
+              {tc("servingAcross")} <span className="block text-gold-light">{tc("saudiArabia")}</span>
             </h2>
             <p className="copy mt-8 max-w-280 text-white/85">
-              Cleaning workforce for homes, offices and businesses across the Kingdom.
+              {t("regionText")}
             </p>
 
             <div className="flex flex-1 items-center py-22">
               <Image
                 src={map}
-                alt="Map of Saudi Arabia with service locations"
+                alt={tc("ksaMapAlt")}
                 quality={90}
                 sizes="(min-width: 980px) 30vw, 90vw"
                 className="float h-auto w-full max-w-270 drop-shadow-[0_1rem_1.6rem_rgb(0_8_30/0.5)]"
@@ -195,10 +209,10 @@ export default function ContactPage() {
                 className="copy-sm mt-10 inline-flex items-center gap-6 font-semibold text-gold-light underline-offset-4 hover:underline"
               >
                 <Icon name="pin" className="size-12" />
-                Open in Google Maps
+                {t("openMaps")}
               </a>
               <p className="mt-12 border-t border-white/10 pt-10 text-(length:--min-text) text-white/60">
-                C.R. {site.cr} &nbsp;|&nbsp; VAT # {site.vat}
+                {tf("cr", { cr: site.cr })} &nbsp;|&nbsp; {tf("vat", { vat: site.vat })}
               </p>
             </div>
           </aside>
@@ -211,27 +225,27 @@ export default function ContactPage() {
           <div data-reveal="left" className="desk:sticky desk:top-70 desk:self-start">
             <p className={eyebrow}>
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
-              FAQ
+              {tc("faq")}
             </p>
             <h2 className="mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.1rem]">
-              Common <span className={goldText}>Questions</span>
+              {t("common")} <span className={goldText}>{t("questions")}</span>
             </h2>
-            <p className="copy mt-8 text-muted">Quick answers before you send your message.</p>
+            <p className="copy mt-8 text-muted">{t("quickAnswers")}</p>
 
             <div className="mt-20 rounded-[1.2rem] bg-linear-to-br from-[#0c2352] to-navy-deep p-22 text-white">
-              <h3 className="title-card font-bold">Still have a question?</h3>
-              <p className="copy-sm mt-6 text-white/80">Talk to us on WhatsApp or give us a call.</p>
+              <h3 className="title-card font-bold">{t("stillQuestion")}</h3>
+              <p className="copy-sm mt-6 text-white/80">{t("talkToUs")}</p>
               <div className="mt-16 flex flex-wrap gap-10">
                 <a href={whatsappLink} {...external} className={`${goldButton} ${buttonSize} gap-7!`}>
                   <Icon name="whatsapp" className="size-14" />
-                  WhatsApp
+                  {tc("whatsapp")}
                 </a>
                 <a
                   href={tel}
                   className={`${buttonSize} inline-flex items-center gap-7 rounded-[.5rem] border border-white/50 font-semibold whitespace-nowrap transition hover:bg-white/10`}
                 >
                   <Icon name="phone" className="size-12" />
-                  Call Us
+                  {tc("callUs")}
                 </a>
               </div>
             </div>
@@ -257,7 +271,7 @@ export default function ContactPage() {
                     <Icon name="plus" className="size-13" />
                   </span>
                 </summary>
-                <p className="copy-sm px-14 pb-16 text-muted desk:px-18 desk:pl-60">{f.a}</p>
+                <p className="copy-sm px-14 pb-16 text-muted desk:px-18 desk:ps-60">{f.a}</p>
               </details>
             ))}
           </div>

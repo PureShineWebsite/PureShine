@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useLocale } from "next-intl";
 import { services as defaultServices } from "@/lib/site";
 import { describeError } from "@/lib/booking";
+import { localizeServices } from "@/lib/localize";
 import { createSupabaseBrowserClient, uniqueChannel } from "@/lib/supabase/browser";
 
+// Services ki list (database se, live update), customer ki language mein
 export default function useCmsServices(enabled = true) {
+  const locale = useLocale();
   const [services, setServices] = useState(defaultServices);
 
   useEffect(() => {
@@ -50,5 +54,5 @@ export default function useCmsServices(enabled = true) {
     };
   }, [enabled]);
 
-  return services;
+  return useMemo(() => localizeServices(services, locale), [services, locale]);
 }

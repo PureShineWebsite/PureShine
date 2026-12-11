@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { navLinks, serviceCategory, serviceGroups, site } from "@/lib/site";
 import Icon from "./Icon";
+import LanguageSwitch from "./LanguageSwitch";
 import { Logo } from "./ui";
 import useCustomer from "./useCustomer";
 
-// Mobile sidebar: right side se slide hokar khulta hai
+// Mobile sidebar: right side se slide hokar khulta hai (Arabic mein left se)
 export default function MobileMenu({ open, pathname, onClose, services = [] }) {
+  const t = useTranslations();
   const [servicesOpen, setServicesOpen] = useState(pathname.startsWith("/services"));
   const closeButton = useRef(null);
   const { status, customer } = useCustomer();
@@ -50,7 +53,7 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Close menu overlay"
+        aria-label={t("mobileMenu.closeOverlay")}
         onClick={onClose}
         className={`absolute inset-0 size-full cursor-default bg-black/60 backdrop-blur-xs transition-opacity duration-300 motion-reduce:transition-none ${
           open ? "opacity-100" : "opacity-0"
@@ -60,19 +63,19 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
       <aside
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
-        className={`absolute inset-y-0 right-0 flex w-[85%] max-w-260 flex-col border-l-2 border-gold bg-linear-to-b from-[#0c2352] to-navy-deep shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
-          open ? "translate-x-0" : "translate-x-full"
+        aria-label={t("mobileMenu.menu")}
+        className={`absolute inset-y-0 end-0 flex w-[85%] max-w-260 flex-col border-s-2 border-gold bg-linear-to-b from-[#0c2352] to-navy-deep shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          open ? "translate-x-0" : "translate-x-full rtl:-translate-x-full"
         }`}
       >
         <div className="flex items-center justify-between gap-10 border-b border-white/10 px-16 py-14">
-          <Link href="/" aria-label={`${site.brand} home`} onClick={onClose}>
+          <Link href="/" aria-label={t("common.homeLink", { brand: site.brand })} onClick={onClose}>
             <Logo className="h-48" />
           </Link>
           <button
             ref={closeButton}
             type="button"
-            aria-label="Close menu"
+            aria-label={t("header.closeMenu")}
             onClick={onClose}
             className="flex size-30 shrink-0 items-center justify-center rounded-[.7rem] border border-white/20 bg-white/5 transition hover:border-gold hover:text-gold-light"
           >
@@ -80,7 +83,7 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
           </button>
         </div>
 
-        <nav aria-label="Mobile" className="flex-1 overflow-y-auto overscroll-contain px-12 py-14">
+        <nav aria-label={t("common.navMobile")} className="flex-1 overflow-y-auto overscroll-contain px-12 py-14">
           <ul className="grid gap-4">
             {navLinks.map((link, i) => {
               const active = isActive(link.href);
@@ -90,11 +93,11 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
                   // Link ek-ek karke andar aate hain
                   style={{ transitionDelay: open ? `${120 + i * 50}ms` : "0ms" }}
                   className={`transition duration-300 motion-reduce:transition-none ${
-                    open ? "translate-x-0 opacity-100" : "translate-x-24 opacity-0"
+                    open ? "translate-x-0 opacity-100" : "translate-x-24 opacity-0 rtl:-translate-x-24"
                   }`}
                 >
                   <div
-                    className={`flex items-center rounded-[.8rem] border-l-3 transition ${
+                    className={`flex items-center rounded-[.8rem] border-s-3 transition ${
                       active ? "border-gold bg-white/10" : "border-transparent"
                     }`}
                   >
@@ -105,12 +108,12 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
                       className="flex flex-1 items-center gap-10 px-10 py-9 text-[1.05rem] font-semibold"
                     >
                       <Icon name={link.icon} className={`size-17 ${active ? "text-gold-light" : "text-white/60"}`} />
-                      {link.label}
+                      {t(`nav.${link.key}`)}
                     </Link>
                     {link.dropdown && (
                       <button
                         type="button"
-                        aria-label="Show services"
+                        aria-label={t("mobileMenu.showServices")}
                         aria-expanded={servicesOpen}
                         onClick={() => setServicesOpen(!servicesOpen)}
                         className="px-14 py-10 text-gold-light"
@@ -123,7 +126,7 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
                     )}
                   </div>
                   {link.dropdown && servicesOpen && (
-                    <ul className="mt-4 ml-18 grid gap-2 border-l border-white/15 pl-8">
+                    <ul className="mt-4 ms-18 grid gap-2 border-s border-white/15 ps-8">
                       {serviceGroups.flatMap((group) => {
                         const items = services.filter((s) => serviceCategory(s) === group.key);
                         if (!items.length) return [];
@@ -132,7 +135,7 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
                             key={`group-${group.key}`}
                             className="px-8 pt-8 pb-2 text-[.72rem] font-bold tracking-[0.15em] text-gold-light/80 uppercase"
                           >
-                            {group.short}
+                            {t(`groups.${group.key}.short`)}
                           </li>,
                           ...items.map((s) => {
                             const current = pathname === `/services/${s.slug}`;
@@ -173,11 +176,11 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
             <Icon name="user" className="size-15 text-gold-light" />
             {signedIn ? (
               <span className="truncate">
-                <span className="font-medium text-white/70">My account · </span>
+                <span className="font-medium text-white/70">{t("mobileMenu.myAccount")}</span>
                 {customer.name.split(" ")[0]}
               </span>
             ) : (
-              "Sign in / Create account"
+              t("mobileMenu.signInOrCreate")
             )}
           </Link>
           <a
@@ -185,7 +188,7 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
             className="flex items-center justify-center gap-6 rounded-full border border-white/30 py-9 text-[.95rem] font-semibold"
           >
             <Icon name="phone" className="size-13 text-gold-light" />
-            Call Us
+            {t("common.callUs")}
           </a>
           <a
             href={`https://wa.me/${site.whatsapp}`}
@@ -194,8 +197,12 @@ export default function MobileMenu({ open, pathname, onClose, services = [] }) {
             className="flex items-center justify-center gap-7 rounded-full bg-[#1da851] py-9 text-[.95rem] font-semibold text-white shadow-md transition hover:bg-[#178a42]"
           >
             <Icon name="whatsapp" className="size-16" />
-            WhatsApp
+            {t("common.whatsapp")}
           </a>
+          <LanguageSwitch
+            onSwitch={onClose}
+            className="col-span-2 justify-center rounded-full border border-white/20 py-9 text-[.95rem] hover:border-gold"
+          />
         </div>
       </aside>
     </div>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { navLinks, serviceCategory, serviceGroups, services, site } from "@/lib/site";
 import AreaPicker from "./AreaPicker";
 import Icon from "./Icon";
+import LanguageSwitch from "./LanguageSwitch";
 import MobileMenu from "./MobileMenu";
 import { goldButton, Logo } from "./ui";
 import useCustomer from "./useCustomer";
@@ -44,6 +45,7 @@ function DropdownItem({ service: s, pathname, onSelect }) {
 
 // Header ki poori chaudai wala menu: Cleaning ek column, Maintenance do columns mein
 function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
+  const t = useTranslations();
   const groups = serviceGroups
     .map((group) => ({ ...group, items: serviceItems.filter((s) => serviceCategory(s) === group.key) }))
     .filter((group) => group.items.length);
@@ -67,10 +69,10 @@ function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
             }`}
           >
             {groups.map((group, g) => (
-              <div key={group.key} className={`min-w-0 ${g > 0 ? "border-l border-navy/8 pl-14" : ""}`}>
+              <div key={group.key} className={`min-w-0 ${g > 0 ? "border-s border-navy/8 ps-14" : ""}`}>
                 {twoGroups && (
                   <p className="px-6 pb-4 text-(length:--min-text) font-bold tracking-[0.15em] text-[#9a6c14] uppercase">
-                    {group.label}
+                    {t(`groups.${group.key}.label`)}
                   </p>
                 )}
                 <ul
@@ -90,7 +92,7 @@ function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
             onClick={onSelect}
             className="flex shrink-0 items-center justify-center gap-6 bg-navy py-8 text-[max(calc(var(--spacing)*8),13.5px)] font-semibold text-white transition hover:bg-navy-deep hover:text-gold-light"
           >
-            View all services
+            {t("header.viewAllServices")}
           </Link>
         </div>
       </div>
@@ -99,6 +101,7 @@ function ServicesDropdown({ pathname, onSelect, services: serviceItems }) {
 }
 
 export default function Header({ serviceItems = services }) {
+  const t = useTranslations();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -142,7 +145,7 @@ export default function Header({ serviceItems = services }) {
             <div className="hidden shrink-0 items-center gap-16 text-[max(.72rem,12px)] desk:flex">
               <a href={tel} className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light">
                 <Icon name="phone" className="size-12 text-gold-light" />
-                {site.phone}
+                <span dir="ltr">{site.phone}</span>
               </a>
               <a
                 href={`https://wa.me/${site.whatsapp}`}
@@ -151,12 +154,13 @@ export default function Header({ serviceItems = services }) {
                 className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light"
               >
                 <Icon name="whatsapp" className="size-12 text-[#3ddc84]" />
-                WhatsApp
+                {t("common.whatsapp")}
               </a>
               <Link href="/account" className="flex items-center gap-6 font-semibold text-white/85 transition hover:text-gold-light">
                 <Icon name="clipboard" className="size-12 text-gold-light" />
-                My bookings
+                {t("header.myBookings")}
               </Link>
+              <LanguageSwitch className="text-white/85 hover:text-gold-light" />
             </div>
           </div>
         </div>
@@ -173,11 +177,11 @@ export default function Header({ serviceItems = services }) {
             scrolled ? "desk:h-46" : "desk:h-54"
           }`}
         >
-          <Link href="/" aria-label={`${site.brand} home`} className="shrink-0 transition hover:scale-105">
+          <Link href="/" aria-label={t("common.homeLink", { brand: site.brand })} className="shrink-0 transition hover:scale-105">
             <Logo preload className={`h-48 transition-all duration-300 max-[359px]:h-40 ${scrolled ? "desk:h-40" : "desk:h-48"}`} />
           </Link>
 
-          <nav aria-label="Main" className="hidden desk:block">
+          <nav aria-label={t("common.navMain")} className="hidden desk:block">
             <ul className="flex items-center gap-2 rounded-full border border-white/12 bg-white/6 p-3">
               {navLinks.map((link) => {
                 const active = isActive(link.href);
@@ -198,7 +202,7 @@ export default function Header({ serviceItems = services }) {
                           : "text-white/90 hover:bg-white/10 hover:text-gold-light"
                       }`}
                     >
-                      {link.label}
+                      {t(`nav.${link.key}`)}
                       {link.dropdown && (
                         <Icon name="chevron" className="size-8 transition-transform duration-300 group-hover:rotate-180" />
                       )}
@@ -218,17 +222,19 @@ export default function Header({ serviceItems = services }) {
             {!showTopBar && (
               <a
                 href={tel}
-                aria-label={`Call us: ${site.phone}`}
+                aria-label={t("header.callUsAria", { phone: site.phone })}
                 title={site.phone}
                 className="hidden size-28 items-center justify-center rounded-full border border-gold/60 text-gold-light transition hover:bg-gold hover:text-navy-deep desk:flex"
               >
                 <Icon name="phone" className="size-13" />
               </a>
             )}
+            {/* Top bar band ho to language toggle yahan (desktop) */}
+            {!showTopBar && <LanguageSwitch className="hidden text-[max(.8rem,13.5px)] text-white/90 hover:text-gold-light desk:flex" />}
             {/* Customer account: login ho to naam, warna Sign in */}
             <Link
               href={accountHref}
-              aria-label={signedIn ? `My account (${customer.name})` : "Sign in"}
+              aria-label={signedIn ? t("header.myAccountAria", { name: customer.name }) : t("header.signIn")}
               aria-current={pathname === "/account" ? "page" : undefined}
               className={`group/acc flex items-center gap-6 transition ${status === "loading" ? "opacity-0" : "opacity-100"}`}
             >
@@ -236,19 +242,19 @@ export default function Header({ serviceItems = services }) {
                 <Icon name="user" className="size-13" />
               </span>
               <span className="hidden max-w-90 truncate text-[max(.8rem,13.5px)] font-semibold whitespace-nowrap transition group-hover/acc:text-gold-light desk:block">
-                {signedIn ? customer.name.split(" ")[0] : "Sign in"}
+                {signedIn ? customer.name.split(" ")[0] : t("header.signIn")}
               </span>
             </Link>
             <Link
               href="/book"
               className={`${goldButton} relative shrink-0 gap-5! whitespace-nowrap overflow-hidden rounded-full! px-12 py-7 max-[359px]:px-8 text-[max(.95rem,13.5px)] after:absolute after:inset-y-0 after:-left-1/2 after:w-1/3 after:-skew-x-12 after:bg-white/50 after:transition-all after:duration-700 hover:after:left-[130%] desk:py-6 desk:text-[max(.8rem,13.5px)]`}
             >
-              Book Now
+              {t("common.bookNow")}
             </Link>
             <button
               type="button"
               className="relative flex size-30 items-center justify-center rounded-[.7rem] border border-white/20 bg-white/5 desk:hidden"
-              aria-label={open ? "Close menu" : "Open menu"}
+              aria-label={open ? t("header.closeMenu") : t("header.openMenu")}
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen(!open)}

@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 // Booking form tak le jata hai aur service / staff type pehle se select kar deta hai.
 // Isi page par form ho to wahi scroll hota hai, warna /book khulta hai.
+// service: service ka slug (purane links mein title bhi chalta hai)
 export default function RequestLink({ service, staffType, plan, option, className, children }) {
   const params = new URLSearchParams();
   if (service) params.set("service", service);

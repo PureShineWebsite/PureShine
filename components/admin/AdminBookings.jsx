@@ -24,13 +24,14 @@ import AdminBookingSettings from "./AdminBookingSettings";
 import useAdminWorkers from "./useAdminWorkers";
 
 // Admin ka Bookings section: website aur phone se aayi bookings, time ke saath.
-// Views: Today, Tomorrow (reminders), Upcoming, Week (calendar), All, Reports.
+// Views: Today, Tomorrow (reminders), Upcoming, Overdue (date nikal gayi, kaam band nahi hua), Week (calendar), All, Reports.
 // Har booking par worker assign, time badalna, WhatsApp buttons.
 
 const views = [
   { id: "today", label: "Today" },
   { id: "tomorrow", label: "Tomorrow" },
   { id: "upcoming", label: "Upcoming" },
+  { id: "overdue", label: "Overdue" },
   { id: "week", label: "Week" },
   { id: "all", label: "All" },
   { id: "reports", label: "Reports" },
@@ -798,12 +799,16 @@ export default function AdminBookings({ supabase, services = [], initialView, in
 
   const dayList = (date) => filtered.filter((b) => b.booking_date === date).sort(byTime);
   const upcomingList = filtered.filter((b) => b.booking_date && b.booking_date >= today).sort(byTime);
+  // Date nikal gayi par booking abhi bhi New / Confirmed: admin ko Complete, Cancel ya Reschedule karni hai
+  const isOverdue = (b) => b.booking_date && b.booking_date < today && (b.status === "New" || b.status === "Confirmed");
+  const overdueList = filtered.filter(isOverdue).sort(byTime);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const counts = {
     today: bookings.filter((b) => b.booking_date === today && b.status !== "Cancelled").length,
     newOnes: bookings.filter((b) => b.status === "New").length,
     unassigned: bookings.filter((b) => b.booking_date >= today && b.status !== "Cancelled" && !b.worker_id).length,
     upcoming: bookings.filter((b) => b.booking_date && b.booking_date >= today && b.status !== "Cancelled").length,
+    overdue: bookings.filter(isOverdue).length,
   };
   const selected = bookings.find((b) => b.id === selectedId);
 
@@ -908,12 +913,15 @@ export default function AdminBookings({ supabase, services = [], initialView, in
     />
   );
 
-  const upcomingGroups = upcomingList.reduce((groups, booking) => {
-    const last = groups[groups.length - 1];
-    if (last?.date === booking.booking_date) last.items.push(booking);
-    else groups.push({ date: booking.booking_date, items: [booking] });
-    return groups;
-  }, []);
+  const groupByDate = (list) =>
+    list.reduce((groups, booking) => {
+      const last = groups[groups.length - 1];
+      if (last?.date === booking.booking_date) last.items.push(booking);
+      else groups.push({ date: booking.booking_date, items: [booking] });
+      return groups;
+    }, []);
+  const upcomingGroups = groupByDate(upcomingList);
+  const overdueGroups = groupByDate(overdueList);
 
   const dayView = (date, emptyText) => {
     const list = dayList(date);
@@ -959,6 +967,7 @@ export default function AdminBookings({ supabase, services = [], initialView, in
         <li className={counts.newOnes ? "is-attention" : ""}><strong>{counts.newOnes}</strong><span>Waiting for confirmation</span></li>
         <li className={counts.unassigned ? "is-attention" : ""}><strong>{counts.unassigned}</strong><span>No worker assigned</span></li>
         <li><strong>{counts.upcoming}</strong><span>Upcoming</span></li>
+        <li className={counts.overdue ? "is-attention" : ""}><strong>{counts.overdue}</strong><span>Overdue</span></li>
       </ul>
 
       {panel === "settings" && <AdminBookingSettings supabase={supabase} settings={settings} onSaved={setSettings} />}
@@ -988,6 +997,7 @@ export default function AdminBookings({ supabase, services = [], initialView, in
               onClick={() => setView(item.id)}
             >
               {item.label}
+              {item.id === "overdue" && counts.overdue > 0 ? ` (${counts.overdue})` : ""}
             </button>
           ))}
         </div>
@@ -1050,6 +1060,25 @@ export default function AdminBookings({ supabase, services = [], initialView, in
         ) : (
           <p className="admin-empty-state">No upcoming bookings.</p>
         )
+      ) : view === "overdue" ? (
+        <>
+          <p className="admin-help">
+            Bookings whose date has passed but are still New or Confirmed. Mark each one Completed or Cancelled, or reschedule it.
+          </p>
+          {overdueGroups.length ? (
+            overdueGroups.map((group) => (
+              <section key={group.date} className="admin-booking-day">
+                <h3>
+                  {longDate(group.date)}
+                  <span>{group.items.length} {group.items.length === 1 ? "booking" : "bookings"}</span>
+                </h3>
+                <div className="admin-inquiry-list">{group.items.map(card)}</div>
+              </section>
+            ))
+          ) : (
+            <p className="admin-empty-state">No overdue bookings.</p>
+          )}
+        </>
       ) : view === "week" ? (
         <>
           <div className="admin-booking-week-nav">

@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Icon from "./Icon";
 import PhotoSlot from "./PhotoSlot";
 import PriceTag from "./PriceTag";
@@ -7,6 +8,7 @@ import { buttonSize, goldButton, outlineButton } from "./ui";
 
 // Services page par ek service ka bada card. flipped: photo right side mein
 export default function ServiceShowcase({ service, number, flipped = false }) {
+  const t = useTranslations();
   return (
     <article
       className={`group card-shadow grid overflow-hidden rounded-[1.6rem] border border-navy/5 bg-white transition-shadow duration-300 hover:shadow-2xl ${
@@ -29,7 +31,7 @@ export default function ServiceShowcase({ service, number, flipped = false }) {
         {/* Service number */}
         <span
           className={`absolute top-14 flex size-46 items-center justify-center rounded-[1rem] border border-gold/70 bg-navy-deep/85 text-[1.25rem] font-bold text-gold-light shadow-lg backdrop-blur-sm ${
-            flipped ? "right-14" : "left-14"
+            flipped ? "end-14" : "start-14"
           }`}
         >
           {number}
@@ -39,8 +41,8 @@ export default function ServiceShowcase({ service, number, flipped = false }) {
         <svg
           viewBox="0 0 40 300"
           preserveAspectRatio="none"
-          className={`pointer-events-none absolute inset-y-0 hidden h-full w-40 desk:block ${
-            flipped ? "left-0 -scale-x-100" : "right-0"
+          className={`rtl-mirror pointer-events-none absolute inset-y-0 hidden h-full w-40 desk:block ${
+            flipped ? "start-0 -scale-x-100" : "end-0"
           }`}
           aria-hidden="true"
         >
@@ -60,8 +62,8 @@ export default function ServiceShowcase({ service, number, flipped = false }) {
         <svg
           viewBox="0 0 200 80"
           preserveAspectRatio="none"
-          className={`pointer-events-none absolute right-0 bottom-0 -z-10 h-60 w-1/2 ${
-            flipped ? "desk:right-auto desk:left-0 desk:-scale-x-100" : ""
+          className={`rtl-mirror pointer-events-none absolute end-0 bottom-0 -z-10 h-60 w-1/2 ${
+            flipped ? "desk:end-auto desk:start-0 desk:-scale-x-100" : ""
           }`}
           aria-hidden="true"
         >
@@ -97,7 +99,7 @@ export default function ServiceShowcase({ service, number, flipped = false }) {
         </ul>
 
         <div className="mt-14 flex flex-wrap items-center gap-6">
-          <span className="copy-sm mr-4 font-bold text-navy">Ideal for:</span>
+          <span className="copy-sm me-4 font-bold text-navy">{t("showcase.idealFor")}</span>
           {service.idealFor.map((place) => (
             <span key={place} className="copy-sm rounded-full bg-navy/6 px-12 py-1 font-medium text-navy">
               {place}
@@ -106,16 +108,16 @@ export default function ServiceShowcase({ service, number, flipped = false }) {
         </div>
 
         <div className="mt-18 flex flex-wrap gap-12">
-          <RequestLink service={service.title} className={`${goldButton} ${buttonSize} gap-8! rounded-full! px-22!`}>
+          <RequestLink service={service.slug} className={`${goldButton} ${buttonSize} gap-8! rounded-full! px-22!`}>
             <Icon name="calendar" className="size-14" />
-            Request Service
+            {t("common.requestService")}
           </RequestLink>
           <Link
             href={`/services/${service.slug}`}
             className={`${outlineButton} ${buttonSize} gap-8! rounded-full! bg-white px-22!`}
           >
             <Icon name="eye" className="size-15" />
-            View Details
+            {t("showcase.viewDetails")}
           </Link>
         </div>
       </div>

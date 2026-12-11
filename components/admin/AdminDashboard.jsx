@@ -18,6 +18,21 @@ import { AdminField, AdminLinesField } from "@/components/admin/AdminField";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { serviceCategory, serviceGroups } from "@/lib/site";
 import { cleanPriceOptions, priceOptionsError } from "@/lib/pricing";
+import { aboutAr, servicesAr, statsAr, teamPageAr, teamProfilesAr } from "@/lib/content-ar";
+
+// Arabic version of a CMS row's text lives in its "ar" object (migration 018).
+// Empty Arabic field = the website shows the built-in Arabic text (if the English is unchanged) or the English.
+const withAr = (row, field, value) => ({ ar: { ...(row?.ar ?? {}), [field]: value } });
+
+function ArabicSection({ children }) {
+  return (
+    <div className="admin-arabic">
+      <h3>Arabic (العربية)</h3>
+      <p>Shown on the Arabic site (/ar). Leave a field empty to use the built-in Arabic text, or the English text if you changed it.</p>
+      {children}
+    </div>
+  );
+}
 
 const navigationGroups = [
   {
@@ -1038,6 +1053,23 @@ export default function AdminDashboard() {
                   value={content.banner.description}
                   onChange={(value) => updateBanner({ description: value })}
                 />
+                <ArabicSection>
+                  <AdminField
+                    label="Headline (Arabic)"
+                    multiline
+                    rows={3}
+                    dir="rtl"
+                    value={content.banner.ar?.headline}
+                    onChange={(value) => updateBanner(withAr(content.banner, "headline", value))}
+                  />
+                  <AdminField
+                    label="Description (Arabic)"
+                    multiline
+                    dir="rtl"
+                    value={content.banner.ar?.description}
+                    onChange={(value) => updateBanner(withAr(content.banner, "description", value))}
+                  />
+                </ArabicSection>
               </section>
               <section className="admin-section">
                 <h2>Banner images</h2>
@@ -1132,6 +1164,10 @@ export default function AdminDashboard() {
                 <h2>Homepage About section</h2>
                 <AdminField label="Heading" value={content.about.homepage_title} onChange={(value) => updateAbout({ homepage_title: value })} />
                 <AdminField label="Description" multiline value={content.about.homepage_body} onChange={(value) => updateAbout({ homepage_body: value })} />
+                <ArabicSection>
+                  <AdminField label="Heading (Arabic)" dir="rtl" placeholder={aboutAr.homepage_title} value={content.about.ar?.homepage_title} onChange={(value) => updateAbout(withAr(content.about, "homepage_title", value))} />
+                  <AdminField label="Description (Arabic)" multiline dir="rtl" placeholder={aboutAr.homepage_body} value={content.about.ar?.homepage_body} onChange={(value) => updateAbout(withAr(content.about, "homepage_body", value))} />
+                </ArabicSection>
               </section>
               <section className="admin-section">
                 <h2>About Us page</h2>
@@ -1147,6 +1183,22 @@ export default function AdminDashboard() {
                   onChange={(intro_paragraphs) => updateAbout({ intro_paragraphs })}
                   rows={6}
                 />
+                <ArabicSection>
+                  <div className="admin-field-grid">
+                    <AdminField label="Hero title (Arabic)" dir="rtl" placeholder={aboutAr.hero_title} value={content.about.ar?.hero_title} onChange={(value) => updateAbout(withAr(content.about, "hero_title", value))} />
+                    <AdminField label="Hero highlight (Arabic)" dir="rtl" placeholder={aboutAr.hero_highlight} value={content.about.ar?.hero_highlight} onChange={(value) => updateAbout(withAr(content.about, "hero_highlight", value))} />
+                  </div>
+                  <AdminField label="Hero description (Arabic)" multiline dir="rtl" placeholder={aboutAr.hero_body} value={content.about.ar?.hero_body} onChange={(value) => updateAbout(withAr(content.about, "hero_body", value))} />
+                  <AdminField label="Section heading (Arabic)" dir="rtl" placeholder={aboutAr.intro_heading} value={content.about.ar?.intro_heading} onChange={(value) => updateAbout(withAr(content.about, "intro_heading", value))} />
+                  <AdminLinesField
+                    label="Section paragraphs (Arabic)"
+                    dir="rtl"
+                    rows={6}
+                    placeholder={aboutAr.intro_paragraphs}
+                    values={content.about.ar?.intro_paragraphs}
+                    onChange={(value) => updateAbout(withAr(content.about, "intro_paragraphs", value))}
+                  />
+                </ArabicSection>
                 <div className="admin-image-grid">
                   <AdminImageField
                     label="About hero image"
@@ -1176,6 +1228,20 @@ export default function AdminDashboard() {
                         label="Supporting text"
                         value={stat.bottom_text}
                         onChange={(bottom_text) => updateRecord("stats", stat, { bottom_text }, "id")}
+                      />
+                      <AdminField
+                        label={`Stat ${index + 1} (Arabic)`}
+                        dir="rtl"
+                        placeholder={statsAr[`${stat.top_text}|${stat.bottom_text}`]?.top_text}
+                        value={stat.ar?.top_text}
+                        onChange={(value) => updateRecord("stats", stat, withAr(stat, "top_text", value), "id")}
+                      />
+                      <AdminField
+                        label="Supporting text (Arabic)"
+                        dir="rtl"
+                        placeholder={statsAr[`${stat.top_text}|${stat.bottom_text}`]?.bottom_text}
+                        value={stat.ar?.bottom_text}
+                        onChange={(value) => updateRecord("stats", stat, withAr(stat, "bottom_text", value), "id")}
                       />
                     </div>
                   ))}
@@ -1293,6 +1359,13 @@ export default function AdminDashboard() {
                     <AdminField label="Service page introduction" required multiline value={selectedService.intro} onChange={(intro) => updateSelectedService({ intro })} />
                     <AdminLinesField label="What's included" values={selectedService.includes} onChange={(includes) => updateSelectedService({ includes })} />
                     <AdminLinesField label="Suitable places" values={selectedService.ideal_for} onChange={(ideal_for) => updateSelectedService({ ideal_for })} rows={4} />
+                    <ArabicSection>
+                      <AdminField label="Service title (Arabic)" dir="rtl" placeholder={servicesAr[selectedService.slug]?.title} value={selectedService.ar?.title} onChange={(value) => updateSelectedService(withAr(selectedService, "title", value))} />
+                      <AdminField label="Card description (Arabic)" multiline dir="rtl" placeholder={servicesAr[selectedService.slug]?.text} value={selectedService.ar?.text} onChange={(value) => updateSelectedService(withAr(selectedService, "text", value))} />
+                      <AdminField label="Service page introduction (Arabic)" multiline dir="rtl" placeholder={servicesAr[selectedService.slug]?.intro} value={selectedService.ar?.intro} onChange={(value) => updateSelectedService(withAr(selectedService, "intro", value))} />
+                      <AdminLinesField label="What's included (Arabic)" dir="rtl" placeholder={servicesAr[selectedService.slug]?.includes} values={selectedService.ar?.includes} onChange={(value) => updateSelectedService(withAr(selectedService, "includes", value))} />
+                      <AdminLinesField label="Suitable places (Arabic)" dir="rtl" rows={4} placeholder={servicesAr[selectedService.slug]?.ideal_for} values={selectedService.ar?.ideal_for} onChange={(value) => updateSelectedService(withAr(selectedService, "ideal_for", value))} />
+                    </ArabicSection>
                     <AdminField label="Service page image focal point" value={selectedService.hero_position} onChange={(hero_position) => updateSelectedService({ hero_position })} />
                     <p className="admin-help">Use a CSS position such as “center 60%” to adjust the service page image crop.</p>
                   </section>
@@ -1430,6 +1503,15 @@ export default function AdminDashboard() {
                 <AdminField label="Hero description" multiline value={content.teamPage.description} onChange={(value) => updateTeamPage({ description: value })} />
                 <AdminField label="Section heading" value={content.teamPage.intro_heading} onChange={(value) => updateTeamPage({ intro_heading: value })} />
                 <AdminLinesField label="Section paragraphs" values={content.teamPage.intro_paragraphs} onChange={(intro_paragraphs) => updateTeamPage({ intro_paragraphs })} />
+                <ArabicSection>
+                  <div className="admin-field-grid">
+                    <AdminField label="Hero title (Arabic)" dir="rtl" placeholder={teamPageAr.title} value={content.teamPage.ar?.title} onChange={(value) => updateTeamPage(withAr(content.teamPage, "title", value))} />
+                    <AdminField label="Hero highlight (Arabic)" dir="rtl" placeholder={teamPageAr.highlight} value={content.teamPage.ar?.highlight} onChange={(value) => updateTeamPage(withAr(content.teamPage, "highlight", value))} />
+                  </div>
+                  <AdminField label="Hero description (Arabic)" multiline dir="rtl" placeholder={teamPageAr.description} value={content.teamPage.ar?.description} onChange={(value) => updateTeamPage(withAr(content.teamPage, "description", value))} />
+                  <AdminField label="Section heading (Arabic)" dir="rtl" placeholder={teamPageAr.intro_heading} value={content.teamPage.ar?.intro_heading} onChange={(value) => updateTeamPage(withAr(content.teamPage, "intro_heading", value))} />
+                  <AdminLinesField label="Section paragraphs (Arabic)" dir="rtl" placeholder={teamPageAr.intro_paragraphs} values={content.teamPage.ar?.intro_paragraphs} onChange={(value) => updateTeamPage(withAr(content.teamPage, "intro_paragraphs", value))} />
+                </ArabicSection>
                 <AdminImageField
                   label="Team page banner image"
                   value={content.teamPage.hero_image_url}
@@ -1450,6 +1532,11 @@ export default function AdminDashboard() {
                 <AdminField label="Profile title" value={selectedTeamMember.title} onChange={(title) => updateRecord("team", selectedTeamMember, { title }, "key")} />
                 <AdminField label="Profile description" multiline value={selectedTeamMember.text} onChange={(text) => updateRecord("team", selectedTeamMember, { text }, "key")} />
                 <AdminLinesField label="Profile highlights" values={selectedTeamMember.points} onChange={(points) => updateRecord("team", selectedTeamMember, { points }, "key")} />
+                <ArabicSection>
+                  <AdminField label="Profile title (Arabic)" dir="rtl" placeholder={teamProfilesAr[selectedTeamMember.key]?.title} value={selectedTeamMember.ar?.title} onChange={(value) => updateRecord("team", selectedTeamMember, withAr(selectedTeamMember, "title", value), "key")} />
+                  <AdminField label="Profile description (Arabic)" multiline dir="rtl" placeholder={teamProfilesAr[selectedTeamMember.key]?.text} value={selectedTeamMember.ar?.text} onChange={(value) => updateRecord("team", selectedTeamMember, withAr(selectedTeamMember, "text", value), "key")} />
+                  <AdminLinesField label="Profile highlights (Arabic)" dir="rtl" placeholder={teamProfilesAr[selectedTeamMember.key]?.points} values={selectedTeamMember.ar?.points} onChange={(value) => updateRecord("team", selectedTeamMember, withAr(selectedTeamMember, "points", value), "key")} />
+                </ArabicSection>
                 <div className="admin-image-grid">
                   <AdminImageField
                     label="Profile photo"

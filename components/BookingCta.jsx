@@ -1,28 +1,21 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { site } from "@/lib/site";
 import Icon from "./Icon";
 import { GoldBadge, goldButton } from "./ui";
 
 // Home page ke neeche: booking ka bada CTA. Form ab alag /book page par hai.
 
-const perks = [
-  { icon: "shield", label: ["Verified Staff"] },
-  { icon: "users", label: ["Trained &", "Professional"] },
-  { icon: "bolt", label: ["Quick Response"] },
-];
-
-const steps = [
-  { icon: "clipboard", text: "Choose a service" },
-  { icon: "calendar", text: "Pick date & time slot" },
-  { icon: "check", text: "We confirm on WhatsApp" },
-];
+// Text messages ke "bookingCta" mein (isi order mein)
+const perkIcons = ["shield", "users", "bolt"];
+const stepIcons = ["clipboard", "calendar", "check"];
 
 // Halka jhaadu
 function Broom() {
   return (
     <svg
       viewBox="0 0 80 96"
-      className="pointer-events-none absolute top-1/2 right-0 -z-10 hidden w-70 -translate-y-1/3 text-white/15 desk:block"
+      className="pointer-events-none absolute end-0 top-1/2 -z-10 hidden w-70 -translate-y-1/3 text-white/15 desk:block"
       aria-hidden="true"
     >
       <g fill="currentColor">
@@ -35,27 +28,31 @@ function Broom() {
 }
 
 export default function BookingCta() {
+  const t = useTranslations("bookingCta");
+  const tc = useTranslations("common");
+  const perks = t.raw("perks").map((label, i) => ({ label, icon: perkIcons[i] }));
+  const steps = t.raw("steps").map((text, i) => ({ text, icon: stepIcons[i] }));
   return (
     <section id="book" className="wrap pt-24 pb-40 desk:pt-26">
-      <div className="card-shadow relative isolate grid gap-26 overflow-hidden rounded-[1.6rem] bg-linear-to-br from-[#0c2b66] via-[#08204f] to-navy-deep px-18 py-24 text-white desk:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] desk:items-center desk:gap-x-40 desk:py-30 desk:pr-30 desk:pl-34">
+      <div className="card-shadow relative isolate grid gap-26 overflow-hidden rounded-[1.6rem] bg-linear-to-br from-[#0c2b66] via-[#08204f] to-navy-deep px-18 py-24 text-white desk:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] desk:items-center desk:gap-x-40 desk:py-30 desk:ps-34 desk:pe-30">
         <div data-reveal="left" className="relative">
           <Broom />
-          <GoldBadge icon="calendar">Online Booking</GoldBadge>
+          <GoldBadge icon="calendar">{t("badge")}</GoldBadge>
           <h2 className="mt-12 text-[1.85rem] leading-[1.22] font-bold text-balance desk:text-[clamp(1.6rem,2.3vw,1.9rem)]">
-            Book{" "}
+            {t("book")}{" "}
             <span className="bg-linear-to-b from-[#ffe39a] via-[#f4c85f] to-[#d6992f] bg-clip-text text-transparent">
-              Cleaning or Repairs
+              {t("highlight")}
             </span>
             <br />
-            at Your Time
+            {t("atYourTime")}
           </h2>
           <p className="copy mt-10 max-w-250 text-white/85">
-            Cleaners, technicians and laundry staff across Saudi Arabia. Book online in under a minute.
+            {t("text")}
           </p>
 
-          <ul className="mt-20 flex flex-wrap items-center gap-x-18 gap-y-12 desk:gap-x-0 desk:divide-x desk:divide-white/20">
+          <ul className="mt-20 flex flex-wrap items-center gap-x-18 gap-y-12 desk:gap-x-0 desk:divide-x desk:divide-white/20 rtl:desk:divide-x-reverse">
             {perks.map((p) => (
-              <li key={p.icon} className="flex items-center gap-8 desk:px-12 desk:first:pl-0">
+              <li key={p.icon} className="flex items-center gap-8 desk:px-12 desk:first:ps-0">
                 <Icon name={p.icon} className="size-28 text-gold-light" />
                 <span className="copy-sm leading-tight font-semibold">
                   {p.label[0]}
@@ -77,7 +74,7 @@ export default function BookingCta() {
         >
           {/* Upar ki gold patti */}
           <span className="absolute inset-x-0 top-0 h-5 bg-gold-grad" />
-          <h3 className="title-card font-bold text-navy">Book in 3 easy steps</h3>
+          <h3 className="title-card font-bold text-navy">{t("stepsTitle")}</h3>
           <ol className="mt-14 grid gap-10">
             {steps.map((s, i) => (
               <li key={s.text} className="flex items-center gap-12 rounded-[.9rem] bg-[#f5f7fd] px-12 py-10">
@@ -95,7 +92,7 @@ export default function BookingCta() {
             href="/book"
             className={`${goldButton} mt-18 h-40 w-full cursor-pointer gap-8! rounded-full! text-[length:max(.99rem,var(--min-text))] shadow-[0_0.6rem_1.6rem_rgb(217_164_59/0.45)]! desk:h-34 desk:text-[length:max(.8rem,var(--min-text))]`}
           >
-            Book Now
+            {tc("bookNow")}
           </Link>
           <a
             href={`https://wa.me/${site.whatsapp}`}
@@ -104,15 +101,15 @@ export default function BookingCta() {
             className="copy-sm mt-10 flex items-center justify-center gap-8 rounded-full border border-[#1da851] py-8 font-semibold text-navy transition hover:bg-[#1da851] hover:text-white"
           >
             <Icon name="whatsapp" className="size-15" />
-            Book on WhatsApp
+            {t("bookOnWhatsapp")}
           </a>
           <p className="mt-12 text-center text-(length:--min-text) text-muted">
-            Already booked?{" "}
+            {tc("alreadyBooked")}{" "}
             <Link
               href="/account"
               className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
             >
-              See your bookings
+              {tc("seeYourBookings")}
             </Link>
           </p>
         </div>

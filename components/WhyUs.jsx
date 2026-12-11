@@ -1,18 +1,16 @@
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import palm from "@/public/images/why-palm.png";
 import skyline from "@/public/images/why-skyline.png";
 import Icon from "./Icon";
 import { Pill } from "./ui";
 
-const reasons = [
-  { icon: "shield", label: ["Verified &", "Trained Staff"] },
-  { icon: "diamond", label: ["High-Quality", "Service"] },
-  { icon: "calendar", label: ["Flexible", "Hiring Options"] },
-  { icon: "headset", label: ["Dedicated", "Support"] },
-  { icon: "gear", label: ["For Homes,", "Offices & Businesses"] },
-];
+// Label messages ke "whyUs.reasons" mein
+const reasonIcons = ["shield", "diamond", "calendar", "headset", "gear"];
 
 export default function WhyUs() {
+  const t = useTranslations("whyUs");
+  const reasons = t.raw("reasons").map((label, i) => ({ label, icon: reasonIcons[i] }));
   return (
     <section className="relative isolate mt-40 py-42 text-center text-white max-desk:bg-navy desk:min-h-210 desk:pt-42 desk:pb-30">
       {/* Mobile: sirf upar-neeche chhoti waves */}
@@ -53,24 +51,24 @@ export default function WhyUs() {
           src={palm}
           alt=""
           sizes="(min-width: 980px) 24vw, 45vw"
-          className="absolute bottom-0 left-0 h-auto w-2/5 opacity-30 desk:h-[94%] desk:w-auto desk:opacity-45"
+          className="absolute start-0 bottom-0 h-auto w-2/5 opacity-30 rtl:-scale-x-100 desk:h-[94%] desk:w-auto desk:opacity-45"
         />
         <Image
           src={skyline}
           alt=""
           sizes="(min-width: 980px) 44vw, 85vw"
-          className="absolute right-0 bottom-6 h-auto w-4/5 opacity-20 desk:bottom-[4%] desk:h-[80%] desk:w-auto desk:opacity-35"
+          className="absolute end-0 bottom-6 h-auto w-4/5 opacity-20 rtl:-scale-x-100 desk:bottom-[4%] desk:h-[80%] desk:w-auto desk:opacity-35"
         />
       </div>
 
       <div className="wrap">
         <div data-reveal="up">
-          <Pill variant="outline">Why Choose Us!</Pill>
+          <Pill variant="outline">{t("pill")}</Pill>
           <h2 className="mt-8 text-[1.55rem] leading-tight font-bold desk:mt-5 desk:text-[1.7rem]">
-            The Right Cleaning Workforce for Your Needs
+            {t("title")}
           </h2>
         </div>
-        <ul className="mt-20 grid grid-cols-2 gap-y-18 sm:grid-cols-3 desk:mx-24 desk:mt-22 desk:grid-cols-5 desk:divide-x desk:divide-white/20">
+        <ul className="mt-20 grid grid-cols-2 gap-y-18 sm:grid-cols-3 desk:mx-24 desk:mt-22 desk:grid-cols-5 desk:divide-x desk:divide-white/20 rtl:desk:divide-x-reverse">
           {reasons.map((r, i) => (
             <li key={r.icon} data-reveal="up" style={{ "--delay": `${i * 110}ms` }} className="flex flex-col items-center px-6 transition-transform duration-300 hover:-translate-y-3 last:max-sm:col-span-2">
               <Icon name={r.icon} className="size-28 text-gold-light desk:size-25" />

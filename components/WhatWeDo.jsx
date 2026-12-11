@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { services } from "@/lib/site";
 import Icon from "./Icon";
 import PhotoSlot, { findImage } from "./PhotoSlot";
@@ -11,7 +12,7 @@ const crop = {
   "about-commercial": "object-[85%_70%]",
 };
 
-function ServiceCard({ service }) {
+function ServiceCard({ service, learnMore }) {
   // Is card ki apni photo: public/images/about-<naam>.jpg, na ho to service wali photo
   const aboutPhoto = `about-${service.slug.split("-")[0]}`;
   const photo = findImage(aboutPhoto) ? aboutPhoto : service.image;
@@ -24,7 +25,7 @@ function ServiceCard({ service }) {
     >
       {/* Photo: phone par upar, bade screen par right side curve ke saath */}
       <span
-        className={`relative aspect-16/9 overflow-hidden sm:absolute sm:inset-y-0 sm:right-0 sm:block sm:aspect-auto sm:w-[38%] sm:[clip-path:url(#serviceCurve)] ${
+        className={`relative aspect-16/9 overflow-hidden sm:rtl-mirror sm:absolute sm:inset-y-0 sm:end-0 sm:block sm:aspect-auto sm:w-[38%] sm:[clip-path:url(#serviceCurve)] ${
           hasPhoto ? "block" : "hidden"
         }`}
       >
@@ -37,7 +38,7 @@ function ServiceCard({ service }) {
           />
         ) : (
           // Photo aane tak navy design
-          <span className="absolute inset-0 flex items-center justify-end bg-linear-to-br from-[#1c448f] to-navy-deep pr-[18%]">
+          <span className="absolute inset-0 flex items-center justify-end bg-linear-to-br from-[#1c448f] to-navy-deep pe-[18%]">
             <Icon
               name={service.icon}
               className="size-70 text-gold-light/80 transition duration-500 group-hover:scale-110"
@@ -50,7 +51,7 @@ function ServiceCard({ service }) {
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-[38%] sm:block"
+        className="rtl-mirror pointer-events-none absolute inset-y-0 end-0 hidden h-full w-[38%] sm:block"
         aria-hidden="true"
       >
         <path
@@ -66,12 +67,12 @@ function ServiceCard({ service }) {
         <span className="flex size-38 shrink-0 items-center justify-center rounded-[.8rem] bg-linear-to-br from-[#15336f] to-navy-deep text-gold-light shadow-md transition duration-300 group-hover:-rotate-6">
           <Icon name={service.icon} className="size-20" />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col self-stretch border-l border-gold/50 pl-10">
+        <span className="flex min-w-0 flex-1 flex-col self-stretch border-s border-gold/50 ps-10">
           <span className="title-card font-bold text-navy">{service.title}</span>
           <span className="copy-sm mt-6 block text-ink/85">{service.intro}</span>
           <span className="mt-auto block pt-12">
             <span className="copy-sm inline-flex items-center gap-8 rounded-full border border-gold bg-white px-14 py-4 font-semibold text-navy transition group-hover:bg-gold-grad">
-              Learn More
+              {learnMore}
             </span>
           </span>
         </span>
@@ -81,6 +82,7 @@ function ServiceCard({ service }) {
 }
 
 export default function WhatWeDo({ items = services }) {
+  const t = useTranslations("whatWeDo");
   const dash = <span className="h-3 w-30 rounded-full bg-gold-grad" />;
 
   return (
@@ -96,30 +98,30 @@ export default function WhatWeDo({ items = services }) {
         <div data-reveal="up" className="flex flex-col items-center text-center">
           <p className="flex items-center gap-12 text-(length:--min-sub) font-bold tracking-[0.25em] text-[#b47f18] uppercase">
             {dash}
-            What We Do
+            {t("eyebrow")}
             {dash}
           </p>
           <h2 className="mt-6 text-[1.55rem] leading-[1.25] font-bold text-navy desk:text-[2rem]">
-            Cleaning &amp; maintenance for{" "}
+            {t("title")}{" "}
             <span className="relative inline-block pb-7">
-              <span className="bg-linear-to-b from-[#f2b92f] to-[#d68f10] bg-clip-text text-transparent">every need</span>
+              <span className="bg-linear-to-b from-[#f2b92f] to-[#d68f10] bg-clip-text text-transparent">{t("highlight")}</span>
               <svg
                 viewBox="0 0 300 14"
                 preserveAspectRatio="none"
-                className="absolute -right-4 bottom-0 h-6 w-4/5"
+                className="rtl-mirror absolute -end-4 bottom-0 h-6 w-4/5"
                 aria-hidden="true"
               >
                 <path d="M0 13C70 3 190 0 300 9 190 4 80 6 0 13Z" fill="#e5a422" stroke="#e5a422" />
               </svg>
             </span>
           </h2>
-          <p className="copy mt-6 text-muted">Pick a service to see what it includes.</p>
+          <p className="copy mt-6 text-muted">{t("text")}</p>
         </div>
 
         <ul className="mt-20 grid gap-16 min-[72rem]:grid-cols-2">
           {items.map((s, i) => (
             <li key={s.slug} data-reveal="up" style={{ "--delay": `${(i % 2) * 130}ms` }}>
-              <ServiceCard service={s} />
+              <ServiceCard service={s} learnMore={t("learnMore")} />
             </li>
           ))}
         </ul>

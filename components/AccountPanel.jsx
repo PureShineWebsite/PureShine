@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { formatDate, slotLabel, statusMeaning } from "@/lib/booking";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
+import { formatDate, intlLocale, slotLabel } from "@/lib/booking";
 import { bookingApi } from "@/lib/bookingApi";
 import { formatPrice } from "@/lib/pricing";
 import { site } from "@/lib/site";
@@ -52,9 +52,10 @@ function useLiveBookings(bookings) {
 
 // Booking kahan tak pahunchi: New -> Confirmed -> Completed
 function Progress({ status }) {
+  const t = useTranslations();
   const current = steps.indexOf(status);
   return (
-    <ol className="mt-12 grid grid-cols-3 gap-6" aria-label="Booking progress">
+    <ol className="mt-12 grid grid-cols-3 gap-6" aria-label={t("account.progress")}>
       {steps.map((step, i) => (
         <li key={step} className="flex flex-col items-center gap-4 text-center">
           <span
@@ -66,8 +67,8 @@ function Progress({ status }) {
             {i < current || status === "Completed" ? <Icon name="tick" className="size-13" /> : i + 1}
           </span>
           <span className={`text-(length:--min-text) font-semibold ${i <= current ? "text-navy" : "text-muted"}`}>
-            {step}
-            {i === current && <span className="sr-only"> (current)</span>}
+            {t(`status.${step}`)}
+            {i === current && <span className="sr-only">{t("account.current")}</span>}
           </span>
         </li>
       ))}
@@ -76,6 +77,10 @@ function Progress({ status }) {
 }
 
 function Profile({ customer }) {
+  const t = useTranslations("account");
+  const tf = useTranslations("fields");
+  const ta = useTranslations("auth");
+  const tc = useTranslations("common");
   const router = useRouter();
   const [form, setForm] = useState({
     name: customer.name,
@@ -99,11 +104,11 @@ function Profile({ customer }) {
     try {
       const { customer: updated } = await bookingApi("/api/auth/me", { method: "PATCH", body: form });
       setCustomer(updated);
-      setMessage({ ok: true, text: "Your details are saved." });
+      setMessage({ ok: true, text: t("saved") });
       router.refresh();
     } catch (error) {
       if (error?.status === 401) router.replace("/login?next=/account");
-      setMessage({ ok: false, text: authErrorMessage(error) });
+      setMessage({ ok: false, text: authErrorMessage(ta, error) });
     } finally {
       setBusy(false);
     }
@@ -112,13 +117,13 @@ function Profile({ customer }) {
   return (
     <form onSubmit={save} className="grid gap-x-12 gap-y-14 sm:grid-cols-2 desk:gap-y-12">
       <div className="sm:col-span-2">
-        <h2 className="title-card font-bold text-navy">My details</h2>
-        <p className="copy-sm mt-2 text-muted">These are filled in automatically when you book.</p>
+        <h2 className="title-card font-bold text-navy">{t("myDetails")}</h2>
+        <p className="copy-sm mt-2 text-muted">{t("detailsHint")}</p>
       </div>
-      <Field label="Full Name" icon="user" required>
+      <Field label={tf("fullName")} icon="user" required>
         <input type="text" autoComplete="name" required maxLength={80} pattern=".*\S.*" value={form.name} onChange={set("name")} className={input} />
       </Field>
-      <Field label="Phone Number" icon="phone" required>
+      <Field label={tf("phone")} icon="phone" required>
         <input
           type="tel"
           autoComplete="tel"
@@ -130,36 +135,36 @@ function Profile({ customer }) {
           className={input}
         />
       </Field>
-      <Field label="Address" icon="pin">
+      <Field label={tf("address")} icon="pin">
         <input
           type="text"
           autoComplete="street-address"
-          placeholder="Building, street and district"
+          placeholder={tf("addressPlaceholder")}
           maxLength={200}
           value={form.address}
           onChange={set("address")}
           className={input}
         />
       </Field>
-      <Field label="City / Area" icon="building">
+      <Field label={tf("city")} icon="building">
         <input
           type="text"
           autoComplete="address-level2"
-          placeholder="e.g. Al Jubail"
+          placeholder={tf("cityPlaceholder")}
           maxLength={80}
           value={form.city}
           onChange={set("city")}
           className={input}
         />
       </Field>
-      <Field label="Postal Code" icon="pin" hint="5 digits">
+      <Field label={tf("postalCode")} icon="pin" hint={tf("postalHint")}>
         <input
           type="text"
           inputMode="numeric"
           autoComplete="postal-code"
-          placeholder="e.g. 35514"
+          placeholder={tf("postalPlaceholder")}
           pattern="[0-9]{5}"
-          title="Enter your 5-digit postal code"
+          title={tf("postalTitle")}
           maxLength={5}
           value={form.postalCode}
           onChange={(e) => {
@@ -169,7 +174,7 @@ function Profile({ customer }) {
           className={input}
         />
       </Field>
-      <Field label="Email" icon="mail" hint="Used to sign in">
+      <Field label={tf("email")} icon="mail" hint={t("emailHint")}>
         <input type="email" readOnly tabIndex={-1} value={customer.email} className={`${input} cursor-default text-muted`} />
       </Field>
 
@@ -184,7 +189,7 @@ function Profile({ customer }) {
           disabled={busy}
           className={`${goldButton} h-36 cursor-pointer rounded-full! px-28 text-[length:max(.92rem,var(--min-text))] disabled:opacity-60 desk:h-29 desk:text-[length:max(.75rem,var(--min-text))]`}
         >
-          {busy ? "Saving…" : "Save details"}
+          {busy ? tc("saving") : t("saveDetails")}
         </button>
       </div>
     </form>
@@ -192,6 +197,8 @@ function Profile({ customer }) {
 }
 
 function Bookings({ bookings, failed }) {
+  const t = useTranslations();
+  const locale = useLocale();
   // /account#PS-1001 (booking ke baad ya WhatsApp link se) -> wahi booking highlight
   const [highlight, setHighlight] = useState("");
   useEffect(() => {
@@ -201,14 +208,14 @@ function Bookings({ bookings, failed }) {
     document.getElementById(`booking-${ref}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, []);
 
-  if (failed) return <p className="copy-sm text-brand-red">We couldn&apos;t load your bookings. Please refresh the page.</p>;
+  if (failed) return <p className="copy-sm text-brand-red">{t("account.loadFailed")}</p>;
   if (!bookings.length) {
     return (
       <div className="flex flex-col items-center gap-10 rounded-[1rem] bg-[#f5f7fd] p-20 text-center">
         <Icon name="calendar" className="size-26 text-[#b47f18]" />
-        <p className="copy-sm text-muted">You haven&apos;t booked a service yet.</p>
+        <p className="copy-sm text-muted">{t("account.noBookings")}</p>
         <Link href="/book" className={`${goldButton} copy-sm rounded-full! px-18 py-7`}>
-          Book a service
+          {t("account.bookService")}
         </Link>
       </div>
     );
@@ -228,53 +235,55 @@ function Bookings({ bookings, failed }) {
               <p className="copy font-bold text-navy">{b.service}</p>
               <p className="text-(length:--min-text) font-semibold tracking-[0.12em] text-[#9a6c14] uppercase">{b.reference}</p>
             </div>
-            <span className={`copy-sm rounded-full px-10 py-2 font-bold ${statusStyle[b.status] ?? statusStyle.New}`}>{b.status}</span>
+            <span className={`copy-sm rounded-full px-10 py-2 font-bold ${statusStyle[b.status] ?? statusStyle.New}`}>
+              {t.has(`status.${b.status}`) ? t(`status.${b.status}`) : b.status}
+            </span>
           </div>
           {b.status !== "Cancelled" && <Progress status={b.status} />}
-          <p className="copy-sm mt-10 text-muted">{statusMeaning[b.status] ?? statusMeaning.New}</p>
+          <p className="copy-sm mt-10 text-muted">{t(`statusMeaning.${t.has(`statusMeaning.${b.status}`) ? b.status : "New"}`)}</p>
           <dl className="copy-sm mt-10 grid gap-4 text-muted sm:grid-cols-2">
             <div className="flex items-center gap-6">
               <Icon name="calendar" className="size-13 shrink-0 text-navy/50" />
-              <dt className="sr-only">Date</dt>
-              <dd>{formatDate(b.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}</dd>
+              <dt className="sr-only">{t("account.date")}</dt>
+              <dd>{formatDate(b.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" }, locale)}</dd>
             </div>
             <div className="flex items-center gap-6">
               <Icon name="clock" className="size-13 shrink-0 text-navy/50" />
-              <dt className="sr-only">Time</dt>
-              <dd>{slotLabel(b.slot)}</dd>
+              <dt className="sr-only">{t("account.time")}</dt>
+              <dd>{slotLabel(b.slot, locale)}</dd>
             </div>
             <div className="flex items-center gap-6">
               <Icon name="users" className="size-13 shrink-0 text-navy/50" />
-              <dt className="sr-only">Staff</dt>
+              <dt className="sr-only">{t("account.staff")}</dt>
               <dd>
-                {b.staffType}
+                {t.has(`staff.${b.staffType}`) ? t(`staff.${b.staffType}`) : b.staffType}
                 {b.worker && ` · ${b.worker}`}
               </dd>
             </div>
             <div className="flex min-w-0 items-center gap-6">
               <Icon name="pin" className="size-13 shrink-0 text-navy/50" />
-              <dt className="sr-only">Address</dt>
+              <dt className="sr-only">{t("account.address")}</dt>
               <dd className="truncate">{b.address}</dd>
             </div>
           </dl>
           <p className="copy-sm mt-10 flex flex-wrap items-baseline justify-between gap-6 border-t border-navy/8 pt-8">
             <span className="text-muted">
-              {b.option ? `${b.option}${b.quantity > 1 ? ` × ${b.quantity}` : ""}` : "Price"}
+              {b.option ? `${b.option}${b.quantity > 1 ? ` × ${b.quantity}` : ""}` : t("account.price")}
             </span>
             <strong className="text-navy">
-              {b.total !== null && b.total !== undefined ? formatPrice(b.total) : "On quote"}
+              {b.total !== null && b.total !== undefined ? formatPrice(b.total, locale) : t("account.onQuote")}
             </strong>
           </p>
           {(b.status === "New" || b.status === "Confirmed") && (
             <p className="mt-8 text-(length:--min-text) text-muted">
-              Need to change or cancel?{" "}
+              {t("account.needChange")}{" "}
               <a
-                href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`Hello, about my booking ${b.reference}:`)}`}
+                href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t("account.whatsappText", { ref: b.reference }))}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-semibold text-[#178a42] underline underline-offset-3"
               >
-                Message us on WhatsApp
+                {t("account.messageWhatsapp")}
               </a>
             </p>
           )}
@@ -285,6 +294,8 @@ function Bookings({ bookings, failed }) {
 }
 
 export default function AccountPanel({ customer, bookings, bookingsFailed }) {
+  const t = useTranslations("account");
+  const locale = useLocale();
   const router = useRouter();
   useLiveBookings(bookings);
   const [leaving, setLeaving] = useState(false);
@@ -302,7 +313,9 @@ export default function AccountPanel({ customer, bookings, bookingsFailed }) {
         <Profile customer={customer} />
         <div className="mt-20 flex flex-wrap items-center justify-between gap-10 border-t border-navy/8 pt-16">
           <p className="copy-sm text-muted">
-            Member since {new Date(customer.memberSince).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}
+            {t("memberSince", {
+              date: new Date(customer.memberSince).toLocaleDateString(intlLocale(locale), { month: "long", year: "numeric", timeZone: "UTC" }),
+            })}
           </p>
           <button
             type="button"
@@ -310,17 +323,17 @@ export default function AccountPanel({ customer, bookings, bookingsFailed }) {
             disabled={leaving}
             className="copy-sm cursor-pointer rounded-full border border-navy/20 px-16 py-6 font-semibold text-navy transition hover:border-brand-red hover:text-brand-red disabled:opacity-60"
           >
-            {leaving ? "Signing out…" : "Sign out"}
+            {leaving ? t("signingOut") : t("signOut")}
           </button>
         </div>
       </div>
 
       <div className="card-shadow rounded-[1.6rem] border border-navy/5 bg-white p-20 desk:p-28">
         <div className="mb-14 flex flex-wrap items-center justify-between gap-10">
-          <h2 className="title-card font-bold text-navy">My bookings</h2>
+          <h2 className="title-card font-bold text-navy">{t("myBookings")}</h2>
           <Link href="/book" className={`${goldButton} copy-sm rounded-full! px-16 py-6`}>
             <Icon name="plus" className="size-12" />
-            New booking
+            {t("newBooking")}
           </Link>
         </div>
         <Bookings bookings={bookings} failed={bookingsFailed} />

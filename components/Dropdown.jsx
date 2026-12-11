@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslations } from "next-intl";
 import Icon from "./Icon";
 
 // Apna dropdown (native <select> ki jagah): har browser mein ek jaisa dikhta hai,
@@ -17,11 +18,12 @@ export default function Dropdown({
   value,
   options,
   onChange,
-  placeholder = "Select",
+  placeholder,
   required = false,
   disabled = false,
   className = "",
 }) {
+  const t = useTranslations("fields");
   const id = useId();
   const buttonRef = useRef(null);
   const listRef = useRef(null);
@@ -141,7 +143,7 @@ export default function Dropdown({
         className={`flex min-w-0 cursor-pointer items-center gap-8 text-left disabled:cursor-not-allowed ${className}`}
       >
         <span className={`min-w-0 flex-1 truncate ${selected ? "" : "text-muted/70"}`}>
-          {selected ? (selected.short ?? selected.label) : placeholder}
+          {selected ? (selected.short ?? selected.label) : (placeholder ?? t("select"))}
         </span>
         <Icon
           name="chevron"

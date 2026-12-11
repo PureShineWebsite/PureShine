@@ -1,20 +1,28 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import AuthPage from "@/components/AuthPage";
 import { site } from "@/lib/site";
 
-export const metadata = {
-  title: "Sign In",
-  description: `Sign in to your ${site.brand} account to book services and see your bookings.`,
-  robots: { index: false },
-};
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return {
+    title: t("login"),
+    description: t("loginDescription", { brand: site.brand }),
+    robots: { index: false },
+  };
+}
 
-export default function LoginPage() {
+export default async function LoginPage({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("auth");
   return (
     <AuthPage
       mode="login"
-      eyebrow="Customer Account"
-      title="Welcome"
-      highlight="Back"
-      text="Sign in to book a service. Your name, phone and address are filled in for you."
+      eyebrow={t("eyebrow")}
+      title={t("loginTitle")}
+      highlight={t("loginHighlight")}
+      text={t("loginText")}
     />
   );
 }

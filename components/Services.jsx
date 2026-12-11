@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { isMaintenance, services } from "@/lib/site";
 import Icon from "./Icon";
 import PhotoSlot from "./PhotoSlot";
@@ -6,6 +7,7 @@ import PriceTag from "./PriceTag";
 import { buttonSize, goldButton, SectionTitle } from "./ui";
 
 export default function Services({ items = services }) {
+  const t = useTranslations();
   const featuredServices = items.filter((service) => service.featured_on_homepage && !isMaintenance(service));
   const maintenanceServices = items.filter(isMaintenance);
   if (!featuredServices.length && !maintenanceServices.length) return null;
@@ -13,10 +15,10 @@ export default function Services({ items = services }) {
   return (
     <section id="services" className="wrap pt-44 desk:pt-52">
       <SectionTitle
-        eyebrow="Our Services"
-        title="Complete Cleaning"
-        highlight="Solutions"
-        text="Explore cleaning and maintenance services for homes, offices and commercial spaces."
+        eyebrow={t("homeServices.eyebrow")}
+        title={t("homeServices.title")}
+        highlight={t("homeServices.highlight")}
+        text={t("homeServices.text")}
       />
 
       <ul className="mt-26 grid gap-16 sm:grid-cols-2 desk:grid-cols-4 desk:gap-18">
@@ -35,14 +37,14 @@ export default function Services({ items = services }) {
                   sizes="(min-width: 980px) 24vw, (min-width: 640px) 50vw, 100vw"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-navy-deep/55 via-transparent to-transparent" />
-                <span className="copy-sm absolute top-12 right-12 rounded-full bg-white/90 px-10 py-2 font-bold text-navy shadow-md">
+                <span className="copy-sm absolute end-12 top-12 rounded-full bg-white/90 px-10 py-2 font-bold text-navy shadow-md">
                   0{i + 1}
                 </span>
               </div>
 
               <div className="relative flex flex-1 flex-col px-18 pt-34 pb-16">
                 {/* Photo par chadha hua icon */}
-                <span className="absolute -top-24 left-18 flex size-48 items-center justify-center rounded-[1.1rem] bg-navy text-gold-light shadow-lg ring-4 ring-white transition duration-300 group-hover:-rotate-6 group-hover:bg-gold group-hover:text-navy-deep">
+                <span className="absolute start-18 -top-24 flex size-48 items-center justify-center rounded-[1.1rem] bg-navy text-gold-light shadow-lg ring-4 ring-white transition duration-300 group-hover:-rotate-6 group-hover:bg-gold group-hover:text-navy-deep">
                   <Icon name={s.icon} className="size-24" />
                 </span>
                 <h3 className="title-card font-bold text-navy">{s.title}</h3>
@@ -51,17 +53,17 @@ export default function Services({ items = services }) {
                 <span className="mt-auto flex items-end justify-between gap-12 border-t border-navy/10 pt-12">
                   <PriceTag service={s} className="min-w-0" />
                   <span
-                    title="Learn more"
+                    title={t("common.learnMore")}
                     className="flex size-34 shrink-0 items-center justify-center rounded-full border border-gold/60 text-navy transition duration-300 group-hover:border-gold group-hover:bg-gold-grad group-hover:text-navy-deep"
                   >
-                    <span className="sr-only">Learn more</span>
-                    <Icon name="arrow" className="size-14 transition-transform duration-300 group-hover:translate-x-2" />
+                    <span className="sr-only">{t("common.learnMore")}</span>
+                    <Icon name="arrow" className="size-14 transition-transform duration-300 group-hover:translate-x-2 rtl:-scale-x-100 rtl:group-hover:-translate-x-2" />
                   </span>
                 </span>
               </div>
 
               {/* Hover par neeche gold line */}
-              <span className="absolute inset-x-0 bottom-0 h-3 origin-left scale-x-0 bg-gold-grad transition-transform duration-500 group-hover:scale-x-100" />
+              <span className="absolute inset-x-0 bottom-0 h-3 origin-left scale-x-0 rtl:origin-right bg-gold-grad transition-transform duration-500 group-hover:scale-x-100" />
             </Link>
           </li>
         ))}
@@ -72,12 +74,12 @@ export default function Services({ items = services }) {
           <div data-reveal="up" className="flex flex-col items-center text-center">
             <p className="flex items-center gap-10 text-(length:--min-text) font-bold tracking-[0.2em] text-[#9a6c14] uppercase">
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
-              Maintenance &amp; Home Services
+              {t("homeServices.maintenance")}
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
             </p>
             <h3 className="mt-6 text-[1.35rem] leading-[1.25] font-bold text-navy desk:text-[1.6rem]">
-              Skilled technicians,{" "}
-              <span className="bg-linear-to-b from-[#f2b92f] to-[#d68f10] bg-clip-text text-transparent">one call away</span>
+              {t("homeServices.skilled")}{" "}
+              <span className="bg-linear-to-b from-[#f2b92f] to-[#d68f10] bg-clip-text text-transparent">{t("homeServices.oneCall")}</span>
             </h3>
           </div>
 
@@ -116,7 +118,7 @@ export default function Services({ items = services }) {
 
       <div data-reveal="up" className="mt-26 flex justify-center">
         <Link href="/services" className={`${goldButton} ${buttonSize} rounded-full!`}>
-          View All Services
+          {t("homeServices.viewAll")}
         </Link>
       </div>
     </section>

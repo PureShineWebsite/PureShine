@@ -1,3 +1,4 @@
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import cleaningKit from "@/public/images/services-hero-kit.png";
 import CtaBanner from "@/components/CtaBanner";
 import HowItWorks from "@/components/HowItWorks";
@@ -10,45 +11,50 @@ import { buttonSize, goldButton, SectionHeading } from "@/components/ui";
 import { getCmsContent } from "@/lib/cms";
 import { serviceCategory, serviceGroups, site } from "@/lib/site";
 
-export const metadata = {
-  title: "Our Services",
-  description: `Cleaning services plus laundry, electrician, plumber, carpenter, painter and AC technician services from ${site.brand} in Saudi Arabia.`,
-};
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("services"), description: t("servicesDescription", { brand: site.brand }) };
+}
 
 export const revalidate = 0;
 
-export default async function ServicesPage() {
-  const { services } = await getCmsContent();
+export default async function ServicesPage({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations();
+  const features = t.raw("servicesPage.features");
+  const { services } = await getCmsContent(locale);
 
   return (
     <>
       <ShowcaseHero
-        crumb="Services"
-        title="Complete Cleaning"
-        highlight="& Maintenance"
-        text="Choose the service you need and we will match you with suitable cleaning staff or a skilled technician."
+        crumb={t("servicesPage.crumb")}
+        title={t("servicesPage.title")}
+        highlight={t("servicesPage.highlight")}
+        text={t("servicesPage.text")}
         features={[
-          { icon: "shield", label: ["Trained &", "Verified Staff"] },
-          { icon: "calendar", label: ["Flexible", "Scheduling"] },
-          { icon: "leaf", label: ["Safe &", "Eco-Friendly"] },
-          { icon: "headset", label: ["Dedicated", "Support"] },
+          { icon: "shield", label: features[0] },
+          { icon: "calendar", label: features[1] },
+          { icon: "leaf", label: features[2] },
+          { icon: "headset", label: features[3] },
         ]}
         actions={
           <>
             <RequestLink className={`${goldButton} ${buttonSize} gap-8! rounded-full! px-22!`}>
-              Book a Service
+              {t("common.bookService")}
             </RequestLink>
             <a
               href="#our-services"
               className={`${buttonSize} inline-flex items-center gap-8 rounded-full border border-white/60 px-22! font-semibold whitespace-nowrap transition hover:border-gold hover:bg-white/10`}
             >
               <Icon name="playCircle" className="size-17 text-gold-light" />
-              Our Services
+              {t("common.ourServices")}
             </a>
           </>
         }
         image={cleaningKit}
-        imageAlt={`${site.brand} cleaning bucket, spray, cloths and mop`}
+        imageAlt={t("servicesPage.kitAlt", { brand: site.brand })}
         imageSizes="(min-width: 980px) 38vw, 100vw"
         imageClass="aspect-[1302/1058] max-w-340 mx-auto desk:mx-0 desk:max-w-none desk:top-6 desk:bottom-14 desk:w-[38%]"
         heightClass="desk:min-h-280"
@@ -66,13 +72,9 @@ export default async function ServicesPage() {
           >
             <SectionHeading
               center
-              pill={group.label}
-              title={cleaning ? "What can we clean for you?" : "Repairs and home services"}
-              text={
-                cleaning
-                  ? "Explore cleaning services for homes, offices and commercial spaces."
-                  : "Laundry, electrical, plumbing, carpentry, painting and AC work by skilled technicians."
-              }
+              pill={t(`groups.${group.key}.label`)}
+              title={t(cleaning ? "servicesPage.cleaningTitle" : "servicesPage.maintenanceTitle")}
+              text={t(cleaning ? "servicesPage.cleaningText" : "servicesPage.maintenanceText")}
             />
 
             <div className="mt-24 grid gap-22 desk:gap-28">
@@ -90,7 +92,7 @@ export default async function ServicesPage() {
       })}
 
       <HiringOptions />
-      <CommonTasks />
+      <CommonTasks services={services} />
       <HowItWorks />
       <ServiceFaq />
       <CtaBanner />

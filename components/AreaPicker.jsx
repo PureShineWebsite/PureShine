@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { bookingApi } from "@/lib/bookingApi";
 import { site } from "@/lib/site";
 import Icon from "./Icon";
@@ -14,14 +15,11 @@ import useCustomer from "./useCustomer";
 // - Band area: "Notify me" (naam + phone) aur WhatsApp.
 // Chip header mein; popup kahin se bhi "area:open" event se khulta hai (booking form ka "Notify me").
 
-const notifyErrors = {
-  PHONE_INVALID: "Please enter a valid phone number.",
-  POSTAL_CODE_INVALID: "Please enter a 5-digit postal code.",
-  TOO_MANY_ATTEMPTS: "Too many requests. Please try again later or message us on WhatsApp.",
-  NETWORK_OFFLINE: "We couldn't reach our server. Please check your internet connection.",
-};
+const notifyErrors = ["PHONE_INVALID", "POSTAL_CODE_INVALID", "TOO_MANY_ATTEMPTS", "NETWORK_OFFLINE"];
 
 function NotifyForm({ postalCode }) {
+  const t = useTranslations("area");
+  const tc = useTranslations("common");
   const { customer } = useCustomer();
   const [name, setName] = useState(customer?.name ?? "");
   const [phone, setPhone] = useState(customer?.phone ?? "");
@@ -29,13 +27,15 @@ function NotifyForm({ postalCode }) {
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const input = `${control} h-38 desk:h-29`;
-  const whatsappText = `Hello ${site.brand}, do you serve postal code ${postalCode}?`;
+  const whatsappText = t("whatsappText", { brand: site.brand, code: postalCode });
 
   if (done) {
     return (
       <p className="copy-sm flex items-start gap-8 rounded-[.8rem] bg-[#e6f6ec] p-12 text-[#17703a]" role="status">
         <Icon name="tick" className="mt-2 size-14 shrink-0" />
-        Thank you! We will message you on {phone} when we start serving {postalCode}.
+        <span>
+          {t.rich("thanks", { phone, code: postalCode, ltr: (chunks) => <span dir="ltr">{chunks}</span> })}
+        </span>
       </p>
     );
   }
@@ -52,18 +52,18 @@ function NotifyForm({ postalCode }) {
           await bookingApi("/api/areas/notify", { method: "POST", body: { postalCode, name: name.trim(), phone: phone.trim() } });
           setDone(true);
         } catch (err) {
-          setError(notifyErrors[err?.code] ?? "Something went wrong. Please try again or message us on WhatsApp.");
+          setError(notifyErrors.includes(err?.code) ? t(`errors.${err.code}`) : t("errors.default"));
         } finally {
           setBusy(false);
         }
       }}
     >
-      <p className="copy-sm font-semibold text-navy">Get a message when we start here</p>
+      <p className="copy-sm font-semibold text-navy">{t("getMessage")}</p>
       <div className="grid gap-10 sm:grid-cols-2">
-        <Field label="Name" icon="user">
+        <Field label={t("name")} icon="user">
           <input type="text" autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} className={input} />
         </Field>
-        <Field label="Phone" icon="phone" required>
+        <Field label={t("phone")} icon="phone" required>
           <input
             type="tel"
             autoComplete="tel"
@@ -84,7 +84,7 @@ function NotifyForm({ postalCode }) {
       )}
       <div className="flex flex-wrap gap-8">
         <button type="submit" disabled={busy} className={`${goldButton} copy-sm cursor-pointer rounded-full! px-18 py-7 disabled:opacity-60`}>
-          {busy ? "Saving…" : "Notify me"}
+          {busy ? tc("saving") : t("notifyMe")}
         </button>
         <a
           href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(whatsappText)}`}
@@ -93,7 +93,7 @@ function NotifyForm({ postalCode }) {
           className="copy-sm inline-flex items-center gap-6 rounded-full bg-[#1da851] px-16 py-7 font-semibold text-white transition hover:bg-[#178a42]"
         >
           <Icon name="whatsapp" className="size-14" />
-          Ask on WhatsApp
+          {t("askWhatsapp")}
         </a>
       </div>
     </form>
@@ -101,6 +101,8 @@ function NotifyForm({ postalCode }) {
 }
 
 function AreaDialog({ initialCode = "", onClose }) {
+  const t = useTranslations("area");
+  const tc = useTranslations("common");
   const current = useArea();
   const [query, setQuery] = useState(initialCode || "");
   const [suggestions, setSuggestions] = useState([]);
@@ -129,7 +131,7 @@ function AreaDialog({ initialCode = "", onClose }) {
       setArea(area);
       if (area.served) setTimeout(onClose, 900);
     } catch {
-      setError("We couldn't check this code right now. Please try again.");
+      setError(t("checkFailed"));
     } finally {
       setBusy(false);
     }
@@ -169,17 +171,17 @@ function AreaDialog({ initialCode = "", onClose }) {
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
-          className="absolute top-12 right-12 flex size-28 cursor-pointer items-center justify-center rounded-full text-navy/60 transition hover:bg-navy/6 hover:text-navy"
+          aria-label={tc("close")}
+          className="absolute end-12 top-12 flex size-28 cursor-pointer items-center justify-center rounded-full text-navy/60 transition hover:bg-navy/6 hover:text-navy"
         >
           <Icon name="close" className="size-14" />
         </button>
 
         <h2 id="area-title" className="title-card flex items-center gap-8 font-bold text-navy">
           <Icon name="pin" className="size-18 text-[#b47f18]" />
-          Where do you need the service?
+          {t("title")}
         </h2>
-        <p className="copy-sm mt-4 text-muted">Enter your 5-digit postal code, or type your district or city.</p>
+        <p className="copy-sm mt-4 text-muted">{t("intro")}</p>
 
         <form
           className="mt-14"
@@ -187,16 +189,16 @@ function AreaDialog({ initialCode = "", onClose }) {
             event.preventDefault();
             if (isCode) void check(trimmed);
             else if (suggestions.length === 1) void check(suggestions[0].postalCode);
-            else setError("Enter a 5-digit postal code or pick your area from the list.");
+            else setError(t("enterCode"));
           }}
         >
           <div className="flex gap-8">
-            <Field label="Postal code or area" icon="pin" className="flex-1">
+            <Field label={t("fieldLabel")} icon="pin" className="flex-1">
               <input
                 ref={inputRef}
                 type="text"
                 autoComplete="postal-code"
-                placeholder="e.g. 35514 or Al Merqab"
+                placeholder={t("placeholder")}
                 maxLength={40}
                 value={query}
                 onChange={(e) => {
@@ -212,13 +214,13 @@ function AreaDialog({ initialCode = "", onClose }) {
               disabled={busy || !trimmed}
               className={`${goldButton} copy-sm mt-auto h-38 cursor-pointer rounded-full! px-16 disabled:opacity-60 desk:h-29`}
             >
-              {busy ? "…" : "Check"}
+              {busy ? "…" : t("check")}
             </button>
           </div>
         </form>
 
         {suggestions.length > 0 && (
-          <ul className="mt-8 grid gap-4" aria-label="Matching areas">
+          <ul className="mt-8 grid gap-4" aria-label={t("matching")}>
             {suggestions.map((s) => (
               <li key={s.postalCode}>
                 <button
@@ -238,7 +240,7 @@ function AreaDialog({ initialCode = "", onClose }) {
           </ul>
         )}
         {!isCode && trimmed.length >= 2 && !suggestions.length && !result && (
-          <p className="copy-sm mt-8 text-muted">No matching area yet. Try your 5-digit postal code.</p>
+          <p className="copy-sm mt-8 text-muted">{t("noMatch")}</p>
         )}
 
         {error && (
@@ -250,13 +252,13 @@ function AreaDialog({ initialCode = "", onClose }) {
         {result?.served && (
           <p className="copy-sm mt-12 flex items-center gap-8 rounded-[.8rem] bg-[#e6f6ec] p-12 font-semibold text-[#17703a]" role="status">
             <Icon name="tick" className="size-14" />
-            Great! We serve {areaLabel(result)}.
+            {t("great", { label: areaLabel(result) })}
           </p>
         )}
         {result && !result.served && (
           <div className="mt-12 grid gap-12">
             <p className="copy-sm rounded-[.8rem] bg-brand-red/8 p-12 text-navy" role="status">
-              Sorry, we don&apos;t serve <strong>{result.postalCode}</strong> yet. We are adding new areas soon.
+              {t.rich("sorry", { code: result.postalCode, b: (chunks) => <strong>{chunks}</strong> })}
             </p>
             <NotifyForm key={result.postalCode} postalCode={result.postalCode} />
           </div>
@@ -265,8 +267,8 @@ function AreaDialog({ initialCode = "", onClose }) {
         {current && !result && (
           <p className="copy-sm mt-14 flex flex-wrap items-center justify-between gap-8 border-t border-navy/8 pt-10 text-muted">
             <span>
-              Current: <strong className="text-navy">{areaLabel(current)}</strong>
-              {!current.served && " (not served yet)"}
+              {t.rich("current", { label: areaLabel(current), b: (chunks) => <strong className="text-navy">{chunks}</strong> })}
+              {!current.served && t("notServedYet")}
             </span>
             <button
               type="button"
@@ -276,7 +278,7 @@ function AreaDialog({ initialCode = "", onClose }) {
                 setQuery("");
               }}
             >
-              Clear
+              {t("clear")}
             </button>
           </p>
         )}
@@ -288,6 +290,7 @@ function AreaDialog({ initialCode = "", onClose }) {
 // Top bar ka location button: "📍 Serving 35514 · Al Merqab, Al Jubail  Change"
 // button={false}: sirf dialog (top bar band ho tab bhi booking form ka "Notify me" / "Search by district" chale)
 export default function AreaPicker({ button = true }) {
+  const t = useTranslations("area");
   const area = useArea();
   const [open, setOpen] = useState(null); // null = band, warna { code }
 
@@ -307,31 +310,31 @@ export default function AreaPicker({ button = true }) {
       <button
         type="button"
         onClick={() => setOpen({ code: "" })}
-        aria-label={area ? `Service area: ${areaLabel(area)}. Change` : "Enter your postal code to check if we serve your area"}
+        aria-label={area ? t("ariaArea", { label: areaLabel(area) }) : t("ariaEnter")}
         className="group/area flex min-w-0 cursor-pointer items-center gap-6 py-4 text-left text-[max(.72rem,12px)] text-white/85"
       >
         <Icon name="pin" className={`size-13 shrink-0 ${area && !area.served ? "text-[#ff8f8f]" : "text-gold-light"}`} />
         <span className="min-w-0 truncate">
           {area?.served ? (
             <>
-              <span className="text-white/60">Serving </span>
+              <span className="text-white/60">{t("serving")}</span>
               <strong className="font-semibold text-white">{area.postalCode}</strong>
               {place && <span className="text-white/70"> · {place}</span>}
             </>
           ) : area ? (
             <>
               <strong className="font-semibold text-white">{area.postalCode}</strong>
-              <span className="text-[#ff8f8f]"> · not served yet</span>
+              <span className="text-[#ff8f8f]">{t("notServedChip")}</span>
             </>
           ) : (
             <>
-              Enter your postal code
-              <span className="hidden sm:inline"> to check if we serve your area</span>
+              {t("enterPostal")}
+              <span className="hidden sm:inline">{t("toCheck")}</span>
             </>
           )}
         </span>
         <span className="flex shrink-0 items-center gap-3 font-semibold text-gold-light underline decoration-gold/50 underline-offset-3 transition group-hover/area:decoration-gold-light">
-          {area ? "Change" : "Check"}
+          {area ? t("change") : t("check")}
           <Icon name="chevron" className="size-8" />
         </span>
       </button>

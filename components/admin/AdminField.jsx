@@ -8,6 +8,8 @@ export function AdminField({
   name,
   autoComplete,
   required = false,
+  dir,
+  placeholder,
 }) {
   const Control = multiline ? "textarea" : "input";
 
@@ -19,6 +21,9 @@ export function AdminField({
         name={name}
         autoComplete={autoComplete}
         required={required}
+        dir={dir}
+        lang={dir === "rtl" ? "ar" : undefined}
+        placeholder={placeholder}
         rows={multiline ? rows : undefined}
         value={value ?? ""}
         onChange={(event) => onChange(event.target.value)}
@@ -27,13 +32,15 @@ export function AdminField({
   );
 }
 
-export function AdminLinesField({ label, values = [], onChange, rows = 5 }) {
+export function AdminLinesField({ label, values = [], onChange, rows = 5, dir, placeholder }) {
   return (
     <AdminField
       label={label}
       multiline
       rows={rows}
-      value={values.join("\n")}
+      dir={dir}
+      placeholder={Array.isArray(placeholder) ? placeholder.join("\n") : placeholder}
+      value={(values ?? []).join("\n")}
       onChange={(value) => onChange(value.split("\n").map((line) => line.trim()).filter(Boolean))}
     />
   );

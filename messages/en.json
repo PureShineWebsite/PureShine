@@ -1,0 +1,1050 @@
+{
+  "meta": {
+    "defaultTitle": "{brand} | Professional Cleaning Workforce in Saudi Arabia",
+    "defaultDescription": "{brand} – reliable male and female cleaning staff, plus laundry, electrician, plumber, carpenter, painter and AC technician services for homes, offices and businesses across Saudi Arabia.",
+    "about": "About Us",
+    "aboutDescription": "About {brand}, a workforce and cleaning services company in Saudi Arabia.",
+    "account": "My Account",
+    "book": "Book a Service",
+    "bookDescription": "Book cleaning staff or a skilled technician with {brand}. Choose a service, date and time slot in Saudi Arabia.",
+    "contact": "Contact Us",
+    "contactDescription": "Questions about {brand} cleaning and maintenance services in Saudi Arabia? Call, WhatsApp, email or send us a message.",
+    "services": "Our Services",
+    "servicesDescription": "Cleaning services plus laundry, electrician, plumber, carpenter, painter and AC technician services from {brand} in Saudi Arabia.",
+    "team": "Our Team",
+    "teamDescription": "Male and female cleaning staff from {brand} for homes, offices and businesses in Saudi Arabia.",
+    "login": "Sign In",
+    "loginDescription": "Sign in to your {brand} account to book services and see your bookings.",
+    "signup": "Create Account",
+    "signupDescription": "Create a free {brand} account to book cleaning and maintenance services.",
+    "notFound": "Page Not Found"
+  },
+  "common": {
+    "bookNow": "Book Now",
+    "whatsapp": "WhatsApp",
+    "whatsappUs": "WhatsApp Us",
+    "callUs": "Call Us",
+    "home": "Home",
+    "homeLink": "{brand} home",
+    "requestCleaner": "Request a Cleaner",
+    "requestService": "Request Service",
+    "ourServices": "Our Services",
+    "bookService": "Book a Service",
+    "learnMore": "Learn more",
+    "faq": "FAQ",
+    "close": "Close",
+    "saving": "Saving…",
+    "optional": "Optional",
+    "officeBuilding": "{brand} office building",
+    "alreadyBooked": "Already booked?",
+    "seeYourBookings": "See your bookings",
+    "ksaMapAlt": "Map of Saudi Arabia with service locations",
+    "ourServiceRegion": "Our Service Region",
+    "servingAcross": "Serving Across",
+    "saudiArabia": "Saudi Arabia",
+    "navMain": "Main",
+    "navMobile": "Mobile",
+    "breadcrumb": "Breadcrumb"
+  },
+  "lang": {
+    "switchTo": "العربية",
+    "switchLabel": "View this page in Arabic"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Us",
+    "services": "Services",
+    "team": "Our Team",
+    "contact": "Contact"
+  },
+  "groups": {
+    "cleaning": {
+      "label": "Cleaning Services",
+      "short": "Cleaning"
+    },
+    "maintenance": {
+      "label": "Maintenance & Home Services",
+      "short": "Maintenance"
+    }
+  },
+  "staff": {
+    "Woman Cleaner": "Woman Cleaner",
+    "Man Cleaner": "Man Cleaner",
+    "Both": "Both",
+    "Technician": "Technician",
+    "Skilled Technician": "Skilled Technician",
+    "womanAndMan": "Woman & Man",
+    "request": "Request {staff}",
+    "atWork": "{staff} at work"
+  },
+  "status": {
+    "New": "New",
+    "Confirmed": "Confirmed",
+    "Completed": "Completed",
+    "Cancelled": "Cancelled"
+  },
+  "statusMeaning": {
+    "New": "We have received your booking. Our team will confirm it soon.",
+    "Confirmed": "Your booking is confirmed. Our staff will arrive in your time slot.",
+    "Completed": "This service has been completed. Thank you for choosing us!",
+    "Cancelled": "This booking was cancelled. Contact us if you would like to book again."
+  },
+  "period": {
+    "Morning": "Morning",
+    "Afternoon": "Afternoon",
+    "Evening": "Evening"
+  },
+  "plans": [
+    {
+      "title": "One-Time Cleaning",
+      "text": "For a single visit when a place needs extra attention.",
+      "points": [
+        "Deep cleaning",
+        "Before or after events",
+        "Move-in or move-out"
+      ]
+    },
+    {
+      "title": "Daily Support",
+      "text": "For places that need cleaning staff day after day.",
+      "points": [
+        "Homes and family spaces",
+        "Offices and shared areas",
+        "Busy commercial spaces"
+      ]
+    },
+    {
+      "title": "Monthly Staff",
+      "text": "For an ongoing staff requirement over a longer period.",
+      "points": [
+        "Villas and large homes",
+        "Offices and buildings",
+        "Large facilities"
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "How do I book a cleaner?",
+      "a": "Open the Book a Service page, choose the service, staff type, date and time slot, and add your address. You will get a booking number, and our team will confirm your booking on WhatsApp or by phone."
+    },
+    {
+      "q": "Can I choose a woman or man cleaner?",
+      "a": "Yes. For cleaning services, select Woman Cleaner, Man Cleaner or Both in the booking form. For maintenance services we send a skilled technician."
+    },
+    {
+      "q": "Which services do you offer?",
+      "a": "Cleaning: residential, office, deep and commercial facilities cleaning. Maintenance and home services: laundry, electrician, plumber, carpenter, painter and AC technician."
+    },
+    {
+      "q": "Where do you work?",
+      "a": "We provide cleaning workforce across Saudi Arabia. Send us a message with your city and we will confirm."
+    },
+    {
+      "q": "How much does it cost?",
+      "a": "Each service page shows its packages and prices, and the booking form shows the total before you book. All prices include VAT. Some services are priced on quote: our team confirms the price with you before the visit."
+    }
+  ],
+  "inquiryTopics": [
+    "General question",
+    "Pricing / quote",
+    "Service availability in my city",
+    "Monthly or long-term staff",
+    "Business / partnership",
+    "Feedback or complaint",
+    "Other"
+  ],
+  "header": {
+    "viewAllServices": "View all services",
+    "myBookings": "My bookings",
+    "callUsAria": "Call us: {phone}",
+    "myAccountAria": "My account ({name})",
+    "signIn": "Sign in",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "mobileMenu": {
+    "closeOverlay": "Close menu overlay",
+    "menu": "Menu",
+    "showServices": "Show services",
+    "myAccount": "My account · ",
+    "signInOrCreate": "Sign in / Create account"
+  },
+  "footer": {
+    "blurb": "Reliable male and female cleaning staff and skilled technicians for homes, offices and businesses across Saudi Arabia.",
+    "callUs": "Call us",
+    "whatsappUs": "WhatsApp us",
+    "emailUs": "Email us",
+    "address": "Address",
+    "phone": "Phone",
+    "email": "Email",
+    "website": "Website",
+    "quickLinks": "Quick Links",
+    "bookService": "Book a Service",
+    "myBookings": "My Bookings",
+    "ourServices": "Our Services",
+    "getInTouch": "Get in Touch",
+    "rights": "All Rights Reserved.",
+    "cr": "C.R. {cr}",
+    "vat": "VAT # {vat}",
+    "backToTop": "Back to top"
+  },
+  "hero": {
+    "features": [
+      {
+        "title": "Verified Staff",
+        "text": "Trained & Background Checked"
+      },
+      {
+        "title": "Male & Female Cleaners",
+        "text": "Professional Cleaning Workforce"
+      },
+      {
+        "title": "Flexible Options",
+        "text": "One-time, Daily or Monthly"
+      },
+      {
+        "title": "Trusted Company",
+        "text": "Reliable & Quality Service"
+      }
+    ],
+    "headline": "Professional\nCleaning Workforce in\nSaudi Arabia",
+    "description": "Reliable and trained male and female cleaning staff for homes, offices, and businesses across the Kingdom.",
+    "bannerPhotos": "Banner photos",
+    "showBanner": "Show banner {n}",
+    "slideAlts": [
+      "Female and male cleaners in uniform with the Riyadh skyline",
+      "Female and male cleaners with cleaning supplies in a living room overlooking Riyadh",
+      "Female and male cleaners with a cleaning trolley in a glass lobby overlooking Riyadh"
+    ]
+  },
+  "homeAbout": {
+    "points": [
+      [
+        "Experienced",
+        "Team"
+      ],
+      [
+        "Trusted",
+        "Company"
+      ],
+      [
+        "Client",
+        "Focused"
+      ]
+    ],
+    "trustedCompany": "Trusted Company",
+    "acrossSaudi": "Across Saudi Arabia",
+    "eyebrow": "About Us",
+    "body": "A trusted workforce and cleaning services company in the Kingdom of Saudi Arabia, delivering reliable, professional, and well-managed cleaning staff for residential, commercial and business needs.",
+    "more": "More About Us"
+  },
+  "cleaners": {
+    "title": "{title} <br></br>Cleaners"
+  },
+  "whyUs": {
+    "pill": "Why Choose Us!",
+    "title": "The Right Cleaning Workforce for Your Needs",
+    "reasons": [
+      [
+        "Verified &",
+        "Trained Staff"
+      ],
+      [
+        "High-Quality",
+        "Service"
+      ],
+      [
+        "Flexible",
+        "Hiring Options"
+      ],
+      [
+        "Dedicated",
+        "Support"
+      ],
+      [
+        "For Homes,",
+        "Offices & Businesses"
+      ]
+    ]
+  },
+  "homeServices": {
+    "eyebrow": "Our Services",
+    "title": "Complete Cleaning",
+    "highlight": "Solutions",
+    "text": "Explore cleaning and maintenance services for homes, offices and commercial spaces.",
+    "maintenance": "Maintenance & Home Services",
+    "skilled": "Skilled technicians,",
+    "oneCall": "one call away",
+    "viewAll": "View All Services"
+  },
+  "howItWorks": {
+    "eyebrow": "3 Easy Steps",
+    "title": "How It Works",
+    "steps": [
+      {
+        "title": "Share Your Need",
+        "text": "Tell us your cleaning requirements."
+      },
+      {
+        "title": "Get a Suitable Staff",
+        "text": "We provide verified male or female cleaners."
+      },
+      {
+        "title": "Service & Support",
+        "text": "Start the service with ongoing support."
+      }
+    ]
+  },
+  "region": {
+    "text": "Reliable cleaning workforce for homes, offices and businesses across the Kingdom."
+  },
+  "bookingCta": {
+    "badge": "Online Booking",
+    "book": "Book",
+    "highlight": "Cleaning or Repairs",
+    "atYourTime": "at Your Time",
+    "text": "Cleaners, technicians and laundry staff across Saudi Arabia. Book online in under a minute.",
+    "perks": [
+      [
+        "Verified Staff"
+      ],
+      [
+        "Trained &",
+        "Professional"
+      ],
+      [
+        "Quick Response"
+      ]
+    ],
+    "stepsTitle": "Book in 3 easy steps",
+    "steps": [
+      "Choose a service",
+      "Pick date & time slot",
+      "We confirm on WhatsApp"
+    ],
+    "bookOnWhatsapp": "Book on WhatsApp"
+  },
+  "ctaBanner": {
+    "title": "Need cleaning staff for",
+    "highlight": "your place?",
+    "text": "Tell us your requirement and request a woman or man cleaner today."
+  },
+  "price": {
+    "pricing": "Pricing",
+    "onQuote": "On quote",
+    "price": "Price",
+    "startsAt": "Starts at",
+    "off": "{off}% OFF",
+    "currency": "SAR"
+  },
+  "aboutPage": {
+    "crumb": "About Us",
+    "features": [
+      "Professional Staff",
+      "Reliable Service",
+      "Hygienic & Safe"
+    ],
+    "heroAlt": "{brand} head office building",
+    "acrossSaudi": "Across Saudi Arabia",
+    "homesOffices": "Homes, offices & businesses",
+    "whoWeAre": "Who We Are",
+    "checklist": [
+      "Experienced team",
+      "Trusted company",
+      "Client focused",
+      "Male and female cleaners"
+    ],
+    "meetTeam": "Meet Our Team",
+    "whoWeServe": "Who We Serve",
+    "builtAround": "Built around",
+    "yourSpace": "your space",
+    "audiences": [
+      {
+        "title": "Homes & Villas",
+        "text": "Everyday upkeep and detailed cleaning for family homes and apartments."
+      },
+      {
+        "title": "Offices",
+        "text": "Clean workstations, meeting rooms and shared areas for your team."
+      },
+      {
+        "title": "Commercial Buildings",
+        "text": "Entrances, corridors and common areas that stay presentable."
+      },
+      {
+        "title": "Malls & Large Spaces",
+        "text": "Cleaning workforce for busy places that need regular attention."
+      }
+    ],
+    "moreAbout": "More about",
+    "faqs": [
+      {
+        "q": "What does {brand} do?",
+        "a": "{brand} provides female and male cleaning staff, plus laundry, electrician, plumber, carpenter, painter and AC technician services, for homes, offices and businesses across Saudi Arabia."
+      },
+      {
+        "q": "Where are you located?",
+        "a": "Our address is {address}."
+      },
+      {
+        "q": "Do you only work in one city?",
+        "a": "We provide cleaning workforce across Saudi Arabia. Mention your city in your request so we can confirm."
+      },
+      {
+        "q": "How can I contact you?",
+        "a": "Call us, send a WhatsApp message, email us, or fill in the form on our Contact page."
+      }
+    ]
+  },
+  "missionVision": {
+    "eyebrow": "What Drives Us",
+    "title": "Mission, Vision &",
+    "highlight": "Values",
+    "values": [
+      {
+        "title": "Our Mission",
+        "text": "To provide reliable, professional and well-managed cleaning staff for homes, offices and businesses."
+      },
+      {
+        "title": "Our Vision",
+        "text": "To be a cleaning workforce partner that people across Saudi Arabia trust and return to."
+      },
+      {
+        "title": "Our Values",
+        "text": "Reliability, professionalism and a clear focus on what each client needs."
+      }
+    ]
+  },
+  "whatWeDo": {
+    "eyebrow": "What We Do",
+    "title": "Cleaning & maintenance for",
+    "highlight": "every need",
+    "text": "Pick a service to see what it includes.",
+    "learnMore": "Learn More"
+  },
+  "commitment": {
+    "eyebrow": "Our Commitment",
+    "title": "What we aim to do for",
+    "highlight": "every client",
+    "text": "A good cleaning service starts with listening. These are the points we focus on with each request.",
+    "points": [
+      "Understand your requirements before we start",
+      "Suggest suitable woman or man cleaners",
+      "Offer flexible hiring options",
+      "Keep communication simple and clear",
+      "Uniformed and professional staff",
+      "Support after your service begins"
+    ],
+    "tellUs": "Tell us what",
+    "youNeed": "you need",
+    "share": "Share your requirement and choose a woman cleaner, a man cleaner or both.",
+    "cleanerAlt": "{brand} cleaner in uniform"
+  },
+  "bookPage": {
+    "eyebrow": "Online Booking",
+    "title": "Book a",
+    "highlight": "Service",
+    "text": "Cleaners, technicians and laundry staff for your home, office or business across Saudi Arabia.",
+    "perks": [
+      "Verified Staff",
+      "Flexible Time Slots",
+      "Quick Confirmation"
+    ],
+    "detailsTitle": "Your booking details",
+    "detailsText": "Fill in the form below. Fields marked <req>*</req> are required.",
+    "howBookingWorks": "How Booking Works",
+    "steps": [
+      {
+        "title": "Choose a service",
+        "text": "Pick the service and staff type you need."
+      },
+      {
+        "title": "Pick date & time",
+        "text": "Choose a free time slot that suits you."
+      },
+      {
+        "title": "We confirm",
+        "text": "Our team confirms your booking on WhatsApp or by phone."
+      }
+    ],
+    "seeAll": "See all your bookings and their status in My Account.",
+    "question": "Just have a question?",
+    "questionText": "Send us a message on the contact page.",
+    "preferWhatsapp": "Prefer WhatsApp? Book by chat"
+  },
+  "contactPage": {
+    "crumb": "Contact",
+    "title": "Get in",
+    "highlight": "Touch",
+    "text": "Have a question about our services, prices or availability? Call, chat or send us a message and our team will get back to you.",
+    "features": [
+      "Quick Response",
+      "Reliable Support",
+      "Email Support"
+    ],
+    "heroAlt": "{brand} support team member with a headset",
+    "callUs": "Call Us",
+    "callNow": "Call Now",
+    "whatsappValue": "Send us a message instantly on WhatsApp.",
+    "startChat": "Start Chat",
+    "emailUs": "Email Us",
+    "sendEmail": "Send Email",
+    "visitUs": "Visit Us",
+    "viewOnMap": "View on Map",
+    "sendMessage": "Send a Message",
+    "askUs": "Ask Us",
+    "anything": "Anything",
+    "formText": "Questions about services, prices or your city? Write to us and we will reply by phone, WhatsApp or email. To book a date and time, use the <link>booking page</link>.",
+    "regionText": "Cleaning workforce for homes, offices and businesses across the Kingdom.",
+    "openMaps": "Open in Google Maps",
+    "common": "Common",
+    "questions": "Questions",
+    "quickAnswers": "Quick answers before you send your message.",
+    "stillQuestion": "Still have a question?",
+    "talkToUs": "Talk to us on WhatsApp or give us a call."
+  },
+  "servicesPage": {
+    "crumb": "Services",
+    "title": "Complete Cleaning",
+    "highlight": "& Maintenance",
+    "text": "Choose the service you need and we will match you with suitable cleaning staff or a skilled technician.",
+    "features": [
+      [
+        "Trained &",
+        "Verified Staff"
+      ],
+      [
+        "Flexible",
+        "Scheduling"
+      ],
+      [
+        "Safe &",
+        "Eco-Friendly"
+      ],
+      [
+        "Dedicated",
+        "Support"
+      ]
+    ],
+    "kitAlt": "{brand} cleaning bucket, spray, cloths and mop",
+    "cleaningTitle": "What can we clean for you?",
+    "cleaningText": "Explore cleaning services for homes, offices and commercial spaces.",
+    "maintenanceTitle": "Repairs and home services",
+    "maintenanceText": "Laundry, electrical, plumbing, carpentry, painting and AC work by skilled technicians."
+  },
+  "showcase": {
+    "idealFor": "Ideal for:",
+    "viewDetails": "View Details"
+  },
+  "serviceExtras": {
+    "hiringEyebrow": "Hiring Options",
+    "hiringTitle": "Choose how you want to",
+    "hiringHighlight": "hire",
+    "hiringText": "One visit or ongoing staff. Pick the option that fits your requirement.",
+    "chooseOption": "Choose This Option",
+    "tasksBadge": "What You Can Ask For",
+    "tasksTitle": "Common cleaning",
+    "tasksHighlight": "tasks",
+    "tasksText": "Select a task to start your request.",
+    "tasks": [
+      "Dusting & Wiping",
+      "Floor Mopping",
+      "Kitchen Cleaning",
+      "Bathroom Sanitising",
+      "Glass & Windows",
+      "Machine Scrubbing",
+      "Lobbies & Corridors",
+      "Waste Collection"
+    ],
+    "faqTitle": "Questions about our",
+    "faqHighlight": "services",
+    "beforeYou": "Before you",
+    "request": "request",
+    "keepReady": "Keep these details ready for a quicker reply.",
+    "checklist": [
+      "Type and size of your place",
+      "Your city and area",
+      "Preferred days and timing",
+      "Woman cleaner, man cleaner or both",
+      "Areas that need the most attention",
+      "Equipment and supplies you already have"
+    ],
+    "faqs": [
+      {
+        "q": "Which service should I choose?",
+        "a": "Residential Cleaning is for homes, Office Cleaning for workplaces, Deep Cleaning for a detailed clean, and Commercial Facilities for malls, buildings and large spaces."
+      },
+      {
+        "q": "How is deep cleaning different from regular cleaning?",
+        "a": "Regular cleaning keeps a place maintained. Deep cleaning is a detailed, top-to-bottom clean that includes hard floors and hard-to-reach areas."
+      },
+      {
+        "q": "Can I ask for a task that is not listed?",
+        "a": "Mention it in your request and our team will confirm whether it can be covered."
+      },
+      {
+        "q": "How is the price decided?",
+        "a": "Each service shows its packages and prices, and you see the total (including VAT) before you book. For services priced on quote, our team confirms the price with you first."
+      },
+      {
+        "q": "Who provides equipment and supplies?",
+        "a": "Tell us what you already have, and confirm equipment and supplies with our team before the service starts."
+      }
+    ]
+  },
+  "servicePage": {
+    "staffType": "Staff Type",
+    "staffTypeCleaning": "Woman, Man or Both",
+    "staffTypeMaintenance": "Skilled Technician",
+    "serviceArea": "Service Area",
+    "acrossSaudi": "Across Saudi Arabia",
+    "schedule": "Schedule",
+    "flexibleOptions": "Flexible Options",
+    "booking": "Booking",
+    "requestOnWhatsapp": "Request on WhatsApp",
+    "featuresMaintenance": [
+      [
+        "Skilled",
+        "Technicians"
+      ],
+      [
+        "Flexible",
+        "Timing"
+      ],
+      [
+        "Ongoing",
+        "Support"
+      ]
+    ],
+    "featuresCleaning": [
+      [
+        "Woman or",
+        "Man Staff"
+      ],
+      [
+        "Flexible",
+        "Hiring"
+      ],
+      [
+        "Ongoing",
+        "Support"
+      ]
+    ],
+    "overview": "Overview",
+    "aboutThis": "About this",
+    "service": "service",
+    "prices": "Prices",
+    "packagesAnd": "Packages &",
+    "pricesHighlight": "Prices",
+    "bookThis": "Book this",
+    "vatNote": "Prices include VAT. Pay after the service.",
+    "tasks": "Tasks",
+    "whats": "What’s",
+    "included": "Included",
+    "exactTasks": "Exact tasks are agreed with you when you request the service.",
+    "suitablePlaces": "Suitable Places",
+    "ideal": "Ideal",
+    "for": "For",
+    "requestThis": "Request this",
+    "maintenanceHint": "Tell us the job and we will send a skilled technician.",
+    "cleaningHint": "Choose the staff type you prefer.",
+    "requestNamed": "Request {service}",
+    "select": "Select",
+    "allServices": "All Services"
+  },
+  "teamPage": {
+    "crumb": "Our Team",
+    "features": [
+      "Trained & Verified",
+      "Male & Female Staff",
+      "Reliable & Professional"
+    ],
+    "heroAlt": "{brand} cleaning team in uniform",
+    "whoWeAre": "Who We Are",
+    "highlights": [
+      {
+        "title": "Woman & Man Cleaners",
+        "text": "Choose one, or request both together."
+      },
+      {
+        "title": "Flexible Hiring",
+        "text": "Tell us the schedule that works for you."
+      },
+      {
+        "title": "Ongoing Support",
+        "text": "We stay in touch after your service starts."
+      }
+    ],
+    "profilesEyebrow": "Our Team",
+    "profilesTitle": "Get to know our",
+    "profilesHighlight": "Cleaners",
+    "profilesText": "See where each option helps and the tasks you can ask for.",
+    "tasks": {
+      "woman": [
+        "Dusting & wiping",
+        "Floor mopping",
+        "Kitchen cleaning",
+        "Bathroom cleaning",
+        "Tidying rooms"
+      ],
+      "man": [
+        "Glass & windows",
+        "Floor scrubbing",
+        "Machine cleaning",
+        "Common areas",
+        "Waste handling"
+      ]
+    },
+    "optionsEyebrow": "Choose Your Option",
+    "optionsTitle": "Which one is right for",
+    "optionsHighlight": "you?",
+    "options": [
+      {
+        "title": "Woman Cleaner",
+        "points": [
+          "Family homes and apartments",
+          "Offices that prefer female staff",
+          "Day-to-day tidying and upkeep"
+        ]
+      },
+      {
+        "title": "Both Together",
+        "points": [
+          "Larger homes and villas",
+          "Busy offices and facilities",
+          "Deep cleaning work"
+        ]
+      },
+      {
+        "title": "Man Cleaner",
+        "points": [
+          "Offices and business premises",
+          "Commercial buildings",
+          "Floor and glass work"
+        ]
+      }
+    ],
+    "standardsBadge": "Our Standards",
+    "whatYouCan": "What you can",
+    "expect": "expect",
+    "standards": [
+      {
+        "title": "Verified Staff",
+        "text": "Verified team members for your home or business."
+      },
+      {
+        "title": "Trained Staff",
+        "text": "Staff trained to carry out cleaning work professionally."
+      },
+      {
+        "title": "Professional Look",
+        "text": "Uniformed and presentable on your premises."
+      },
+      {
+        "title": "Respect for Your Space",
+        "text": "Care for your rooms, belongings and daily routine."
+      },
+      {
+        "title": "Clear Requirements",
+        "text": "Your needs are noted before the service starts."
+      },
+      {
+        "title": "Dedicated Support",
+        "text": "Ongoing support after your service starts."
+      }
+    ],
+    "whereEyebrow": "Where We Work",
+    "whereTitle": "Our team can help with",
+    "whereHighlight": "these services",
+    "faqTitle": "Questions about our",
+    "faqHighlight": "team",
+    "faqs": [
+      {
+        "q": "Can I request only a woman cleaner?",
+        "a": "Yes. Select Woman Cleaner as the staff type when you send your request."
+      },
+      {
+        "q": "Can I request a woman and a man cleaner together?",
+        "a": "Yes. Select Both as the staff type and describe the work in your request."
+      },
+      {
+        "q": "What should I mention in my request?",
+        "a": "The service you need, the staff type, your city, the size of the place and how often you need help."
+      },
+      {
+        "q": "Can I choose the schedule?",
+        "a": "Hiring options are flexible. Mention your preferred days and timing so our team can confirm them."
+      },
+      {
+        "q": "Who provides cleaning equipment and supplies?",
+        "a": "Tell us what you already have, and confirm equipment and supplies with our team before the service starts."
+      }
+    ]
+  },
+  "cleanerProfile": {
+    "badges": [
+      [
+        "Verified &",
+        "Trained"
+      ],
+      [
+        "Reliable &",
+        "Professional"
+      ],
+      [
+        "Flexible",
+        "Hiring"
+      ]
+    ],
+    "ourTeam": "Our Team",
+    "cleaners": "Cleaners",
+    "whereHelp": "Where they can help",
+    "commonTasks": "Common tasks"
+  },
+  "auth": {
+    "eyebrow": "Customer Account",
+    "loginTitle": "Welcome",
+    "loginHighlight": "Back",
+    "loginText": "Sign in to book a service. Your name, phone and address are filled in for you.",
+    "signupTitle": "Create Your",
+    "signupHighlight": "Account",
+    "signupText": "One free account to book services, save your address and track your bookings.",
+    "bookSignup": "Create a free account to book a service.",
+    "bookLogin": "Please sign in to book a service.",
+    "filledNextTime": "Your details will be filled in for you next time.",
+    "passwordHint": "At least 8 characters",
+    "createPassword": "Create a password",
+    "yourPassword": "Your password",
+    "hidePassword": "Hide password",
+    "showPassword": "Show password",
+    "creating": "Creating account…",
+    "signingIn": "Signing in…",
+    "createAccount": "Create Account",
+    "signIn": "Sign In",
+    "haveAccount": "Already have an account? ",
+    "newHere": "New here? ",
+    "signInLink": "Sign in",
+    "createLink": "Create an account",
+    "errors": {
+      "INVALID_LOGIN": "Email or password is incorrect.",
+      "TOO_MANY_ATTEMPTS": "Too many attempts. Please wait 15 minutes and try again.",
+      "EMAIL_TAKEN": "An account with this email already exists. Please sign in instead.",
+      "EMAIL_INVALID": "Please enter a valid email address.",
+      "PASSWORD_TOO_SHORT": "Password must be at least 8 characters.",
+      "NAME_REQUIRED": "Please enter your name.",
+      "PHONE_INVALID": "Please enter a valid phone number.",
+      "POSTAL_CODE_INVALID": "Please enter a valid 5-digit postal code, or leave it empty.",
+      "AUTH_REQUIRED": "Your session has ended. Please sign in again.",
+      "NETWORK_OFFLINE": "We couldn't reach our server. Please check your internet connection and try again.",
+      "SERVER_UNAVAILABLE": "Our server is not responding right now. Please try again in a minute.",
+      "default": "Something went wrong. Please try again in a minute."
+    }
+  },
+  "fields": {
+    "fullName": "Full Name",
+    "enterName": "Enter your name",
+    "email": "Email",
+    "phone": "Phone Number",
+    "phoneTitle": "Enter a valid phone number (7-20 digits)",
+    "password": "Password",
+    "address": "Address",
+    "addressPlaceholder": "Building, street and district",
+    "city": "City / Area",
+    "cityPlaceholder": "e.g. Al Jubail",
+    "postalCode": "Postal Code",
+    "postalHint": "5 digits",
+    "postalPlaceholder": "e.g. 35514",
+    "postalTitle": "Enter your 5-digit postal code",
+    "select": "Select"
+  },
+  "account": {
+    "eyebrow": "My Account",
+    "hello": "Hello, <name></name>",
+    "text": "Your saved details and all your bookings in one place.",
+    "progress": "Booking progress",
+    "current": " (current)",
+    "myDetails": "My details",
+    "detailsHint": "These are filled in automatically when you book.",
+    "emailHint": "Used to sign in",
+    "saved": "Your details are saved.",
+    "saveDetails": "Save details",
+    "loadFailed": "We couldn't load your bookings. Please refresh the page.",
+    "noBookings": "You haven't booked a service yet.",
+    "bookService": "Book a service",
+    "date": "Date",
+    "time": "Time",
+    "staff": "Staff",
+    "address": "Address",
+    "price": "Price",
+    "onQuote": "On quote",
+    "needChange": "Need to change or cancel?",
+    "messageWhatsapp": "Message us on WhatsApp",
+    "whatsappText": "Hello, about my booking {ref}:",
+    "memberSince": "Member since {date}",
+    "signingOut": "Signing out…",
+    "signOut": "Sign out",
+    "myBookings": "My bookings",
+    "newBooking": "New booking"
+  },
+  "quote": {
+    "priceOnQuote": "<b>Price on quote.</b> Our team will confirm the price with you before the visit.",
+    "choosePackage": "Choose a package to see the total price.",
+    "youSave": "You save",
+    "includesVat": "Includes VAT ({vat}%)",
+    "total": "Total",
+    "payAfter": "Pay after the service. Extra work found on site is agreed with you first.",
+    "received": "Booking received!",
+    "receivedText": "Your booking number is <b>{ref}</b>. Save it to track your booking. Our team will confirm it on WhatsApp or by phone.",
+    "service": "Service",
+    "date": "Date",
+    "time": "Time",
+    "package": "Package",
+    "inclVat": "{price} incl. VAT",
+    "onQuote": "On quote",
+    "sendWhatsapp": "Send on WhatsApp",
+    "viewInBookings": "View in my bookings",
+    "bookAnother": "Book another service",
+    "closed": "Closed",
+    "full": "Full",
+    "oneLeft": "1 left",
+    "fullyBooked": "Fully booked",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "errChoosePackage": "Please choose a package.",
+    "errChooseDate": "Please choose a date and time slot.",
+    "errChecking": "We are still checking your postal code. Please try again in a moment.",
+    "errPostal": "Please enter your 5-digit postal code so we can check your area.",
+    "bookService": "Book a Service",
+    "bookServiceText": "Choose a service, date and time. We will confirm your booking.",
+    "serviceRequired": "Service Required",
+    "selectService": "Select a service",
+    "staffType": "Staff Type",
+    "selectStaff": "Select staff type",
+    "packageLabel": "Package",
+    "selectPackage": "Select a package",
+    "quantity": "Quantity ({unit})",
+    "preferredDate": "Preferred Date",
+    "saudiTime": "Saudi time",
+    "selectDate": "Select a date",
+    "chooseServiceFirst": "Choose a service first",
+    "timeSlot": "Time Slot",
+    "selectTime": "Select a time",
+    "selectDateFirst": "Select a date first",
+    "checkingArea": "Checking your area…",
+    "weServe": "We serve {label}",
+    "notServed": "We don't serve {code} yet.",
+    "notifyMe": "Notify me",
+    "checkError": "We couldn't check this code. We will check it when you book.",
+    "searchDistrict": "Don't know your postal code? Search by district",
+    "requirementDetails": "Requirement Details",
+    "tellJob": "Tell us about the job",
+    "saveMine": "Save my name, phone, address for next time",
+    "saveMinePostal": "Save my name, phone, address and postal code for next time",
+    "booking": "Booking…",
+    "bookNow": "Book Now",
+    "limit": "One phone number can book up to 3 services per day.",
+    "signInToBook": "Sign in to book",
+    "signInText": "Bookings are for signed-in customers. Your name, phone and address will be filled in for you.",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "bookingAs": "Booking as <b>{name}</b> ({email})",
+    "myAccount": "My account",
+    "loading": "Loading your details…",
+    "whatsappIntro": "Hello {brand}, I just booked a service.",
+    "whatsappBooking": "Booking: {ref}",
+    "whatsappService": "Service: {service}",
+    "whatsappDate": "Date: {date}",
+    "whatsappTime": "Time: {time}",
+    "whatsappPackage": "Package: {option}",
+    "whatsappTotal": "Total: {total} (incl. VAT)",
+    "hiringOption": "Hiring option: {plan}",
+    "errors": {
+      "SLOT_FULL": "Sorry, this time slot was just booked. Please choose another slot.",
+      "SLOT_PASSED": "This time slot has already started. Please choose a later slot.",
+      "SLOT_INVALID": "Please choose a time slot.",
+      "DAY_CLOSED": "We are closed on this day. Please choose another date.",
+      "DATE_OUT_OF_RANGE": "Please choose a date from the list.",
+      "SERVICE_NOT_FOUND": "This service is no longer available. Please refresh the page.",
+      "STAFF_INVALID": "Please choose a staff type.",
+      "ADDRESS_REQUIRED": "Please enter your address.",
+      "TOO_MANY_BOOKINGS": "You already have several bookings for this day. Please contact us on WhatsApp.",
+      "AUTH_REQUIRED": "Your session has ended. Please sign in again to book.",
+      "PRICE_OPTION_INVALID": "Please choose a package. Prices may have changed, so check the total again.",
+      "QUANTITY_INVALID": "Please choose a valid quantity.",
+      "POSTAL_CODE_INVALID": "Please enter your 5-digit postal code.",
+      "AREA_NOT_SERVED": "Sorry, we don't serve this postal code yet. Tap “Notify me” and we will let you know when we start.",
+      "NETWORK_OFFLINE": "We couldn't reach our server. Please check your internet connection and try again.",
+      "SERVER_UNAVAILABLE": "Our booking system is not responding right now. Please try again in a minute or contact us on WhatsApp.",
+      "SERVER_ERROR": "We couldn't complete your booking. Please try again or contact us on WhatsApp.",
+      "BAD_REQUEST": "Something went wrong with the form. Please refresh the page and try again.",
+      "default": "We couldn't complete your booking. Please try again or contact us on WhatsApp."
+    }
+  },
+  "inquiry": {
+    "sent": "Message sent!",
+    "thanks": "Thank you. Our team will get back to you soon by phone, WhatsApp or email.",
+    "thanksName": "Thank you, {name}. Our team will get back to you soon by phone, WhatsApp or email.",
+    "chatWhatsapp": "Chat on WhatsApp",
+    "sendAnother": "Send another message",
+    "topic": "Topic",
+    "message": "Your Message",
+    "messagePlaceholder": "How can we help you?",
+    "sending": "Sending…",
+    "send": "Send Message",
+    "wantBook": "Want to book a service with a date and time?",
+    "goBooking": "Go to the booking page",
+    "errors": {
+      "NAME_REQUIRED": "Please enter your name.",
+      "PHONE_INVALID": "Please enter a valid phone number.",
+      "EMAIL_INVALID": "Please enter a valid email address, or leave it empty.",
+      "MESSAGE_TOO_SHORT": "Please write a little more about your question (at least 10 characters).",
+      "TOO_MANY_INQUIRIES": "We have already received several messages from this number today. Please contact us on WhatsApp.",
+      "NETWORK_OFFLINE": "We couldn't reach our server. Please check your internet connection and try again.",
+      "SERVER_UNAVAILABLE": "Our server is not responding right now. Please try again in a minute or contact us on WhatsApp.",
+      "default": "We couldn't send your message. Please try again or contact us on WhatsApp."
+    }
+  },
+  "area": {
+    "thanks": "Thank you! We will message you on <ltr>{phone}</ltr> when we start serving {code}.",
+    "whatsappText": "Hello {brand}, do you serve postal code {code}?",
+    "getMessage": "Get a message when we start here",
+    "name": "Name",
+    "phone": "Phone",
+    "notifyMe": "Notify me",
+    "askWhatsapp": "Ask on WhatsApp",
+    "checkFailed": "We couldn't check this code right now. Please try again.",
+    "title": "Where do you need the service?",
+    "intro": "Enter your 5-digit postal code, or type your district or city.",
+    "enterCode": "Enter a 5-digit postal code or pick your area from the list.",
+    "fieldLabel": "Postal code or area",
+    "placeholder": "e.g. 35514 or Al Merqab",
+    "check": "Check",
+    "matching": "Matching areas",
+    "noMatch": "No matching area yet. Try your 5-digit postal code.",
+    "great": "Great! We serve {label}.",
+    "sorry": "Sorry, we don't serve <b>{code}</b> yet. We are adding new areas soon.",
+    "current": "Current: <b>{label}</b>",
+    "notServedYet": " (not served yet)",
+    "clear": "Clear",
+    "ariaArea": "Service area: {label}. Change",
+    "ariaEnter": "Enter your postal code to check if we serve your area",
+    "serving": "Serving ",
+    "notServedChip": " · not served yet",
+    "enterPostal": "Enter your postal code",
+    "toCheck": " to check if we serve your area",
+    "change": "Change",
+    "errors": {
+      "PHONE_INVALID": "Please enter a valid phone number.",
+      "POSTAL_CODE_INVALID": "Please enter a 5-digit postal code.",
+      "TOO_MANY_ATTEMPTS": "Too many requests. Please try again later or message us on WhatsApp.",
+      "NETWORK_OFFLINE": "We couldn't reach our server. Please check your internet connection.",
+      "default": "Something went wrong. Please try again or message us on WhatsApp."
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you are looking for does not exist.",
+    "back": "Back to Home"
+  }
+}

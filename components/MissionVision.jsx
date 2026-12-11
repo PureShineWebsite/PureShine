@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Icon from "./Icon";
 
 // Card ke neeche-right mein halki sajawat
@@ -13,28 +14,16 @@ const art = {
   shield: <path d="M42 8 12 19v24c0 21 13 33 30 41 17-8 30-20 30-41V19zM29 45l10 10 18-20" />,
 };
 
-const values = [
-  {
-    icon: "mission",
-    art: "spray",
-    title: "Our Mission",
-    text: "To provide reliable, professional and well-managed cleaning staff for homes, offices and businesses.",
-  },
-  {
-    icon: "eye",
-    art: "skyline",
-    title: "Our Vision",
-    text: "To be a cleaning workforce partner that people across Saudi Arabia trust and return to.",
-  },
-  {
-    icon: "heart",
-    art: "shield",
-    title: "Our Values",
-    text: "Reliability, professionalism and a clear focus on what each client needs.",
-  },
+// Text messages ke "missionVision.values" mein (isi order mein)
+const valueArt = [
+  { icon: "mission", art: "spray" },
+  { icon: "eye", art: "skyline" },
+  { icon: "heart", art: "shield" },
 ];
 
 export default function MissionVision() {
+  const t = useTranslations("missionVision");
+  const values = t.raw("values").map((v, i) => ({ ...v, ...valueArt[i] }));
   const dash = <span className="h-3 w-30 rounded-full bg-gold-grad" />;
 
   return (
@@ -54,17 +43,17 @@ export default function MissionVision() {
         <div data-reveal="up" className="flex flex-col items-center text-center">
           <p className="flex items-center gap-12 text-(length:--min-sub) font-bold tracking-[0.25em] text-navy uppercase">
             {dash}
-            What Drives Us
+            {t("eyebrow")}
             {dash}
           </p>
           <h2 className="mt-6 text-[1.55rem] leading-[1.2] font-bold text-navy desk:text-[2rem]">
-            Mission, Vision &{" "}
+            {t("title")}{" "}
             <span className="relative inline-block pb-7">
-              <span className="bg-linear-to-b from-[#e8b64a] to-[#b9821f] bg-clip-text text-transparent">Values</span>
+              <span className="bg-linear-to-b from-[#e8b64a] to-[#b9821f] bg-clip-text text-transparent">{t("highlight")}</span>
               <svg
                 viewBox="0 0 300 14"
                 preserveAspectRatio="none"
-                className="absolute -right-4 bottom-0 h-6 w-[108%]"
+                className="rtl-mirror absolute -end-4 bottom-0 h-6 w-[108%]"
                 aria-hidden="true"
               >
                 <path d="M0 13C70 3 190 0 300 9 190 4 80 6 0 13Z" fill="#d9a43b" stroke="#d9a43b" />
@@ -81,7 +70,7 @@ export default function MissionVision() {
                 <svg
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
-                  className="pointer-events-none absolute top-0 left-0 h-70 w-1/3"
+                  className="rtl-mirror pointer-events-none absolute start-0 top-0 h-70 w-1/3"
                   aria-hidden="true"
                 >
                   <path d="M0 0H100C66 6 42 22 26 46 14 64 6 82 0 100Z" fill="#0b1f4b" />
@@ -108,7 +97,7 @@ export default function MissionVision() {
                   strokeWidth="2"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  className="pointer-events-none absolute right-10 bottom-6 h-32 w-38 text-gold/45"
+                  className="pointer-events-none absolute end-10 bottom-6 h-32 w-38 text-gold/45"
                   aria-hidden="true"
                 >
                   {/* spray aur shield chhote hain, unhe right side khiskao */}

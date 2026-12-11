@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import CtaBanner from "@/components/CtaBanner";
 import HowItWorks from "@/components/HowItWorks";
 import Icon from "@/components/Icon";
@@ -7,6 +7,7 @@ import { findImage } from "@/components/PhotoSlot";
 import RequestLink from "@/components/RequestLink";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton } from "@/components/ui";
+import { Link } from "@/i18n/navigation";
 import { getCmsContent } from "@/lib/cms";
 import { discountPercent, formatPrice, isPerUnit, priceOptions, priceTag } from "@/lib/pricing";
 import { isMaintenance, serviceCategory, serviceGroups, site, staffTypes, technicianStaff } from "@/lib/site";
@@ -14,8 +15,8 @@ import { isMaintenance, serviceCategory, serviceGroups, site, staffTypes, techni
 export const revalidate = 0;
 
 const findService = async (params) => {
-  const { slug } = await params;
-  const { services } = await getCmsContent();
+  const { slug, locale } = await params;
+  const { services } = await getCmsContent(locale);
   return services.find((s) => s.slug === slug);
 };
 
@@ -38,15 +39,16 @@ const includeIcons = {
   "ac-technician": ["snowflake", "leaf", "gear", "building", "target", "calendar"],
 };
 
+// label / value: messages ke "servicePage" ki keys
 const cleaningFacts = [
-  { icon: "users", label: "Staff Type", value: "Woman, Man or Both" },
-  { icon: "pin", label: "Service Area", value: "Across Saudi Arabia" },
-  { icon: "calendar", label: "Schedule", value: "Flexible Options" },
-  { icon: "whatsapp", label: "Booking", value: "Request on WhatsApp" },
+  { icon: "users", label: "staffType", value: "staffTypeCleaning" },
+  { icon: "pin", label: "serviceArea", value: "acrossSaudi" },
+  { icon: "calendar", label: "schedule", value: "flexibleOptions" },
+  { icon: "whatsapp", label: "booking", value: "requestOnWhatsapp" },
 ];
 
 const maintenanceFacts = [
-  { icon: "gear", label: "Staff Type", value: "Skilled Technician" },
+  { icon: "gear", label: "staffType", value: "staffTypeMaintenance" },
   ...cleaningFacts.slice(1),
 ];
 
@@ -68,8 +70,11 @@ function Heading({ eyebrow, title, highlight }) {
 }
 
 export default async function ServicePage({ params }) {
-  const { slug } = await params;
-  const content = await getCmsContent();
+  const { slug, locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("servicePage");
+  const tc = await getTranslations();
+  const content = await getCmsContent(locale);
   const service = content.services.find((item) => item.slug === slug);
   if (!service) notFound();
 
@@ -80,11 +85,16 @@ export default async function ServicePage({ params }) {
   const packages = priceOptions(service);
   // Aakhri fact: price (packages hon to), warna booking ka tareeka
   const facts = [
-    ...(maintenance ? maintenanceFacts : cleaningFacts).slice(0, 3),
+    ...(maintenance ? maintenanceFacts : cleaningFacts).slice(0, 3).map((f) => ({ ...f, label: t(f.label), value: t(f.value) })),
     tag
-      ? { icon: "diamond", label: tag.label || "Price", value: `${formatPrice(tag.price)}${tag.unit ? ` ${tag.unit}` : ""}` }
-      : { icon: "whatsapp", label: "Price", value: "On quote" },
+      ? {
+          icon: "diamond",
+          label: tag.startsAt ? tc("price.startsAt") : tc("price.price"),
+          value: `${formatPrice(tag.price, locale)}${tag.unit ? ` ${tag.unit}` : ""}`,
+        }
+      : { icon: "whatsapp", label: tc("price.price"), value: tc("price.onQuote") },
   ];
+  const features = t.raw(maintenance ? "featuresMaintenance" : "featuresCleaning");
   const serviceImage = service.heroImageUrl || service.hero_image_url || findImage(service.image);
 
   return (
@@ -92,23 +102,21 @@ export default async function ServicePage({ params }) {
       <ShowcaseHero
         photo
         fullPhoto
-        parent={{ label: "Services", href: "/services" }}
+        parent={{ label: tc("nav.services"), href: "/services" }}
         crumb={service.title}
         title={first}
         highlight={rest.join(" ")}
         text={service.text}
         features={[
-          maintenance
-            ? { icon: "gear", label: ["Skilled", "Technicians"] }
-            : { icon: "users", label: ["Woman or", "Man Staff"] },
-          { icon: "calendar", label: maintenance ? ["Flexible", "Timing"] : ["Flexible", "Hiring"] },
-          { icon: "headset", label: ["Ongoing", "Support"] },
+          { icon: maintenance ? "gear" : "users", label: features[0] },
+          { icon: "calendar", label: features[1] },
+          { icon: "headset", label: features[2] },
         ]}
         actions={
           <>
-            <RequestLink service={service.title} className={`${goldButton} ${buttonSize} gap-8! rounded-full! px-22!`}>
+            <RequestLink service={service.slug} className={`${goldButton} ${buttonSize} gap-8! rounded-full! px-22!`}>
               <Icon name="calendar" className="size-14" />
-              Request Service
+              {tc("common.requestService")}
             </RequestLink>
             <a
               href={`https://wa.me/${site.whatsapp}`}
@@ -117,7 +125,7 @@ export default async function ServicePage({ params }) {
               className={`${buttonSize} inline-flex items-center gap-8 rounded-full border border-white/60 px-22! font-semibold whitespace-nowrap transition hover:border-gold hover:bg-white/10`}
             >
               <Icon name="whatsapp" className="size-15 text-gold-light" />
-              WhatsApp
+              {tc("common.whatsapp")}
             </a>
           </>
         }
@@ -149,14 +157,14 @@ export default async function ServicePage({ params }) {
       <section className="wrap pt-40 desk:pt-48">
         <div className="grid gap-36 desk:grid-cols-[1.9fr_1fr] desk:gap-30">
           <div>
-            <Heading eyebrow="Overview" title="About this" highlight="service" />
+            <Heading eyebrow={t("overview")} title={t("aboutThis")} highlight={t("service")} />
             <p data-reveal="up" className="copy mt-12 text-muted">
               {service.intro}
             </p>
 
             {packages.length > 0 && (
               <div className="mt-32">
-                <Heading eyebrow="Prices" title="Packages &" highlight="Prices" />
+                <Heading eyebrow={t("prices")} title={t("packagesAnd")} highlight={t("pricesHighlight")} />
                 <ul className="mt-18 grid gap-12 sm:grid-cols-2">
                   {packages.map((o, i) => {
                     const off = discountPercent(o);
@@ -167,36 +175,36 @@ export default async function ServicePage({ params }) {
                             <h3 className="copy font-bold text-navy">{o.name}</h3>
                             {off > 0 && (
                               <span className="shrink-0 rounded-full bg-[#e6f6ec] px-8 py-1 text-(length:--min-text) font-bold text-[#1a7f3c]">
-                                {off}% OFF
+                                {tc("price.off", { off })}
                               </span>
                             )}
                           </div>
                           <p className="flex flex-wrap items-baseline gap-x-8">
-                            <strong className="title-card text-navy">{formatPrice(o.price)}</strong>
+                            <strong className="title-card text-navy">{formatPrice(o.price, locale)}</strong>
                             {isPerUnit(o) && <span className="copy-sm text-muted">{o.unit}</span>}
-                            {o.mrp && <s className="copy-sm text-muted">{formatPrice(o.mrp)}</s>}
+                            {o.mrp && <s className="copy-sm text-muted">{formatPrice(o.mrp, locale)}</s>}
                           </p>
                           {(o.duration || o.note) && (
                             <p className="copy-sm text-muted">{[o.duration, o.note].filter(Boolean).join(" · ")}</p>
                           )}
                           <RequestLink
-                            service={service.title}
+                            service={service.slug}
                             option={o.id}
                             className={`${goldButton} copy-sm mt-auto self-start rounded-full! px-18 py-6`}
                           >
-                            Book this
+                            {t("bookThis")}
                           </RequestLink>
                         </div>
                       </li>
                     );
                   })}
                 </ul>
-                <p data-reveal="up" className="copy-sm mt-12 text-muted">Prices include VAT. Pay after the service.</p>
+                <p data-reveal="up" className="copy-sm mt-12 text-muted">{t("vatNote")}</p>
               </div>
             )}
 
             <div className="mt-32">
-              <Heading eyebrow="Tasks" title="What’s" highlight="Included" />
+              <Heading eyebrow={t("tasks")} title={t("whats")} highlight={t("included")} />
               <ul className="mt-18 grid gap-12 sm:grid-cols-2">
                 {service.includes.map((item, i) => (
                   <li key={item} data-reveal="up" style={{ "--delay": `${(i % 2) * 110}ms` }}>
@@ -206,7 +214,7 @@ export default async function ServicePage({ params }) {
                       </span>
                       <span className="copy-sm relative z-10 flex-1 font-semibold text-navy">{item}</span>
                       {/* Peeche halka number */}
-                      <span className="pointer-events-none absolute right-10 bottom-4 text-[2rem] leading-none font-bold text-navy/5">
+                      <span className="pointer-events-none absolute end-10 bottom-4 text-[2rem] leading-none font-bold text-navy/5">
                         0{i + 1}
                       </span>
                     </div>
@@ -215,12 +223,12 @@ export default async function ServicePage({ params }) {
               </ul>
               <p data-reveal="up" className="copy-sm mt-14 flex items-start gap-10 rounded-[1rem] bg-[#fff6e0] p-14 font-medium text-navy">
                 <Icon name="clipboard" className="mt-1 size-18 text-[#b47f18]" />
-                Exact tasks are agreed with you when you request the service.
+                {t("exactTasks")}
               </p>
             </div>
 
             <div className="mt-32">
-              <Heading eyebrow="Suitable Places" title="Ideal" highlight="For" />
+              <Heading eyebrow={t("suitablePlaces")} title={t("ideal")} highlight={t("for")} />
               <ul className="mt-18 grid grid-cols-2 gap-12 min-[72rem]:grid-cols-4">
                 {service.idealFor.map((place, i) => (
                   <li key={place} data-reveal="zoom" style={{ "--delay": `${i * 90}ms` }}>
@@ -239,19 +247,19 @@ export default async function ServicePage({ params }) {
           <aside className="flex flex-col gap-18 desk:sticky desk:top-66 desk:self-start">
             <div data-reveal="right" className="relative overflow-hidden rounded-[1.4rem] bg-linear-to-br from-[#0c2b66] to-navy-deep p-20 text-white shadow-xl">
               <span className="absolute inset-x-0 top-0 h-5 bg-gold-grad" />
-              <span className="absolute -top-40 -right-40 size-120 rounded-full bg-gold/12 blur-2xl" />
+              <span className="absolute -end-40 -top-40 size-120 rounded-full bg-gold/12 blur-2xl" />
               <h2 className="title-card relative mt-4 font-bold">
-                Request this <span className="text-gold-light">service</span>
+                {t("requestThis")} <span className="text-gold-light">{t("service")}</span>
               </h2>
               <p className="copy-sm relative mt-4 text-white/80">
-                {maintenance ? "Tell us the job and we will send a skilled technician." : "Choose the staff type you prefer."}
+                {maintenance ? t("maintenanceHint") : t("cleaningHint")}
               </p>
 
               <div className="relative mt-14 grid gap-10">
                 {(maintenance ? [technicianStaff] : staffTypes).map((staff) => (
                   <RequestLink
                     key={staff}
-                    service={service.title}
+                    service={service.slug}
                     staffType={maintenance ? undefined : staff}
                     className="group flex items-center gap-10 rounded-[1rem] border border-white/15 bg-white/6 p-10 transition duration-300 hover:border-gold hover:bg-white/12"
                   >
@@ -259,10 +267,10 @@ export default async function ServicePage({ params }) {
                       <Icon name={maintenance ? service.icon : staffIcons[staff]} className="size-20" />
                     </span>
                     <span className="copy-sm min-w-0 flex-1 leading-snug! font-semibold desk:whitespace-nowrap">
-                      {maintenance ? `Request ${service.title}` : staff === "Both" ? "Woman & Man" : staff}
+                      {maintenance ? t("requestNamed", { service: service.title }) : staff === "Both" ? tc("staff.womanAndMan") : tc(`staff.${staff}`)}
                     </span>
                     <span className="rounded-full border border-gold/60 px-8 py-2 text-(length:--min-text) font-semibold desk:hidden min-[72rem]:inline-block text-gold-light transition group-hover:bg-gold group-hover:text-navy-deep">
-                      Select
+                      {t("select")}
                     </span>
                   </RequestLink>
                 ))}
@@ -276,27 +284,27 @@ export default async function ServicePage({ params }) {
                   className="copy-sm flex items-center justify-center gap-8 rounded-full bg-[#1da851] py-7 font-semibold transition hover:bg-[#178a42]"
                 >
                   <Icon name="whatsapp" className="size-15" />
-                  WhatsApp Us
+                  {tc("common.whatsappUs")}
                 </a>
                 <a
                   href={`tel:${site.phone.replace(/\s/g, "")}`}
                   className="copy-sm flex items-center justify-center gap-8 rounded-full border border-white/40 py-7 font-semibold transition hover:border-gold hover:text-gold-light"
                 >
                   <Icon name="phone" className="size-13" />
-                  {site.phone}
+                  <span dir="ltr">{site.phone}</span>
                 </a>
               </div>
             </div>
 
-            <nav data-reveal="right" aria-label="Services" className="card-shadow rounded-[1.4rem] border border-navy/5 bg-white p-14">
-              <h2 className="title-card px-6 pt-4 pb-12 font-bold text-navy">All Services</h2>
+            <nav data-reveal="right" aria-label={tc("nav.services")} className="card-shadow rounded-[1.4rem] border border-navy/5 bg-white p-14">
+              <h2 className="title-card px-6 pt-4 pb-12 font-bold text-navy">{t("allServices")}</h2>
               {serviceGroups.map((group) => {
                 const groupItems = content.services.filter((s) => serviceCategory(s) === group.key);
                 if (!groupItems.length) return null;
                 return (
                   <div key={group.key} className="mt-4 first-of-type:mt-0">
                     <p className="px-6 pt-8 pb-6 text-(length:--min-text) font-bold tracking-[0.15em] text-[#9a6c14] uppercase">
-                      {group.short}
+                      {tc(`groups.${group.key}.short`)}
                     </p>
                     <ul className="grid gap-6">
                       {groupItems.map((s) => {
@@ -318,7 +326,7 @@ export default async function ServicePage({ params }) {
                                 <Icon name={s.icon} className="size-17" />
                               </span>
                               <span className="copy-sm flex-1 leading-snug! font-semibold">{s.title}</span>
-                              <Icon name="chevron" className="size-11 -rotate-90 opacity-60" />
+                              <Icon name="chevron" className="size-11 -rotate-90 opacity-60 rtl:rotate-90" />
                             </Link>
                           </li>
                         );

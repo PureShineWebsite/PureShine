@@ -1,5 +1,6 @@
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import Icon from "./Icon";
 
 const goldText = "bg-linear-to-b from-[#ffe39a] via-[#f4c85f] to-[#d6992f] bg-clip-text text-transparent";
@@ -26,6 +27,7 @@ export default function ShowcaseHero({
   photoStyle,
   parent,
 }) {
+  const t = useTranslations("common");
   return (
     <section
       className={`relative isolate overflow-hidden text-white ${
@@ -41,7 +43,7 @@ export default function ShowcaseHero({
         }`}
       >
         <div className={fullPhoto ? "desk:max-w-[46%]" : "desk:max-w-[52%]"}>
-          <nav aria-label="Breadcrumb" className="rise">
+          <nav aria-label={t("breadcrumb")} className="rise">
             {/* Hamesha ek hi line mein. Teen level wale mein phone par text thoda chhota. */}
             <ol
               className={`copy-sm inline-flex max-w-full items-center rounded-full border border-gold px-14 py-4 font-semibold whitespace-nowrap ${
@@ -52,20 +54,20 @@ export default function ShowcaseHero({
                 <Link href="/" className="flex items-center gap-6 hover:text-gold-light">
                   <Icon name="home" className="size-14 text-gold-light" />
                   {/* Teen level wale breadcrumb mein phone par sirf icon */}
-                  <span className={parent ? "max-sm:sr-only" : ""}>Home</span>
+                  <span className={parent ? "max-sm:sr-only" : ""}>{t("home")}</span>
                 </Link>
               </li>
               {/* Bahut chhoti screen par beech wala level chhup jata hai */}
               {parent && (
                 <li className="flex shrink-0 items-center gap-8 max-sm:gap-5 max-[359px]:hidden">
-                  <Icon name="chevron" className="size-10 -rotate-90 text-white/60" />
+                  <Icon name="chevron" className="size-10 -rotate-90 text-white/60 rtl:rotate-90" />
                   <Link href={parent.href} className="hover:text-gold-light">
                     {parent.label}
                   </Link>
                 </li>
               )}
               <li className="flex min-w-0 items-center gap-8 max-sm:gap-5">
-                <Icon name="chevron" className="size-10 -rotate-90 text-white/60" />
+                <Icon name="chevron" className="size-10 -rotate-90 text-white/60 rtl:rotate-90" />
                 <span aria-current="page" className="truncate text-gold-light">
                   {crumb}
                 </span>
@@ -84,7 +86,7 @@ export default function ShowcaseHero({
               <svg
                 viewBox="0 0 300 14"
                 preserveAspectRatio="none"
-                className="absolute -right-8 bottom-0 h-8 w-3/4"
+                className="rtl-mirror absolute -end-8 bottom-0 h-8 w-3/4"
                 aria-hidden="true"
               >
                 <path d="M0 13C70 3 190 0 300 9 190 4 80 6 0 13Z" fill="#f4c85f" stroke="#f4c85f" />
@@ -131,10 +133,10 @@ export default function ShowcaseHero({
       <div
         className={`relative z-0 mt-18 w-full desk:absolute desk:mt-0 ${
           fullPhoto
-            ? "aspect-4/3 max-desk:mb-30 desk:top-0 desk:right-0 desk:w-[52%] max-desk:[mask-image:linear-gradient(to_bottom,transparent,#000_8%)] desk:[mask-image:linear-gradient(to_right,transparent,#000_22%)]"
+            ? "aspect-4/3 max-desk:mb-30 desk:top-0 desk:end-0 desk:w-[52%] max-desk:[mask-image:linear-gradient(to_bottom,transparent,#000_8%)] desk:[mask-image:linear-gradient(to_right,transparent,#000_22%)] rtl:desk:[mask-image:linear-gradient(to_left,transparent,#000_22%)]"
             : photo
-              ? "desk:aspect-auto desk:right-0 max-desk:[mask-image:linear-gradient(to_bottom,transparent,#000_22%)] desk:[mask-image:linear-gradient(to_right,transparent,#000_34%)]"
-              : "desk:aspect-auto desk:right-[max(3.2rem,calc((100%-100rem)/2+3.2rem))]"
+              ? "desk:aspect-auto desk:end-0 max-desk:[mask-image:linear-gradient(to_bottom,transparent,#000_22%)] desk:[mask-image:linear-gradient(to_right,transparent,#000_34%)] rtl:desk:[mask-image:linear-gradient(to_left,transparent,#000_34%)]"
+              : "desk:aspect-auto desk:end-[max(3.2rem,calc((100%-100rem)/2+3.2rem))]"
         } ${imageClass}`}
       >
         <Image
@@ -150,7 +152,7 @@ export default function ShowcaseHero({
           className={
             photo
               ? `hero-zoom object-cover ${photoClass}`
-              : "hero-zoom object-contain object-bottom desk:object-right-bottom"
+              : "hero-zoom object-contain object-bottom desk:object-right-bottom rtl:desk:object-left-bottom"
           }
         />
       </div>

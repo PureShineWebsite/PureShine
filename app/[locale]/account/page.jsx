@@ -1,19 +1,29 @@
 import { redirect } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { localizePath } from "@/i18n/routing";
 import AccountPanel from "@/components/AccountPanel";
 import { currentCustomer, publicCustomer } from "@/lib/auth/session";
+import { getCmsContent } from "@/lib/cms";
+import { serviceTitleFor } from "@/lib/localize";
 import { createSupabaseServiceClient } from "@/lib/supabase/service-server";
 
-export const metadata = {
-  title: "My Account",
-  robots: { index: false },
-};
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("account"), robots: { index: false } };
+}
 
 export const dynamic = "force-dynamic";
 
-export default async function AccountPage() {
+export default async function AccountPage({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("account");
   // proxy.js pehle hi JWT check kar chuka; yahan database se customer (account delete ho gaya ho to bahar)
   const customer = await currentCustomer();
-  if (!customer) redirect("/api/auth/logout?next=/login");
+  if (!customer) redirect(`/api/auth/logout?next=${localizePath("/login", locale)}`);
+  // Booking mein service ka English naam save hai: Arabic page par Arabic naam
+  const services = locale === "en" ? [] : (await getCmsContent(locale).catch(() => ({ services: [] }))).services;
 
   const { data: bookings, error } = await createSupabaseServiceClient()
     .from("contact_inquiries")
@@ -28,12 +38,12 @@ export default async function AccountPage() {
   return (
     <>
       <section className="bg-linear-to-br from-[#0c2352] to-navy-deep px-20 pt-36 pb-70 text-center text-white desk:pt-44 desk:pb-80">
-        <p className="rise text-(length:--min-sub) font-bold tracking-[0.25em] text-gold-light uppercase">My Account</p>
+        <p className="rise text-(length:--min-sub) font-bold tracking-[0.25em] text-gold-light uppercase">{t("eyebrow")}</p>
         <h1 className="rise title-section mt-8 font-bold">
-          Hello, <span className="text-gold-light">{customer.full_name.split(" ")[0]}</span>
+          {t.rich("hello", { name: () => <span className="text-gold-light">{customer.full_name.split(" ")[0]}</span> })}
         </h1>
         <p className="rise copy mx-auto mt-8 max-w-320 text-white/80">
-          Your saved details and all your bookings in one place.
+          {t("text")}
         </p>
       </section>
 
@@ -43,7 +53,7 @@ export default async function AccountPage() {
           bookingsFailed={Boolean(error)}
           bookings={(bookings ?? []).map((b) => ({
             reference: b.reference,
-            service: b.service_required,
+            service: serviceTitleFor(b.service_required, services, locale),
             staffType: b.staff_type,
             date: b.booking_date,
             slot: b.time_slot,

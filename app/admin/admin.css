@@ -3301,3 +3301,29 @@ body:has(.admin-login-shell) {
     grid-column: 1 / -1;
   }
 }
+
+/* Arabic text fields (stored in each row's "ar" column) */
+.admin-arabic {
+  display: grid;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 14px;
+  border: 1px dashed var(--admin-rule);
+  border-radius: 10px;
+  background: var(--admin-surface-soft);
+}
+
+.admin-arabic h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.admin-arabic > p {
+  margin: -6px 0 0;
+  color: var(--admin-muted);
+  font-size: 0.82rem;
+}
+
+.admin-field [dir="rtl"] {
+  font-family: var(--font-arabic, sans-serif), sans-serif;
+}

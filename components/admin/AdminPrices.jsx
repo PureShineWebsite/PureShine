@@ -33,6 +33,10 @@ const toRow = (o) => ({
   max_qty: o.max_qty ?? 10,
   duration: o.duration ?? "",
   note: o.note ?? "",
+  name_ar: o.name_ar ?? "",
+  unit_ar: o.unit_ar ?? "",
+  duration_ar: o.duration_ar ?? "",
+  note_ar: o.note_ar ?? "",
 });
 
 const newRow = (rows) => toRow({ id: optionId(`p-${Date.now().toString(36)}`, rows.map((r) => r.id)), name: "", price: null });
@@ -253,6 +257,24 @@ function PackageEditor({ row, index, count, onChange, onMove, onDone, onRemove }
               <span>Short note (optional)</span>
               <input maxLength={120} placeholder="e.g. Cleaning tools included" value={row.note} onChange={(event) => onChange({ note: event.target.value })} />
             </label>
+          </div>
+          <div className="admin-arabic">
+            <h3>Arabic (العربية)</h3>
+            <p>Shown on the Arabic site (/ar). Leave empty to show the English text.</p>
+            <label className="admin-field">
+              <span>Package name (Arabic)</span>
+              <input dir="rtl" lang="ar" maxLength={80} value={row.name_ar} onChange={(event) => onChange({ name_ar: event.target.value })} />
+            </label>
+            <div className="admin-prices-more-grid">
+              <label className="admin-field">
+                <span>Duration (Arabic)</span>
+                <input dir="rtl" lang="ar" maxLength={30} placeholder="مثال: ساعتان" value={row.duration_ar} onChange={(event) => onChange({ duration_ar: event.target.value })} />
+              </label>
+              <label className="admin-field">
+                <span>Short note (Arabic)</span>
+                <input dir="rtl" lang="ar" maxLength={120} value={row.note_ar} onChange={(event) => onChange({ note_ar: event.target.value })} />
+              </label>
+            </div>
           </div>
           <div className="admin-price-actions">
             <button type="button" className="admin-button admin-button-secondary" onClick={() => onMove(-1)} disabled={index === 0}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import banner1 from "@/public/images/hero-banner.png";
 import banner2 from "@/public/images/hero-banner-2.png";
 import banner3 from "@/public/images/hero-banner-3.png";
@@ -40,15 +41,18 @@ const offsetFrom = (i, current, count) => ((i - current + count + 1) % count) - 
 
 // Home ka banner: photos swipe hokar badalti hain, text wahi rehta hai.
 export default function HeroSlider({ decoration, footer, children, slides: cmsSlides }) {
+  const t = useTranslations("hero");
   const slides = cmsSlides?.length
     ? cmsSlides.map((slide) => ({
         ...slide,
+        // Default English alt -> customer ki language mein (admin ka apna alt waisa hi)
+        alt: t.raw("slideAlts")[defaultSlides.findIndex((d) => d.alt === slide.alt)] ?? slide.alt,
         image: slide.image_url,
         positionClass: slide.position?.startsWith("object-") ? slide.position : "",
         objectPosition: slide.position?.startsWith("object-") ? undefined : slide.position,
         background: slide.background || "bg-[#072f66]",
       }))
-    : defaultSlides;
+    : defaultSlides.map((slide, i) => ({ ...slide, alt: t.raw("slideAlts")[i] ?? slide.alt }));
   // previous: jo banner abhi bahar ja raha hai (animation sirf current aur previous par)
   const [{ index, previous }, setSlide] = useState({ index: 0, previous: null });
   const [paused, setPaused] = useState(false);
@@ -111,7 +115,7 @@ export default function HeroSlider({ decoration, footer, children, slides: cmsSl
         <div
           role="region"
           aria-roledescription="carousel"
-          aria-label="Banner photos"
+          aria-label={t("bannerPhotos")}
           className="relative aspect-10/9 overflow-hidden select-none sm:aspect-video desk:aspect-[1898/829]"
         >
           {/* Har banner alag chalta hai, isliye aakhri ke baad pehla bhi aage se hi aata hai */}
@@ -169,7 +173,7 @@ export default function HeroSlider({ decoration, footer, children, slides: cmsSl
               <button
                 key={`${i}-${typeof slide.image === "string" ? slide.image : slide.image.src}`}
                 type="button"
-                aria-label={`Show banner ${i + 1}`}
+                aria-label={t("showBanner", { n: i + 1 })}
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => goTo(i)}
                 className="group cursor-pointer px-4 py-7"

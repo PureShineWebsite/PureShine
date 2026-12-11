@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import Commitment from "@/components/Commitment";
 import CtaBanner from "@/components/CtaBanner";
 import HowItWorks from "@/components/HowItWorks";
@@ -11,39 +11,18 @@ import Stats from "@/components/Stats";
 import { buttonSize, CheckList, goldButton, GoldBadge, outlineButton, SectionTitle } from "@/components/ui";
 import WhatWeDo from "@/components/WhatWeDo";
 import WhyUs from "@/components/WhyUs";
+import { Link } from "@/i18n/navigation";
 import { getCmsContent } from "@/lib/cms";
 import { site } from "@/lib/site";
 
-export const metadata = {
-  title: "About Us",
-  description: `About ${site.brand}, a workforce and cleaning services company in Saudi Arabia.`,
-};
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("about"), description: t("aboutDescription", { brand: site.brand }) };
+}
 
-const audiences = [
-  { icon: "home", title: "Homes & Villas", text: "Everyday upkeep and detailed cleaning for family homes and apartments." },
-  { icon: "briefcase", title: "Offices", text: "Clean workstations, meeting rooms and shared areas for your team." },
-  { icon: "building", title: "Commercial Buildings", text: "Entrances, corridors and common areas that stay presentable." },
-  { icon: "users", title: "Malls & Large Spaces", text: "Cleaning workforce for busy places that need regular attention." },
-];
-
-const aboutFaqs = [
-  {
-    q: `What does ${site.brand} do?`,
-    a: `${site.brand} provides female and male cleaning staff, plus laundry, electrician, plumber, carpenter, painter and AC technician services, for homes, offices and businesses across Saudi Arabia.`,
-  },
-  {
-    q: "Where are you located?",
-    a: `Our address is ${site.address.join(", ")}.`,
-  },
-  {
-    q: "Do you only work in one city?",
-    a: "We provide cleaning workforce across Saudi Arabia. Mention your city in your request so we can confirm.",
-  },
-  {
-    q: "How can I contact you?",
-    a: "Call us, send a WhatsApp message, email us, or fill in the form on our Contact page.",
-  },
-];
+// Text messages ke "aboutPage" mein (isi order mein)
+const audienceIcons = ["home", "briefcase", "building", "users"];
 
 const eyebrow =
   "flex items-center gap-10 text-(length:--min-text) font-bold tracking-[0.2em] text-[#9a6c14] uppercase";
@@ -52,8 +31,18 @@ const heading = "mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text
 
 export const revalidate = 0;
 
-export default async function AboutPage() {
-  const content = await getCmsContent();
+export default async function AboutPage({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("aboutPage");
+  const tc = await getTranslations("common");
+  const audiences = t.raw("audiences").map((a, i) => ({ ...a, icon: audienceIcons[i] }));
+  const aboutFaqs = t.raw("faqs").map((_, i) => ({
+    q: t(`faqs.${i}.q`, { brand: site.brand }),
+    a: t(`faqs.${i}.a`, { brand: site.brand, address: site.address.join(", ") }),
+  }));
+  const features = t.raw("features");
+  const content = await getCmsContent(locale);
   const about = content.about;
   const introWords = about.intro_heading.split(" ");
   const introTitle = introWords.slice(0, -2).join(" ");
@@ -62,17 +51,17 @@ export default async function AboutPage() {
   return (
     <>
       <ShowcaseHero
-        crumb="About Us"
+        crumb={t("crumb")}
         title={about.hero_title}
         highlight={about.hero_highlight}
         text={about.hero_body}
         features={[
-          { icon: "shield", label: "Professional Staff" },
-          { icon: "award", label: "Reliable Service" },
-          { icon: "leaf", label: "Hygienic & Safe" },
+          { icon: "shield", label: features[0] },
+          { icon: "award", label: features[1] },
+          { icon: "leaf", label: features[2] },
         ]}
         image={about.hero_image_url}
-        imageAlt={`${site.brand} head office building`}
+        imageAlt={t("heroAlt", { brand: site.brand })}
         imageSizes="(min-width: 980px) 46vw, 100vw"
         imageClass="aspect-[1758/830] desk:top-10 desk:bottom-14 desk:w-[46%]"
       />
@@ -85,23 +74,23 @@ export default async function AboutPage() {
       <section className="wrap pt-40 desk:pt-52">
         <div className="grid gap-44 desk:grid-cols-2 desk:items-center desk:gap-48">
           <div data-reveal="left" className="relative">
-            <span className="absolute -top-12 -right-8 size-80 bg-[radial-gradient(var(--color-gold)_1.6px,transparent_1.6px)] bg-size-[14px_14px] opacity-60" />
-            <span className="absolute -bottom-10 -left-10 h-3/5 w-3/5 rounded-[1.8rem] border-4 border-gold/45" />
+            <span className="absolute -end-8 -top-12 size-80 bg-[radial-gradient(var(--color-gold)_1.6px,transparent_1.6px)] bg-size-[14px_14px] opacity-60" />
+            <span className="absolute -start-10 -bottom-10 h-3/5 w-3/5 rounded-[1.8rem] border-4 border-gold/45" />
             <div className="relative aspect-[1568/915] overflow-hidden rounded-[5.3%/9.1%] shadow-2xl">
               <PhotoSlot
                 name="about-building"
                 src={about.section_image_url}
-                alt={`${site.brand} office building`}
+                alt={tc("officeBuilding", { brand: site.brand })}
                 sizes="(min-width: 980px) 50vw, 100vw"
               />
             </div>
-            <div className="float card-shadow absolute right-10 -bottom-22 flex items-center gap-10 rounded-[1rem] border-l-4 border-gold bg-white py-10 pr-18 pl-12">
+            <div className="float card-shadow absolute end-10 -bottom-22 flex items-center gap-10 rounded-[1rem] border-s-4 border-gold bg-white py-10 ps-12 pe-18">
               <span className="flex size-34 shrink-0 items-center justify-center rounded-full bg-navy text-gold-light">
                 <Icon name="pin" className="size-18" />
               </span>
               <span className="leading-tight">
-                <strong className="title-card block font-bold text-navy">Across Saudi Arabia</strong>
-                <span className="copy-sm block text-muted">Homes, offices & businesses</span>
+                <strong className="title-card block font-bold text-navy">{t("acrossSaudi")}</strong>
+                <span className="copy-sm block text-muted">{t("homesOffices")}</span>
               </span>
             </div>
           </div>
@@ -109,7 +98,7 @@ export default async function AboutPage() {
           <div data-reveal="right">
             <p className={eyebrow}>
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
-              Who We Are
+              {t("whoWeAre")}
             </p>
             <h2 className={heading}>
               {introTitle} <span className={`${goldText} whitespace-nowrap`}>{introHighlight}</span>
@@ -121,16 +110,16 @@ export default async function AboutPage() {
             ))}
             <CheckList
               className="mt-18 sm:grid-cols-2"
-              items={["Experienced team", "Trusted company", "Client focused", "Male and female cleaners"]}
+              items={t.raw("checklist")}
             />
             <div className="mt-22 flex flex-wrap gap-10">
               <RequestLink className={`${goldButton} ${buttonSize}`}>
                 <Icon name="calendar" className="size-13" />
-                Request a Cleaner
+                {tc("requestCleaner")}
               </RequestLink>
               <Link href="/team" className={`${outlineButton} ${buttonSize}`}>
                 <Icon name="users" className="size-14" />
-                Meet Our Team
+                {t("meetTeam")}
               </Link>
             </div>
           </div>
@@ -145,9 +134,9 @@ export default async function AboutPage() {
       <section className="mt-44 bg-linear-to-br from-[#0d2758] via-[#091b45] to-[#040d29] py-44 text-white desk:mt-56 desk:py-52">
         <div className="wrap">
           <div data-reveal="up" className="text-center">
-            <GoldBadge icon="users">Who We Serve</GoldBadge>
+            <GoldBadge icon="users">{t("whoWeServe")}</GoldBadge>
             <h2 className="mt-12 text-[1.75rem] leading-[1.2] font-bold desk:text-[2.15rem]">
-              Built around <span className="text-gold-light">your space</span>
+              {t("builtAround")} <span className="text-gold-light">{t("yourSpace")}</span>
             </h2>
           </div>
           <ul className="mt-26 grid gap-14 sm:grid-cols-2 desk:grid-cols-4 desk:gap-18">
@@ -173,7 +162,7 @@ export default async function AboutPage() {
 
       {/* FAQ */}
       <section className="wrap pt-44 desk:pt-56">
-        <SectionTitle eyebrow="FAQ" title="More about" highlight={site.brand} />
+        <SectionTitle eyebrow={tc("faq")} title={t("moreAbout")} highlight={site.brand} />
         <div className="mx-auto mt-22 grid max-w-420 gap-10">
           {aboutFaqs.map((f, i) => (
             <details

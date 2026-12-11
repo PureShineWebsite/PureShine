@@ -228,3 +228,40 @@ section[id] {
     scrollbar-color: var(--color-gold) var(--color-navy-deep);
   }
 }
+
+/* ---------- Arabic (RTL) ---------- */
+
+/* Decorative arrows / shapes: Arabic page par ulta (scale ke saath bhi chalta hai) */
+@utility rtl-mirror {
+  &:where([dir="rtl"], [dir="rtl"] *) {
+    transform: scaleX(-1);
+  }
+}
+
+/* Arabic font: Cairo pehle, Latin text (numbers, English names) ke liye Poppins */
+html[lang="ar"] {
+  --font-sans: var(--font-arabic), var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Layout English jaisa (dir="ltr") rehta hai. Har Arabic paragraph ki apni direction (full stop / numbers sahi jagah),
+   lekin alignment wahi jo English mein (left, ya jo class di ho jaise text-center) */
+html[lang="ar"] {
+  text-align: left;
+}
+html[lang="ar"] :where(p, h1, h2, h3, h4, h5, h6, li, label, blockquote, figcaption, dd, dt, td, th) {
+  unicode-bidi: plaintext;
+}
+
+/* Letter spacing Arabic letters ko tod deta hai */
+html[lang="ar"] * {
+  letter-spacing: 0 !important;
+}
+
+/* Phone / email / postal code hamesha left-to-right, par Arabic page par right se aligned */
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[autocomplete="postal-code"],
+[dir="rtl"] input[inputmode="numeric"] {
+  direction: ltr;
+  text-align: right;
+}

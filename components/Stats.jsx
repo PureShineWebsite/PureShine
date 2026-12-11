@@ -19,7 +19,7 @@ export default function Stats({ overlap = true, items = defaultStats }) {
               <svg
                 viewBox="0 0 100 30"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute right-0 bottom-0 h-26 w-3/5 text-gold/20 transition-colors duration-500 group-hover:text-gold/40"
+                className="pointer-events-none absolute end-0 bottom-0 h-26 w-3/5 text-gold/20 rtl:-scale-x-100 transition-colors duration-500 group-hover:text-gold/40"
                 aria-hidden="true"
               >
                 <path fill="currentColor" d="M100 0C80 18 45 27 0 30H100Z" />

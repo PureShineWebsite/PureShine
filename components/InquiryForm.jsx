@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { bookingApi } from "@/lib/bookingApi";
 import { inquiryTopics, site } from "@/lib/site";
 import Dropdown from "./Dropdown";
@@ -13,29 +15,31 @@ import { goldButton } from "./ui";
 
 const empty = { name: "", phone: "", email: "", topic: "", message: "", website: "" };
 
-const errorMessages = {
-  NAME_REQUIRED: "Please enter your name.",
-  PHONE_INVALID: "Please enter a valid phone number.",
-  EMAIL_INVALID: "Please enter a valid email address, or leave it empty.",
-  MESSAGE_TOO_SHORT: "Please write a little more about your question (at least 10 characters).",
-  TOO_MANY_INQUIRIES: "We have already received several messages from this number today. Please contact us on WhatsApp.",
-  NETWORK_OFFLINE: "We couldn't reach our server. Please check your internet connection and try again.",
-  SERVER_UNAVAILABLE: "Our server is not responding right now. Please try again in a minute or contact us on WhatsApp.",
+const errorCodes = [
+  "NAME_REQUIRED",
+  "PHONE_INVALID",
+  "EMAIL_INVALID",
+  "MESSAGE_TOO_SHORT",
+  "TOO_MANY_INQUIRIES",
+  "NETWORK_OFFLINE",
+  "SERVER_UNAVAILABLE",
+];
+// Error code -> customer ki language mein (messages ke "inquiry.errors")
+const errorMessage = (t, error) => {
+  const code = errorCodes.includes(error?.code) ? error.code : errorCodes.find((key) => error?.message?.includes(key));
+  return code ? t(`errors.${code}`) : t("errors.default");
 };
-const errorMessage = (error) =>
-  errorMessages[error?.code] ??
-  errorMessages[Object.keys(errorMessages).find((key) => error?.message?.includes(key))] ??
-  "We couldn't send your message. Please try again or contact us on WhatsApp.";
 
 function Sent({ name, onReset }) {
+  const t = useTranslations("inquiry");
   return (
     <div className="flex flex-col items-center gap-10 py-16 text-center sm:col-span-2" role="status">
       <span className="flex size-54 items-center justify-center rounded-full bg-gold-grad text-navy-deep shadow-lg">
         <Icon name="tick" className="size-26" />
       </span>
-      <h3 className="title-card font-bold text-navy">Message sent!</h3>
+      <h3 className="title-card font-bold text-navy">{t("sent")}</h3>
       <p className="copy-sm max-w-320 text-muted">
-        Thank you{name ? `, ${name}` : ""}. Our team will get back to you soon by phone, WhatsApp or email.
+        {name ? t("thanksName", { name }) : t("thanks")}
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-10">
         <a
@@ -45,14 +49,14 @@ function Sent({ name, onReset }) {
           className="copy-sm inline-flex items-center gap-8 rounded-full bg-[#1da851] px-18 py-8 font-semibold text-white transition hover:bg-[#178a42]"
         >
           <Icon name="whatsapp" className="size-15" />
-          Chat on WhatsApp
+          {t("chatWhatsapp")}
         </a>
         <button
           type="button"
           onClick={onReset}
           className="copy-sm cursor-pointer rounded-full border border-navy/20 px-18 py-8 font-semibold text-navy transition hover:border-gold"
         >
-          Send another message
+          {t("sendAnother")}
         </button>
       </div>
     </div>
@@ -60,6 +64,11 @@ function Sent({ name, onReset }) {
 }
 
 export default function InquiryForm() {
+  const t = useTranslations("inquiry");
+  const tf = useTranslations("fields");
+  const tAll = useTranslations();
+  // Topic DB mein English mein jaata hai; dropdown mein customer ki language ka label
+  const topicLabels = tAll.raw("inquiryTopics");
   const [form, setForm] = useState(empty);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -93,7 +102,7 @@ export default function InquiryForm() {
       setForm(empty);
     } catch (error) {
       console.warn("Inquiry not sent:", error?.code ?? error?.message);
-      setSubmitError(errorMessage(error));
+      setSubmitError(errorMessage(t, error));
     } finally {
       setSubmitting(false);
     }
@@ -105,12 +114,12 @@ export default function InquiryForm() {
         <Sent name={sentName} onReset={() => setSentName(null)} />
       ) : (
         <>
-          <Field label="Full Name" icon="user" required>
+          <Field label={tf("fullName")} icon="user" required>
             <input
               type="text"
               name="name"
               autoComplete="name"
-              placeholder="Enter your name"
+              placeholder={tf("enterName")}
               required
               maxLength={80}
               pattern=".*\S.*"
@@ -119,13 +128,13 @@ export default function InquiryForm() {
               className={input}
             />
           </Field>
-          <Field label="Phone Number" icon="phone" required>
+          <Field label={tf("phone")} icon="phone" required>
             <input
               type="tel"
               name="phone"
               autoComplete="tel"
               placeholder="+966 5X XXX XXXX"
-              title="Enter a valid phone number (7-20 digits)"
+              title={tf("phoneTitle")}
               required
               pattern="\+?[0-9 \-]{7,20}"
               maxLength={20}
@@ -134,7 +143,7 @@ export default function InquiryForm() {
               className={input}
             />
           </Field>
-          <Field label="Email" icon="mail" hint="Optional">
+          <Field label={tf("email")} icon="mail" hint={tAll("common.optional")}>
             <input
               type="email"
               name="email"
@@ -146,20 +155,20 @@ export default function InquiryForm() {
               className={input}
             />
           </Field>
-          <Field label="Topic" icon="chat">
+          <Field label={t("topic")} icon="chat">
             <Dropdown
               name="topic"
-              placeholder="General question"
+              placeholder={topicLabels[0]}
               value={form.topic}
               onChange={set("topic")}
-              options={inquiryTopics.map((t) => ({ value: t, label: t }))}
-              className={`${input} pr-12`}
+              options={inquiryTopics.map((topic, i) => ({ value: topic, label: topicLabels[i] ?? topic }))}
+              className={`${input} pe-12`}
             />
           </Field>
-          <Field label="Your Message" icon="document" textarea required className="sm:col-span-2">
+          <Field label={t("message")} icon="document" textarea required className="sm:col-span-2">
             <textarea
               name="message"
-              placeholder="How can we help you?"
+              placeholder={t("messagePlaceholder")}
               rows={5}
               required
               minLength={10}
@@ -171,7 +180,7 @@ export default function InquiryForm() {
           </Field>
 
           {/* Honeypot: insaan ko nahi dikhta, bot bhar dete hain */}
-          <label className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+          <label className="absolute -start-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
             Website
             <input type="text" name="ps_hp_field" tabIndex={-1} autoComplete="new-password" value={form.website} onChange={set("website")} />
           </label>
@@ -190,18 +199,18 @@ export default function InquiryForm() {
               className={`${goldButton} h-38 cursor-pointer gap-8! rounded-full! px-36 text-[length:max(.99rem,var(--min-text))] shadow-[0_0.6rem_1.6rem_rgb(217_164_59/0.45)]! disabled:cursor-not-allowed disabled:opacity-60 desk:h-30 desk:text-[length:max(.77rem,var(--min-text))]`}
             >
               <Icon name="mail" className="size-14 desk:size-12" />
-              {submitting ? "Sending…" : "Send Message"}
+              {submitting ? t("sending") : t("send")}
             </button>
           </div>
 
           <p className="-mt-4 text-center text-(length:--min-text) text-muted sm:col-span-2">
-            Want to book a service with a date and time?{" "}
-            <a
+            {t("wantBook")}{" "}
+            <Link
               href="/book"
               className="font-semibold text-navy underline decoration-gold decoration-2 underline-offset-3 transition hover:text-[#b47f18]"
             >
-              Go to the booking page
-            </a>
+              {t("goBooking")}
+            </Link>
           </p>
         </>
       )}

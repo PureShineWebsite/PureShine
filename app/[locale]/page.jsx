@@ -7,12 +7,15 @@ import Region from "@/components/Region";
 import Services from "@/components/Services";
 import Stats from "@/components/Stats";
 import WhyUs from "@/components/WhyUs";
+import { setRequestLocale } from "next-intl/server";
 import { getCmsContent } from "@/lib/cms";
 
 export const revalidate = 0;
 
-export default async function HomePage() {
-  const content = await getCmsContent();
+export default async function HomePage({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const content = await getCmsContent(locale);
 
   return (
     <>

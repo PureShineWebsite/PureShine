@@ -1,20 +1,18 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import useCmsServices from "@/components/useCmsServices";
 
+// Website ka header + footer (admin panel ka apna layout hai: app/admin/layout.jsx)
 export default function SiteChrome({ children }) {
-  const pathname = usePathname();
-  const isAdminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
-  const serviceItems = useCmsServices(!isAdminRoute);
+  const serviceItems = useCmsServices();
 
   return (
     <>
-      {!isAdminRoute && <Header serviceItems={serviceItems} />}
-      {isAdminRoute ? children : <main className="overflow-x-clip">{children}</main>}
-      {!isAdminRoute && <Footer serviceItems={serviceItems} />}
+      <Header serviceItems={serviceItems} />
+      <main className="overflow-x-clip">{children}</main>
+      <Footer serviceItems={serviceItems} />
     </>
   );
 }

@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { useId, useState } from "react";
 import skyline from "@/public/images/why-skyline.png";
 import { navLinks, serviceCategory, serviceGroups, services, site } from "@/lib/site";
@@ -11,17 +12,19 @@ import { Logo } from "./ui";
 const tel = `tel:${site.phone.replace(/\s/g, "")}`;
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address.join(", "))}`;
 
+// label / title: messages ke "footer" mein
 const quickActions = [
-  { icon: "phone", label: "Call us", href: tel },
-  { icon: "whatsapp", label: "WhatsApp us", href: `https://wa.me/${site.whatsapp}`, external: true },
-  { icon: "mail", label: "Email us", href: `mailto:${site.email}` },
+  { icon: "phone", label: "callUs", href: tel },
+  { icon: "whatsapp", label: "whatsappUs", href: `https://wa.me/${site.whatsapp}`, external: true },
+  { icon: "mail", label: "emailUs", href: `mailto:${site.email}` },
 ];
 
+// ltr: phone / email / website RTL mein bhi ulte na dikhein
 const contacts = [
-  { icon: "pin", title: "Address", lines: site.address, href: mapLink, external: true },
-  { icon: "phone", title: "Phone", lines: [site.phone], href: tel },
-  { icon: "mail", title: "Email", lines: [site.email], href: `mailto:${site.email}` },
-  { icon: "globe", title: "Website", lines: [site.website], href: `https://${site.website}`, external: true },
+  { icon: "pin", title: "address", lines: site.address, href: mapLink, external: true },
+  { icon: "phone", title: "phone", lines: [site.phone], href: tel, ltr: true },
+  { icon: "mail", title: "email", lines: [site.email], href: `mailto:${site.email}`, ltr: true },
+  { icon: "globe", title: "website", lines: [site.website], href: `https://${site.website}`, external: true, ltr: true },
 ];
 
 const external = { target: "_blank", rel: "noopener noreferrer" };
@@ -96,6 +99,7 @@ function LinkList({ items }) {
 }
 
 export default function Footer({ serviceItems = services }) {
+  const t = useTranslations();
   return (
     <footer className="relative isolate overflow-hidden bg-linear-to-br from-[#0d2758] via-[#091b45] to-[#040d29] text-white">
       <div className="h-4 bg-gold-grad" />
@@ -105,26 +109,25 @@ export default function Footer({ serviceItems = services }) {
         src={skyline}
         alt=""
         sizes="(min-width: 980px) 40vw, 90vw"
-        className="pointer-events-none absolute right-0 bottom-0 -z-10 h-auto w-full opacity-12 desk:w-2/5"
+        className="pointer-events-none absolute end-0 bottom-0 -z-10 h-auto w-full opacity-12 rtl:-scale-x-100 desk:w-2/5"
       />
 
       <div className="wrap grid grid-cols-1 gap-y-14 py-32 desk:grid-cols-[1.2fr_0.75fr_1.55fr_1.25fr] desk:gap-30 desk:py-36">
         {/* Brand */}
         <div data-reveal="up" className="mb-14 desk:mb-0">
-          <Link href="/" aria-label={`${site.brand} home`} className="inline-block transition hover:scale-105">
+          <Link href="/" aria-label={t("common.homeLink", { brand: site.brand })} className="inline-block transition hover:scale-105">
             <Logo className="h-90 desk:h-96" />
           </Link>
           <p className="copy-sm mt-14 max-w-260 text-white/75">
-            Reliable male and female cleaning staff and skilled technicians for homes, offices and
-            businesses across Saudi Arabia.
+            {t("footer.blurb")}
           </p>
           <ul className="mt-18 flex gap-10">
             {quickActions.map((a) => (
               <li key={a.icon}>
                 <a
                   href={a.href}
-                  aria-label={a.label}
-                  title={a.label}
+                  aria-label={t(`footer.${a.label}`)}
+                  title={t(`footer.${a.label}`)}
                   {...(a.external && external)}
                   className="flex size-38 items-center justify-center rounded-full border border-white/20 bg-white/5 text-gold-light transition duration-300 hover:-translate-y-3 hover:border-gold hover:bg-gold hover:text-navy-deep desk:size-32"
                 >
@@ -135,12 +138,18 @@ export default function Footer({ serviceItems = services }) {
           </ul>
         </div>
 
-        <CollapsibleColumn title="Quick Links" delay={100}>
-          <LinkList items={[...navLinks, { label: "Book a Service", href: "/book" }, { label: "My Bookings", href: "/account" }]} />
+        <CollapsibleColumn title={t("footer.quickLinks")} delay={100}>
+          <LinkList
+            items={[
+              ...navLinks.map((link) => ({ label: t(`nav.${link.key}`), href: link.href })),
+              { label: t("footer.bookService"), href: "/book" },
+              { label: t("footer.myBookings"), href: "/account" },
+            ]}
+          />
         </CollapsibleColumn>
 
         {/* Cleaning aur Maintenance saath-saath, taaki footer lamba na ho */}
-        <CollapsibleColumn title="Our Services" delay={200}>
+        <CollapsibleColumn title={t("footer.ourServices")} delay={200}>
           <div className="grid gap-x-20 sm:grid-cols-2">
             {serviceGroups.map((group) => {
               const items = serviceItems.filter((s) => serviceCategory(s) === group.key);
@@ -148,7 +157,7 @@ export default function Footer({ serviceItems = services }) {
               return (
                 <div key={group.key} className="min-w-0">
                   <p className="mt-14 text-(length:--min-text) font-bold tracking-[0.15em] text-gold-light/80 uppercase">
-                    {group.short}
+                    {t(`groups.${group.key}.short`)}
                   </p>
                   <LinkList items={items.map((s) => ({ label: s.title, href: `/services/${s.slug}` }))} />
                 </div>
@@ -157,7 +166,7 @@ export default function Footer({ serviceItems = services }) {
           </div>
         </CollapsibleColumn>
 
-        <Column title="Get in Touch" delay={300} className="mt-14 desk:mt-0">
+        <Column title={t("footer.getInTouch")} delay={300} className="mt-14 desk:mt-0">
           <ul className="mt-14 grid gap-12 sm:grid-cols-2 desk:grid-cols-1">
             {contacts.map((c) => (
               <li key={c.title}>
@@ -166,10 +175,10 @@ export default function Footer({ serviceItems = services }) {
                     <Icon name={c.icon} className="size-15" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-(length:--min-text) text-white/55">{c.title}</span>
+                    <span className="block text-(length:--min-text) text-white/55">{t(`footer.${c.title}`)}</span>
                     <span className="copy-sm block font-medium [overflow-wrap:anywhere] transition group-hover:text-gold-light">
                       {c.lines.map((line) => (
-                        <span key={line} className="block">
+                        <span key={line} className="block" dir={c.ltr ? "ltr" : undefined}>
                           {line}
                         </span>
                       ))}
@@ -186,22 +195,21 @@ export default function Footer({ serviceItems = services }) {
       <div className="border-t border-white/10 bg-[#030a21]/70">
         <div className="wrap flex flex-col items-center gap-12 py-16 text-center desk:flex-row desk:justify-between desk:py-12 desk:text-left">
           <p className="copy-sm text-white/70">
-            © {site.year} <span className="font-semibold text-gold-light">{site.brand}</span>. All Rights
-            Reserved.
+            © {site.year} <span className="font-semibold text-gold-light">{site.brand}</span>. {t("footer.rights")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-10">
             <span className="copy-sm flex items-center gap-6 rounded-full border border-white/15 px-12 py-3 text-white/70">
               <Icon name="document" className="size-11 text-gold-light" />
-              C.R. {site.cr}
+              {t("footer.cr", { cr: site.cr })}
             </span>
             <span className="copy-sm flex items-center gap-6 rounded-full border border-white/15 px-12 py-3 text-white/70">
               <Icon name="database" className="size-11 text-gold-light" />
-              VAT # {site.vat}
+              {t("footer.vat", { vat: site.vat })}
             </span>
             <a
               href="#top"
-              aria-label="Back to top"
-              title="Back to top"
+              aria-label={t("footer.backToTop")}
+              title={t("footer.backToTop")}
               className="flex size-30 items-center justify-center rounded-full bg-gold-grad text-navy-deep shadow-md transition hover:-translate-y-3 desk:size-26"
             >
               <Icon name="chevron" className="size-14 rotate-180" />

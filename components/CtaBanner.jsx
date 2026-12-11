@@ -1,9 +1,12 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { site } from "@/lib/site";
 import Icon from "./Icon";
 import { buttonSize, goldButton } from "./ui";
 
 export default function CtaBanner() {
+  const t = useTranslations("ctaBanner");
+  const tc = useTranslations("common");
   return (
     <section className="wrap pt-36 pb-40 desk:pt-44 desk:pb-44">
       <div
@@ -12,22 +15,22 @@ export default function CtaBanner() {
       >
         <div>
           <h2 className="title-section font-bold">
-            Need cleaning staff for <span className="text-gold-light">your place?</span>
+            {t("title")} <span className="text-gold-light">{t("highlight")}</span>
           </h2>
           <p className="copy mt-6 text-white/85">
-            Tell us your requirement and request a woman or man cleaner today.
+            {t("text")}
           </p>
         </div>
         <div className="flex flex-wrap gap-10">
           <Link href="/book" className={`${goldButton} ${buttonSize}`}>
-            Book Now
+            {tc("bookNow")}
           </Link>
           <a
             href={`tel:${site.phone.replace(/\s/g, "")}`}
             className={`${buttonSize} inline-flex items-center gap-6 rounded-[.5rem] border border-white/60 font-semibold whitespace-nowrap transition hover:bg-white/10`}
           >
             <Icon name="phone" className="size-10" />
-            {site.phone}
+            <span dir="ltr">{site.phone}</span>
           </a>
         </div>
       </div>

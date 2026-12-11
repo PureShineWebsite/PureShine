@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import CleanerProfile from "@/components/CleanerProfile";
 import CtaBanner from "@/components/CtaBanner";
 import HowItWorks from "@/components/HowItWorks";
@@ -7,103 +7,56 @@ import RequestLink from "@/components/RequestLink";
 import ShowcaseHero from "@/components/ShowcaseHero";
 import { buttonSize, goldButton, GoldBadge, outlineButton, SectionTitle } from "@/components/ui";
 import { getCmsContent } from "@/lib/cms";
+import { Link } from "@/i18n/navigation";
 import { site } from "@/lib/site";
 
-export const metadata = {
-  title: "Our Team",
-  description: `Male and female cleaning staff from ${site.brand} for homes, offices and businesses in Saudi Arabia.`,
-};
+export async function generateMetadata({ params }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return { title: t("team"), description: t("teamDescription", { brand: site.brand }) };
+}
 
-const highlights = [
-  { icon: "users", title: "Woman & Man Cleaners", text: "Choose one, or request both together.", staffType: "Both" },
-  { icon: "calendar", title: "Flexible Hiring", text: "Tell us the schedule that works for you." },
-  { icon: "headset", title: "Ongoing Support", text: "We stay in touch after your service starts." },
-];
+// Text messages ke "teamPage" mein (isi order mein)
+const highlightMeta = [{ icon: "users", staffType: "Both" }, { icon: "calendar" }, { icon: "headset" }];
 
-// Har cleaner card ki photo aur tasks
+// Har cleaner card ki photo aur tasks (task ka naam messages ke "teamPage.tasks" mein)
 const profiles = {
   woman: {
     photo: "team-woman",
     position: "object-[45%_35%]",
-    tasks: [
-      { icon: "broom", label: "Dusting & wiping" },
-      { icon: "mop", label: "Floor mopping" },
-      { icon: "pot", label: "Kitchen cleaning" },
-      { icon: "shower", label: "Bathroom cleaning" },
-      { icon: "bed", label: "Tidying rooms" },
-    ],
+    taskIcons: ["broom", "mop", "pot", "shower", "bed"],
   },
   man: {
     photo: "man-cleaner",
     position: "object-[60%_25%]",
-    tasks: [
-      { icon: "window", label: "Glass & windows" },
-      { icon: "mop", label: "Floor scrubbing" },
-      { icon: "gear", label: "Machine cleaning" },
-      { icon: "building", label: "Common areas" },
-      { icon: "trash", label: "Waste handling" },
-    ],
+    taskIcons: ["window", "mop", "gear", "building", "trash"],
   },
 };
 
-const options = [
-  {
-    icon: "woman",
-    title: "Woman Cleaner",
-    staffType: "Woman Cleaner",
-    points: ["Family homes and apartments", "Offices that prefer female staff", "Day-to-day tidying and upkeep"],
-  },
-  {
-    icon: "users",
-    title: "Both Together",
-    staffType: "Both",
-    featured: true,
-    points: ["Larger homes and villas", "Busy offices and facilities", "Deep cleaning work"],
-  },
-  {
-    icon: "man",
-    title: "Man Cleaner",
-    staffType: "Man Cleaner",
-    points: ["Offices and business premises", "Commercial buildings", "Floor and glass work"],
-  },
+const optionMeta = [
+  { icon: "woman", staffType: "Woman Cleaner" },
+  { icon: "users", staffType: "Both", featured: true },
+  { icon: "man", staffType: "Man Cleaner" },
 ];
 
-const standards = [
-  { icon: "shield", title: "Verified Staff", text: "Verified team members for your home or business." },
-  { icon: "award", title: "Trained Staff", text: "Staff trained to carry out cleaning work professionally." },
-  { icon: "user", title: "Professional Look", text: "Uniformed and presentable on your premises." },
-  { icon: "home", title: "Respect for Your Space", text: "Care for your rooms, belongings and daily routine." },
-  { icon: "clipboard", title: "Clear Requirements", text: "Your needs are noted before the service starts." },
-  { icon: "headset", title: "Dedicated Support", text: "Ongoing support after your service starts." },
-];
-
-const teamFaqs = [
-  {
-    q: "Can I request only a woman cleaner?",
-    a: "Yes. Select Woman Cleaner as the staff type when you send your request.",
-  },
-  {
-    q: "Can I request a woman and a man cleaner together?",
-    a: "Yes. Select Both as the staff type and describe the work in your request.",
-  },
-  {
-    q: "What should I mention in my request?",
-    a: "The service you need, the staff type, your city, the size of the place and how often you need help.",
-  },
-  {
-    q: "Can I choose the schedule?",
-    a: "Hiring options are flexible. Mention your preferred days and timing so our team can confirm them.",
-  },
-  {
-    q: "Who provides cleaning equipment and supplies?",
-    a: "Tell us what you already have, and confirm equipment and supplies with our team before the service starts.",
-  },
-];
+const standardIcons = ["shield", "award", "user", "home", "clipboard", "headset"];
 
 export const revalidate = 0;
 
-export default async function TeamPage() {
-  const content = await getCmsContent();
+export default async function TeamPage({ params }) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations("teamPage");
+  const tc = await getTranslations();
+  const highlights = t.raw("highlights").map((h, i) => ({ ...h, ...highlightMeta[i] }));
+  const options = t.raw("options").map((o, i) => ({ ...o, ...optionMeta[i] }));
+  const standards = t.raw("standards").map((s, i) => ({ ...s, icon: standardIcons[i] }));
+  const teamFaqs = t.raw("faqs");
+  const taskLabels = t.raw("tasks");
+  const tasksFor = (key) =>
+    (profiles[key]?.taskIcons ?? []).map((icon, i) => ({ icon, label: taskLabels[key]?.[i] ?? "" }));
+  const features = t.raw("features");
+  const content = await getCmsContent(locale);
   const { teamPage, services } = content;
   const introWords = teamPage.intro_heading.split(" ");
   const introTitle = introWords.slice(0, -1).join(" ");
@@ -112,17 +65,17 @@ export default async function TeamPage() {
   return (
     <>
       <ShowcaseHero
-        crumb="Our Team"
+        crumb={t("crumb")}
         title={teamPage.title}
         highlight={teamPage.highlight}
         text={teamPage.description}
         features={[
-          { icon: "shield", label: "Trained & Verified" },
-          { icon: "users", label: "Male & Female Staff" },
-          { icon: "award", label: "Reliable & Professional" },
+          { icon: "shield", label: features[0] },
+          { icon: "users", label: features[1] },
+          { icon: "award", label: features[2] },
         ]}
         image={teamPage.hero_image_url}
-        imageAlt={`${site.brand} cleaning team in uniform`}
+        imageAlt={t("heroAlt", { brand: site.brand })}
         imageSizes="(min-width: 980px) 42vw, 100vw"
         imageClass="aspect-[1500/1043] desk:top-6 desk:bottom-0 desk:w-[42%]"
         heightClass="desk:min-h-260"
@@ -134,7 +87,7 @@ export default async function TeamPage() {
           <div data-reveal="left" className="desk:pt-10">
             <p className="flex items-center gap-10 text-(length:--min-text) font-bold tracking-[0.2em] text-[#9a6c14] uppercase">
               <span className="h-3 w-24 rounded-full bg-gold-grad" />
-              Who We Are
+              {t("whoWeAre")}
             </p>
             <h2 className="mt-8 text-[1.75rem] leading-[1.2] font-bold text-navy desk:text-[2.15rem]">
               {introTitle}{" "}
@@ -154,7 +107,7 @@ export default async function TeamPage() {
               <li key={h.title}>
                 <RequestLink
                   staffType={h.staffType}
-                  className="group card-shadow flex items-center gap-16 rounded-[1.2rem] border-l-4 border-gold bg-white p-16 transition duration-300 hover:-translate-y-2 hover:shadow-xl"
+                  className="group card-shadow flex items-center gap-16 rounded-[1.2rem] border-s-4 border-gold bg-white p-16 transition duration-300 hover:-translate-y-2 hover:shadow-xl"
                 >
                   <span className="flex size-48 shrink-0 items-center justify-center rounded-[1rem] bg-linear-to-br from-[#15336f] to-navy-deep text-gold-light">
                     <Icon name={h.icon} className="size-26" />
@@ -173,10 +126,10 @@ export default async function TeamPage() {
       {/* Dono profiles detail mein */}
       <section className="wrap pt-44 desk:pt-56">
         <SectionTitle
-          eyebrow="Our Team"
-          title="Get to know our"
-          highlight="Cleaners"
-          text="See where each option helps and the tasks you can ask for."
+          eyebrow={t("profilesEyebrow")}
+          title={t("profilesTitle")}
+          highlight={t("profilesHighlight")}
+          text={t("profilesText")}
         />
 
         <div className="mt-22 grid gap-22 desk:gap-26">
@@ -187,7 +140,7 @@ export default async function TeamPage() {
               photo={profiles[c.key]?.photo}
               photoSrc={c.imageUrl || c.image_url}
               position={profiles[c.key]?.position}
-              tasks={profiles[c.key]?.tasks || []}
+              tasks={tasksFor(c.key)}
               flipped={i % 2 === 1}
             />
           ))}
@@ -196,7 +149,7 @@ export default async function TeamPage() {
 
       {/* Kaunsa option chunein */}
       <section className="wrap pt-44 desk:pt-56">
-        <SectionTitle eyebrow="Choose Your Option" title="Which one is right for" highlight="you?" />
+        <SectionTitle eyebrow={t("optionsEyebrow")} title={t("optionsTitle")} highlight={t("optionsHighlight")} />
 
         <ul className="mt-30 grid items-stretch gap-18 desk:grid-cols-3">
           {options.map((o, i) => (
@@ -228,7 +181,7 @@ export default async function TeamPage() {
                   staffType={o.staffType}
                   className={`${o.featured ? goldButton : outlineButton} ${buttonSize} mt-auto w-full rounded-full!`}
                 >
-                  Request {o.staffType}
+                  {tc("staff.request", { staff: tc(`staff.${o.staffType}`) })}
                 </RequestLink>
               </div>
             </li>
@@ -240,9 +193,9 @@ export default async function TeamPage() {
       <section className="mt-44 bg-linear-to-br from-[#0d2758] via-[#091b45] to-[#040d29] py-44 text-white desk:mt-56 desk:py-52">
         <div className="wrap">
           <div data-reveal="up" className="text-center">
-            <GoldBadge icon="shield">Our Standards</GoldBadge>
+            <GoldBadge icon="shield">{t("standardsBadge")}</GoldBadge>
             <h2 className="mt-12 text-[1.75rem] leading-[1.2] font-bold desk:text-[2.15rem]">
-              What you can <span className="text-gold-light">expect</span>
+              {t("whatYouCan")} <span className="text-gold-light">{t("expect")}</span>
             </h2>
           </div>
           <ul className="mt-26 grid gap-14 sm:grid-cols-2 desk:grid-cols-3 desk:gap-18">
@@ -265,7 +218,7 @@ export default async function TeamPage() {
 
       {/* Team kin kaamon mein madad karti hai */}
       <section className="wrap pt-44 desk:pt-56">
-        <SectionTitle eyebrow="Where We Work" title="Our team can help with" highlight="these services" />
+        <SectionTitle eyebrow={t("whereEyebrow")} title={t("whereTitle")} highlight={t("whereHighlight")} />
         <ul className="mt-26 grid grid-cols-2 gap-12 desk:grid-cols-4 desk:gap-18">
           {services.map((s, i) => (
             <li key={s.slug} data-reveal="up" style={{ "--delay": `${i * 110}ms` }}>
@@ -288,7 +241,7 @@ export default async function TeamPage() {
 
       {/* Team FAQ */}
       <section className="wrap pt-44 desk:pt-56">
-        <SectionTitle eyebrow="FAQ" title="Questions about our" highlight="team" />
+        <SectionTitle eyebrow={tc("common.faq")} title={t("faqTitle")} highlight={t("faqHighlight")} />
         <div className="mx-auto mt-26 grid max-w-520 gap-12">
           {teamFaqs.map((f, i) => (
             <details
